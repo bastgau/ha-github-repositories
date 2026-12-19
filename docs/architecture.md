@@ -358,13 +358,15 @@ unique*id `f"{repo_node_id}*{key}"`. Text states truncated to 255 characters. Wh
 
 All enabled by default, as in the core integration.
 
-**Repository type** (user decision: archived and forked repositories are listed like the others, and their type is exposed as a sensor):
+**Repository type, archive status and visibility** (user decision: archived and forked repositories are listed like the others; type, archive status and visibility are three separate sensors):
 
-| Key               | State                                        | Attributes                                             | Category   |
-| ----------------- | -------------------------------------------- | ------------------------------------------------------ | ---------- |
-| `repository_type` | enum: `source`, `fork`, `template`, `mirror` | `archived` (bool), `visibility` (`public` / `private`) | diagnostic |
+| Key               | State                                        | Category   |
+| ----------------- | -------------------------------------------- | ---------- |
+| `repository_type` | enum: `source`, `fork`, `template`, `mirror` | diagnostic |
+| `archive_status`  | enum: `active`, `archived`                   | diagnostic |
+| `visibility`      | enum: `public`, `private`                    | diagnostic |
 
-`device_class=SensorDeviceClass.ENUM`. State priority when several flags are set: `fork` > `mirror` > `template` > `source`. Archived is an attribute, not a state, because an archived repository is also a source or a fork. GraphQL fields: `isFork`, `isMirror`, `isTemplate`, `isArchived`, `isPrivate` (`isMirror` and `isTemplate` to confirm against the schema).
+All three: `device_class=SensorDeviceClass.ENUM`, no attributes. `repository_type` priority when several flags are set: `fork` > `mirror` > `template` > `source`. Enum sensors rather than binary sensors, to keep the platform `sensor` only (§1). GraphQL fields: `isFork`, `isMirror`, `isTemplate`, `isArchived`, `isPrivate` (`isMirror` and `isTemplate` to confirm against the schema).
 
 ### 6.4 GitHub Actions (main coordinator)
 
@@ -487,7 +489,7 @@ Redacted keys: `access_token`, `login`, `name`, `name_with_owner`, `url`, `run_u
 - `config.step`: `user` (`access_token`, with a description linking to token creation and the required permissions), `repositories` (`repositories`, `follow_new_repositories`), `reauth_confirm`; `config.error`: `invalid_auth`, `cannot_connect`, `rate_limited`, `unknown`; `config.abort`: `already_configured`, `wrong_account`, `reauth_successful`, `reconfigure_successful`, `reauth_required`.
 - `options.step`: `init` (menu `interval`, `hidden_workflows`), `interval`, `hidden_workflows`, `hidden_workflows_repository`; `options.abort`: `not_loaded`, `no_workflows`.
 - `selector.repository_label.options`: label suffixes `private`, `archived`, `fork`, `template`, `mirror`, `unreachable`. The labels are dynamic (repository names), so a selector `translation_key` cannot translate them; the flow loads the suffixes with `homeassistant.helpers.translation.async_get_translations(hass, hass.config.language, "selector", [DOMAIN])` (server language, the best a backend-built label can do).
-- `entity.sensor`: every key of §6 with its name; `workflow.state` and `actions_status.state` for each enum value; `installations` name `"Installations {domain}"`; `repository_type.state` for each enum value; attribute names.
+- `entity.sensor`: every key of §6 with its name; `workflow.state` and `actions_status.state` for each enum value; `installations` name `"Installations {domain}"`; `repository_type.state`, `archive_status.state` and `visibility.state` for each enum value; attribute names.
 - `exceptions`: `auth_failed`, `rate_limited`, `cannot_connect`, `unexpected_response`.
 - `issues`: `repository_unreachable` (with `fix_flow.step.confirm`), `missing_permission`.
 
@@ -539,10 +541,10 @@ Coverage floor 95 % in each scope (`scripts/test`).
 1. **Daily coordinator at startup**: only when its cache is older than 24 h or misses a followed repository.
 2. **Analytics cache**: the whole file, in its own Store, so newly followed repositories are resolved without a download (§3).
 3. **Maximum age of cached data**: 6 h for repository / Actions data, 7 days for installations.
-4. **Update interval**: default 120 min, minimum 15, maximum 1,440 (maximum kept from the design; not discussed).
+4. **Update interval**: default 120 min, minimum 15, maximum 1,440 (24 h).
 5. **Global Actions status**: `cancelled` and `action_required` do not count as failure (§6.4).
 6. **Repositories form at creation**: nothing ticked, "follow new repositories" off.
-7. **Archived and forked repositories**: listed with a label, plus a `repository_type` sensor (§6.3).
+7. **Archived and forked repositories**: listed with a label, plus three sensors `repository_type`, `archive_status` and `visibility` (§6.3).
 8. **Repository device name**: `owner/name`.
 9. **Account sensors**: enabled by default.
 10. **Translations**: English only, every string translation-ready (§11).
