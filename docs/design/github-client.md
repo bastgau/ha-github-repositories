@@ -114,6 +114,8 @@ query Repositories($after: String) {
         isPrivate
         isArchived
         isFork
+        isMirror
+        isTemplate
       }
     }
   }
@@ -162,6 +164,8 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {
       isPrivate
       isArchived
       isFork
+      isMirror
+      isTemplate
       defaultBranchRef {
         name
         target {
@@ -318,7 +322,7 @@ A repository without workflows answers `200` with `total_count: 0`. A `404` or `
 
 ## 6. Analytics
 
-`GET https://analytics.home-assistant.io/custom_integrations.json`, no authentication. A single JSON object (about 780 KB in December 2026) mapping integration domain → `{"total": int, "versions": {version: int}}` **(verified shape)**. Parsed with the standard `json` module (a few milliseconds; no executor needed). Any failure → `AnalyticsError`. No conditional request: the server's `etag` support is unknown and the file is fetched once a day.
+`GET https://analytics.home-assistant.io/custom_integrations.json`, no authentication. A single JSON object (about 780 KB in December 2026) mapping integration domain → `{"total": int, "versions": {version: int}}` **(verified shape)**. Parsed with the standard `json` module (a few milliseconds; no executor needed). Any failure → `AnalyticsError`. No conditional request: the server's `etag` support is unknown and the file is fetched once a day. The integration keeps the whole parsed file in a Store (architecture §3).
 
 ## 7. Public interface
 
@@ -386,7 +390,7 @@ class Viewer(ViewerIdentity):
 @dataclass(...)
 class RepositorySummary:
     node_id: str; database_id: int; name: str; name_with_owner: str; url: str
-    is_private: bool; is_archived: bool; is_fork: bool
+    is_private: bool; is_archived: bool; is_fork: bool; is_mirror: bool; is_template: bool
 
 @dataclass(...)
 class Commit:

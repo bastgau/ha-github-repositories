@@ -24,7 +24,7 @@ Home Assistant APIs were read in the installed `homeassistant==2026.11.2` source
 - A binary sensor platform: the global Actions status is an enum sensor (§6.4).
 - A rate-limit sensor: the remaining budget is in diagnostics only; add a disabled-by-default diagnostic sensor later if users need it.
 - Guarding the options flow against an interval too short for the number of repositories: the budget in §7 shows it is not needed with conditional requests; revisit if users hit the limit.
-- Translations other than English: see open questions.
+- Translations other than English: v1 ships English only, but every user-facing string goes through translation keys (`translations/en.json`), so adding a language later is a new file and no code change (§11).
 
 ## 2. Module layout
 
@@ -58,8 +58,8 @@ CONF_SEEN_REPOSITORIES = "seen_repositories"  # entry.data: list[str] of node id
 CONF_FOLLOW_NEW = "follow_new_repositories"   # entry.data: bool
 CONF_UPDATE_INTERVAL = "update_interval"      # entry.options: int, minutes
 CONF_HIDDEN_WORKFLOWS = "hidden_workflows"    # entry.options: dict[str, list[str]] repo node id -> workflow ids
-DEFAULT_UPDATE_INTERVAL = 15                  # minutes
-MIN_UPDATE_INTERVAL = 5
+DEFAULT_UPDATE_INTERVAL = 120                 # minutes
+MIN_UPDATE_INTERVAL = 15
 MAX_UPDATE_INTERVAL = 1440
 DAILY_INTERVAL = timedelta(days=1)
 MAIN_MAX_AGE = timedelta(hours=6)             # see §5.3
@@ -120,7 +120,7 @@ class MainSnapshot:
 class DailySnapshot:
     fetched_at: datetime
     domains: dict[str, frozenset[str]]            # repo node id -> domains; absent = never fetched
-    installations: dict[str, Installations] | None  # only the domains found in `domains`; None = never fetched
+    installations: dict[str, Installations] | None  # the whole analytics file (saved in its own Store); None = never fetched
     installations_fetched_at: datetime | None
 
 def main_snapshot_to_json(snapshot: MainSnapshot) -> dict[str, Any]: ...
@@ -138,6 +138,13 @@ class CacheStore:
     @callback
     def async_schedule_save(self, main: MainSnapshot | None, daily: DailySnapshot | None) -> None: ...
     async def async_flush(self) -> None: ...       # called in async_unload_entry
+    async def async_remove(self) -> None: ...      # called in async_remove_entry
+
+class AnalyticsStore:
+    """The whole analytics file, key f"{DOMAIN}.{entry_id}.analytics", saved once per download."""
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None: ...
+    async def async_load(self) -> tuple[datetime, dict[str, Installations]] | None: ...
+    async def async_save(self, fetched_at: datetime, integrations: dict[str, Installations]) -> None: ...
     async def async_remove(self) -> None: ...      # called in async_remove_entry
 ```
 
@@ -160,28 +167,41 @@ def async_sync_issues(hass: HomeAssistant, entry: GitHubRepositoriesConfigEntry)
 
 The rule: **what the user chose lives in the config entry; the Store is a disposable cache.** Losing the Store file costs one refresh, never a choice.
 
-| What                                   | Where                                                                                     | Why                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Token                                  | `entry.data[access_token]`                                                                | credential; replaced by reauth                                                          |
-| Followed repositories (node ids)       | `entry.data[repositories]`                                                                | user choice, written by the config / reconfigure flows and by "follow new repositories" |
-| Repositories already seen (node ids)   | `entry.data[seen_repositories]`                                                           | must change atomically with the selection (one `async_update_entry`)                    |
-| Follow new repositories                | `entry.data[follow_new_repositories]`                                                     | user choice, set in the same form as the selection                                      |
-| Unticked repositories                  | derived: `seen − repositories`                                                            | storing it would duplicate information that can disagree                                |
-| Update interval                        | `entry.options[update_interval]`                                                          | option                                                                                  |
-| Hidden workflows                       | `entry.options[hidden_workflows]` = `{repo_node_id: [workflow_id, ...]}` (ids as strings) | option per repository                                                                   |
-| Last good main data, ETags             | Store `main`                                                                              | restart cache                                                                           |
-| Manifests' domains, filtered analytics | Store `daily`                                                                             | restart cache of the daily coordinator                                                  |
+| What                                 | Where                                                                                     | Why                                                                                     |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Token                                | `entry.data[access_token]`                                                                | credential; replaced by reauth                                                          |
+| Followed repositories (node ids)     | `entry.data[repositories]`                                                                | user choice, written by the config / reconfigure flows and by "follow new repositories" |
+| Repositories already seen (node ids) | `entry.data[seen_repositories]`                                                           | must change atomically with the selection (one `async_update_entry`)                    |
+| Follow new repositories              | `entry.data[follow_new_repositories]`                                                     | user choice, set in the same form as the selection                                      |
+| Unticked repositories                | derived: `seen − repositories`                                                            | storing it would duplicate information that can disagree                                |
+| Update interval                      | `entry.options[update_interval]`                                                          | option                                                                                  |
+| Hidden workflows                     | `entry.options[hidden_workflows]` = `{repo_node_id: [workflow_id, ...]}` (ids as strings) | option per repository                                                                   |
+| Last good main data, ETags           | Store `main`                                                                              | restart cache                                                                           |
+| Whole analytics file                 | Store `analytics` (separate file)                                                         | resolve a newly followed repository without a download                                  |
+| Manifests' domains                   | Store `daily`                                                                             | restart cache of the daily coordinator                                                  |
 
 Store payload (version 1):
 
 ```json
 {
   "main":  { "fetched_at": "...", "viewer": {...}, "repositories": { "<node_id>": {...RepositoryState...} } },
-  "daily": { "fetched_at": "...", "domains": { "<node_id>": ["domain_a"] }, "installations": { "domain_a": {"total": 12, "versions": {"1.2.0": 10}} }, "installations_fetched_at": "..." }
+  "daily": { "fetched_at": "...", "domains": { "<node_id>": ["domain_a"] }, "installations_fetched_at": "..." }
 }
 ```
 
-**Analytics cache: the filtered subset, not the whole file.** The file is about 780 KB; only the entries of the domains found in followed repositories are kept (a few hundred bytes each). A newly followed repository triggers a daily refresh anyway (fixed decision), which re-downloads the file. This meets the intent of "cache the file" (no download at restart) without writing 780 KB to `.storage` every day. See open questions.
+Analytics Store payload (version 1, its own file `github_repositories.<entry_id>.analytics`):
+
+```json
+{
+  "fetched_at": "...",
+  "integrations": {
+    "<domain>": { "total": 12, "versions": { "1.2.0": 10 } },
+    "...": "every entry of the file"
+  }
+}
+```
+
+**Analytics cache: the whole file (user decision).** The whole `custom_integrations.json` (about 780 KB in December 2026) is kept on disk, in a Store of its own so the main Store stays small and is not rewritten with it. Reason: a newly followed repository (reconfigure or "follow new repositories") is resolved against the cached file, with no download; only its `manifest.json` files are fetched. The file itself is downloaded once a day by the daily coordinator, or at startup when the cache is older than 24 h. The installations sensors read their domain from this cache.
 
 Saving: `async_schedule_save` uses `Store.async_delay_save(..., delay=10)` after each successful refresh of either coordinator; `async_unload_entry` calls `async_flush` (a final `async_save`), since the delayed write is tied to Home Assistant's stop, not to an entry reload. `async_remove_entry` calls `async_remove`.
 
@@ -226,7 +246,7 @@ The reload removes the unticked devices (§8) and costs no API call for reposito
 `GitHubRepositoriesOptionsFlow(OptionsFlowWithReload)`: every saved change reloads the entry, which is free thanks to the cache. The integration registers **no** update listener (`OptionsFlowWithReload` and `async_update_reload_and_abort` both refuse to run with one, checked in `config_entries.py`).
 
 - `init`: `async_show_menu(menu_options=["interval", "hidden_workflows"])`.
-- `interval`: `update_interval`, `NumberSelector(min=5, max=1440, step=1, unit="min", mode=BOX)` → `async_create_entry(data={**options, update_interval})`.
+- `interval`: `update_interval`, `NumberSelector(min=15, max=1440, step=1, unit="min", mode=BOX)` → `async_create_entry(data={**options, update_interval})`.
 - `hidden_workflows` (step 1): a single `SelectSelector` of the followed repositories that have at least one known workflow (from `entry.runtime_data.main.data`); aborts `not_loaded` if the entry is not loaded, `no_workflows` if no repository has workflows.
 - `hidden_workflows_repository` (step 2): `SelectSelector(multiple=True)` of that repository's workflows (`label = "{name} ({path})"`, `value = str(id)`), default the current hidden ones → `async_create_entry(data={**options, hidden_workflows: {..., repo: selected}})`. Ids of workflows no longer listed are dropped on save.
 
@@ -256,7 +276,7 @@ Revisit if per-repository options multiply in a later version.
 
 ### 5.2 Main coordinator
 
-- `update_interval = timedelta(minutes=entry.options[update_interval])`. Default 15 min: GitHub Actions results are the most time-sensitive data; 15 min keeps the worst-case budget low (§7) while the 5 min minimum stays available.
+- `update_interval = timedelta(minutes=entry.options[update_interval])`. Default 120 min, minimum 15, maximum 1,440 (user decision).
 - **Restore (`async_restore`)**, with `age = now − snapshot.fetched_at`:
   - snapshot present, `age < update_interval`, and every followed repository present in it → `async_set_updated_data(snapshot)` after setting `self.update_interval = update_interval − age`. No API call. The first scheduled refresh therefore happens at `fetched_at + interval`, not `now + interval`.
   - otherwise → `await self.async_config_entry_first_refresh()`. On `ConfigEntryNotReady`, if a snapshot exists and `age < MAIN_MAX_AGE`, serve it (`async_set_updated_data`) instead of failing setup; the timer retries at the normal interval. `ConfigEntryAuthFailed` always propagates (reauth).
@@ -279,12 +299,12 @@ Revisit if per-repository options multiply in a later version.
 
 - `update_interval = 24 h`, `fetched_at`-anchored like the main one.
 - **Restore**: snapshot present, `age < 24 h` and `domains` known for every followed repository → served, no call. Otherwise a background refresh: `entry.async_create_background_task(hass, daily.async_refresh(), "daily refresh")`; installations sensors appear when it completes (dynamic entities, §6.6). A failure keeps the cached snapshot (if `age < DAILY_MAX_AGE`) and the next attempt is the normal timer.
-  - **Fixed decision "also run at startup", interpreted**: at startup the daily coordinator runs only when its cache is stale or does not cover every followed repository. Running it on every restart would contradict both "cache the file" and the restart principle. See open questions.
+  - **"Also run at startup" (agreed with the user)**: at startup the daily coordinator runs only when its cache is older than 24 h or does not cover every followed repository.
 - **Refresh**:
   1. `domains_result = await client.async_get_integration_domains(followed)`; per repository, an `IntegrationDomains` replaces the cached set, an `Unreachable` keeps the previous one.
-  2. `all_installations = await analytics.async_get_installations()`; keep `{d: all_installations[d] for d in every cached domain if d in all_installations}`. On `AnalyticsError`, keep the cached `installations` and `installations_fetched_at` (the refresh still succeeds for the domains part).
+  2. When the analytics cache is older than 24 h: `all_installations = await analytics.async_get_installations()`, saved whole in the `analytics` Store. Otherwise the cached file is used as is. On `AnalyticsError`, keep the cached file and its `fetched_at` (the refresh still succeeds for the domains part).
   3. Return `DailySnapshot`.
-- Also requested when a repository is added: by the reconfigure flow (the reload's restore finds an uncovered repository) and by "follow new repositories" (explicit `async_request_refresh`).
+- Also requested when a repository is added: by the reconfigure flow (the reload's restore finds an uncovered repository) and by "follow new repositories" (explicit `async_request_refresh`). Such a refresh fetches the new repositories' `manifest.json` files and resolves their domains against the cached analytics file: no download unless that cache is older than 24 h.
 - 401 → `ConfigEntryAuthFailed`; rate limit → `UpdateFailed(retry_after)`.
 
 ### 5.5 How data reaches the entities
@@ -297,10 +317,10 @@ Platform `sensor` only. `PARALLEL_UPDATES = 0`. All entities: `_attr_has_entity_
 
 ### 6.1 Devices
 
-| Device     | Identifiers                    | Name                                       | Other                                                                                                                                      |
-| ---------- | ------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Account    | `(DOMAIN, viewer.node_id)`     | `login`                                    | manufacturer `GitHub`, model `Account`, `entry_type=SERVICE`, `configuration_url` = profile URL                                            |
-| Repository | `(DOMAIN, repository.node_id)` | `name` (owner omitted: always the account) | manufacturer `GitHub`, model `Repository`, `entry_type=SERVICE`, `configuration_url` = repository URL, `via_device_id` = account device id |
+| Device     | Identifiers                    | Name                                                    | Other                                                                                                                                      |
+| ---------- | ------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Account    | `(DOMAIN, viewer.node_id)`     | `login`                                                 | manufacturer `GitHub`, model `Account`, `entry_type=SERVICE`, `configuration_url` = profile URL                                            |
+| Repository | `(DOMAIN, repository.node_id)` | `owner/name` (`nameWithOwner`, as the core integration) | manufacturer `GitHub`, model `Repository`, `entry_type=SERVICE`, `configuration_url` = repository URL, `via_device_id` = account device id |
 
 After a rename, `lifecycle.async_sync_repository_devices` updates `name` and `configuration_url` with `DeviceRegistry.async_update_device` (the user's `name_by_user` is untouched).
 
@@ -313,7 +333,7 @@ After a rename, `lifecycle.async_sync_repository_devices` updates `name` and `co
 | `public_gists`        | `viewer.public_gists`        | measurement | —        | yes     |
 | `public_repositories` | `viewer.public_repositories` | measurement | —        | yes     |
 
-unique*id `f"{viewer.node_id}*{key}"`. (The core integration disables these by default; here they are the only entities of the account device, so they are enabled.)
+unique*id `f"{viewer.node_id}*{key}"`. Enabled by default (user decision; the core integration disables them).
 
 ### 6.3 Repository sensors (main coordinator)
 
@@ -338,6 +358,14 @@ unique*id `f"{repo_node_id}*{key}"`. Text states truncated to 255 characters. Wh
 
 All enabled by default, as in the core integration.
 
+**Repository type** (user decision: archived and forked repositories are listed like the others, and their type is exposed as a sensor):
+
+| Key               | State                                        | Attributes                                             | Category   |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------ | ---------- |
+| `repository_type` | enum: `source`, `fork`, `template`, `mirror` | `archived` (bool), `visibility` (`public` / `private`) | diagnostic |
+
+`device_class=SensorDeviceClass.ENUM`. State priority when several flags are set: `fork` > `mirror` > `template` > `source`. Archived is an attribute, not a state, because an archived repository is also a source or a fork. GraphQL fields: `isFork`, `isMirror`, `isTemplate`, `isArchived`, `isPrivate` (`isMirror` and `isTemplate` to confirm against the schema).
+
 ### 6.4 GitHub Actions (main coordinator)
 
 **Workflow sensor**, one per followed workflow (known in a successful list, not hidden):
@@ -350,7 +378,7 @@ All enabled by default, as in the core integration.
 **Global Actions status**, one per repository that has at least one followed workflow:
 
 - unique_id `f"{repo_node_id}_actions_status"`; `translation_key="actions_status"`.
-- **Recommendation: an enum sensor, not a binary sensor.** States: `failure` if any followed workflow's latest run concluded `failure`, `timed_out` or `startup_failure`; else `in_progress` if any is `queued`, `in_progress`, `waiting`, `requested` or `pending`; else `success`. `None` when no followed workflow has a run. A `problem` binary sensor would lose "running", which is what a dashboard most often shows; automations still use a single `state == failure` condition. `cancelled`, `skipped`, `neutral`, `stale` and `action_required` count as not failing (open question).
+- **Recommendation: an enum sensor, not a binary sensor.** States: `failure` if any followed workflow's latest run concluded `failure`, `timed_out` or `startup_failure`; else `in_progress` if any is `queued`, `in_progress`, `waiting`, `requested` or `pending`; else `success`. `None` when no followed workflow has a run. A `problem` binary sensor would lose "running", which is what a dashboard most often shows; automations still use a single `state == failure` condition. `cancelled`, `skipped`, `neutral`, `stale` and `action_required` do not count as failure (user decision): they neither raise `failure` nor `in_progress`.
 - Attributes: `failing_workflows`, `running_workflows` (lists of workflow names, bounded by the workflow count).
 
 ### 6.5 Installations (daily coordinator)
@@ -376,15 +404,15 @@ One sensor per domain `d` such that `d ∈ domains[repo]` and `d ∈ installatio
 
 Per main refresh, for **N** followed repositories:
 
-- GraphQL: `ceil(N/50)` overview calls of about 4 points, plus `ceil(total/100)` 1-point list calls when "follow new" is on. For N = 100 at 15 min: about 4 × 10 = 40 points per hour out of 5,000 (separate budget from REST).
+- GraphQL: `ceil(N/50)` overview calls of about 4 points, plus `ceil(total/100)` 1-point list calls when "follow new" is on. For N = 100 at the 15 min minimum: about 4 × 10 = 40 points per hour out of 5,000 (separate budget from REST).
 - REST: 2 conditional calls per repository (workflows + branch runs), plus rare fallback calls.
 
 | N   | Interval | REST calls per hour, worst case (no `304`) |
 | --- | -------- | ------------------------------------------ |
-| 20  | 15 min   | 160                                        |
+| 20  | 120 min  | 20                                         |
+| 50  | 120 min  | 50                                         |
 | 50  | 15 min   | 400                                        |
-| 100 | 5 min    | 2,400                                      |
-| 200 | 5 min    | 4,800 (near the 5,000 limit)               |
+| 200 | 15 min   | 1,600                                      |
 
 With conditional requests, an unchanged workflow list or run page answers `304`, which does not count against the primary limit (verified); an idle account then costs close to zero REST calls. Whether these endpoints' `etag`s are stable is an assumption to confirm (design/github-client.md §5). The per-workflow alternative (`1 + W` calls per repository) was rejected: it grows with the number of workflows. Daily coordinator: 2 GraphQL calls per 50 repositories and one analytics download per day. ETags are persisted in the Store, so the first refresh after a restart is also conditional.
 
@@ -454,12 +482,12 @@ Redacted keys: `access_token`, `login`, `name`, `name_with_owner`, `url`, `run_u
 
 ## 11. Translations, icons, manifest
 
-`translations/en.json` (custom integrations ship translations directly; there is no `strings.json` build step):
+`translations/en.json` (custom integrations ship translations directly; there is no `strings.json` build step). **English only in v1, translation-ready**: no user-facing string in Python (names, errors, issues, selector labels all use translation keys), so a later `translations/fr.json` needs no code change:
 
 - `config.step`: `user` (`access_token`, with a description linking to token creation and the required permissions), `repositories` (`repositories`, `follow_new_repositories`), `reauth_confirm`; `config.error`: `invalid_auth`, `cannot_connect`, `rate_limited`, `unknown`; `config.abort`: `already_configured`, `wrong_account`, `reauth_successful`, `reconfigure_successful`, `reauth_required`.
 - `options.step`: `init` (menu `interval`, `hidden_workflows`), `interval`, `hidden_workflows`, `hidden_workflows_repository`; `options.abort`: `not_loaded`, `no_workflows`.
-- `selector.repository_label.options`: label suffixes `private`, `archived`, `fork`, `unreachable`. The labels are dynamic (repository names), so a selector `translation_key` cannot translate them; the flow loads the suffixes with `homeassistant.helpers.translation.async_get_translations(hass, hass.config.language, "selector", [DOMAIN])` (server language, the best a backend-built label can do).
-- `entity.sensor`: every key of §6 with its name; `workflow.state` and `actions_status.state` for each enum value; `installations` name `"Installations {domain}"`; attribute names.
+- `selector.repository_label.options`: label suffixes `private`, `archived`, `fork`, `template`, `mirror`, `unreachable`. The labels are dynamic (repository names), so a selector `translation_key` cannot translate them; the flow loads the suffixes with `homeassistant.helpers.translation.async_get_translations(hass, hass.config.language, "selector", [DOMAIN])` (server language, the best a backend-built label can do).
+- `entity.sensor`: every key of §6 with its name; `workflow.state` and `actions_status.state` for each enum value; `installations` name `"Installations {domain}"`; `repository_type.state` for each enum value; attribute names.
 - `exceptions`: `auth_failed`, `rate_limited`, `cannot_connect`, `unexpected_response`.
 - `issues`: `repository_unreachable` (with `fix_flow.step.confirm`), `missing_permission`.
 
@@ -484,7 +512,7 @@ Coverage floor 95 % in each scope (`scripts/test`).
 - Main refresh: partial unreachable repository (issue created, entities unavailable, nothing removed; issue removed on recovery); `FORBIDDEN` → `missing_permission`; Actions failure for one repository keeps its entities; `304` keeps previous Actions state; rate limit → `UpdateFailed` with `retry_after` and snapshot unchanged; rename updates the device name and URL.
 - Follow new repositories: new repository added to data and seen, entities added dynamically, daily refresh requested; an unticked (seen) repository never comes back; option off → no listing call.
 - Removal guard: workflow absent after a successful list → removed; after a failed list → kept; `ActionsState is None` → nothing removed; domain absent after successful daily refresh → removed; manifest parse failure or analytics failure → kept.
-- Daily coordinator: fresh cache → no call; analytics filtered to found domains; analytics failure keeps cached installations; installations sensor only for domains that are analytics keys.
+- Daily coordinator: fresh cache → no call; whole analytics file saved in its Store and reused for a newly followed repository without a download; analytics failure keeps the cached file; installations sensor only for domains that are analytics keys.
 - Entities: states, attributes, 255-character truncation, enum mapping including unknown values → `None`, global status precedence, `versions` unrecorded.
 - Diagnostics: snapshot test with redaction.
 - Repairs: fix flow unticks the repository and reloads.
@@ -506,16 +534,16 @@ Coverage floor 95 % in each scope (`scripts/test`).
 12. Integration tests to 95 %; `scripts/lint` and `scripts/test` green; confirm the `etag` assumption against the real API and note the result here.
 13. README (token permissions, "All repositories" access, configuration, entities) once it works.
 
-## 14. Open questions for the user
+## 14. Decisions taken with the user (answers to the open questions)
 
-1. **Daily coordinator at startup.** The fixed decision says it also runs at startup; the design runs it at startup only when its cache is older than 24 h or misses a followed repository, so a restart does not re-download the analytics file. Agreed?
-2. **Analytics cache.** The design caches only the entries of your domains (a few KB), not the whole 780 KB file. Agreed, or do you want the whole file on disk?
-3. **Maximum age of cached data** before entities become unavailable: 6 h for repository / Actions data, 7 days for installations. Other values?
-4. **Update interval**: default 15 min, minimum 5, maximum 1,440. Other values?
-5. **Global Actions status**: enum sensor `success` / `in_progress` / `failure` with failure > in progress > success. Should `cancelled` or `action_required` count as failure?
-6. **Repositories form at creation**: nothing ticked and "follow new" off by default. Prefer everything ticked, or "follow new" on?
-7. **Archived and forked repositories**: listed (with a label) like the others. Hide them from the list instead?
-8. **Repository device name**: `ha-github-repositories` (repository name only) or `bastgau/ha-github-repositories` (as the core integration)? The short name gives shorter entity ids.
-9. **Account sensors** enabled by default (the core integration disables them). Agreed?
-10. **Translations**: English only, or English and French?
-11. **Repair fix flow** "stop following this repository" for an unreachable repository: wanted, or just an informative issue?
+1. **Daily coordinator at startup**: only when its cache is older than 24 h or misses a followed repository.
+2. **Analytics cache**: the whole file, in its own Store, so newly followed repositories are resolved without a download (§3).
+3. **Maximum age of cached data**: 6 h for repository / Actions data, 7 days for installations.
+4. **Update interval**: default 120 min, minimum 15, maximum 1,440 (maximum kept from the design; not discussed).
+5. **Global Actions status**: `cancelled` and `action_required` do not count as failure (§6.4).
+6. **Repositories form at creation**: nothing ticked, "follow new repositories" off.
+7. **Archived and forked repositories**: listed with a label, plus a `repository_type` sensor (§6.3).
+8. **Repository device name**: `owner/name`.
+9. **Account sensors**: enabled by default.
+10. **Translations**: English only, every string translation-ready (§11).
+11. **Repair fix flow** "stop following this repository": kept (§8.3).
