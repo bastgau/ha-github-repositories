@@ -1,0 +1,6 @@
+"""Shared fixtures for the GitHub Repositories tests."""
+
+# Imported before any Home Assistant fixture starts, so that Home Assistant finds the
+# integration under the repository's custom_components/. pytest-homeassistant enables
+# custom integrations by default: no fixture is needed for that.
+import custom_components  # noqa: F401  # pylint: disable=unused-import
