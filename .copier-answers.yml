@@ -1,0 +1,19 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.27.4
+_src_path: gh:bastgau/ha-dev-environment
+author_email: contact@bastiengautier.com
+author_name: Bastien Gautier
+client_package: github_client
+client_tests_path: tests/github_repositories/github_client
+copyright_year: 2026
+coverage_fail_under: 95
+description: 'Monitor all repositories of a GitHub account (public and private) in
+    Home Assistant: stats, releases, GitHub Actions status and installation analytics.'
+github_owner: bastgau
+ha_minimum_version: 2026.11.0
+has_card: false
+integration_domain: github_repositories
+integration_name: GitHub Repositories
+python_requires: '>=3.14.2,<3.15'
+python_version: '3.14'
+repo_name: ha-github-repositories
