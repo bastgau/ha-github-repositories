@@ -1,0 +1,104 @@
+"""Client of the Home Assistant analytics file of custom integrations."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import aiohttp
+
+from .exceptions import AnalyticsError
+from .models import Installations
+
+DEFAULT_ANALYTICS_URL = "https://analytics.home-assistant.io/custom_integrations.json"
+HTTP_OK = 200
+
+
+def _parse_entry(value: Any) -> Installations | None:
+    """Read one entry of the analytics file.
+
+    Args:
+        value (Any): The value of one integration domain.
+
+    Returns:
+        Installations | None: The installations, or ``None`` when the entry is not of the expected shape.
+
+    """
+    if not isinstance(value, dict):
+        return None
+    total = value.get("total")  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    versions = value.get("versions") or {}  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    if not isinstance(total, int) or isinstance(total, bool) or not isinstance(versions, dict):
+        return None
+    return Installations(
+        total=total,
+        versions={
+            str(version): count  # pyright: ignore[reportUnknownArgumentType]
+            for version, count in versions.items()  # pyright: ignore[reportUnknownVariableType]
+            if isinstance(count, int) and not isinstance(count, bool)
+        },
+    )
+
+
+class AnalyticsClient:  # pylint: disable=too-few-public-methods
+    """Download ``custom_integrations.json`` (integration domain -> total and count per version).
+
+    Attributes:
+        _session (aiohttp.ClientSession): The shared aiohttp session.
+        _url (str): The URL of the analytics file.
+        _timeout (aiohttp.ClientTimeout): The timeout of the download.
+
+    """
+
+    def __init__(
+        self, session: aiohttp.ClientSession, *, url: str = DEFAULT_ANALYTICS_URL, timeout: float = 60.0
+    ) -> None:
+        """Create the client.
+
+        Args:
+            session (aiohttp.ClientSession): The shared aiohttp session; never created nor closed by the client.
+            url (str): The URL of the analytics file (tests point it at a local server).
+            timeout (float): Total timeout of the download, in seconds.
+
+        """
+        self._session = session
+        self._url = url
+        self._timeout = aiohttp.ClientTimeout(total=timeout)
+
+    async def async_get_installations(self) -> dict[str, Installations]:
+        """Download and parse the whole analytics file.
+
+        Entries that are not of the expected shape are skipped.
+
+        Returns:
+            dict[str, Installations]: The installations per integration domain.
+
+        Raises:
+            AnalyticsError: When the download fails or the body is not a JSON object.
+
+        """
+        try:
+            async with self._session.get(self._url, timeout=self._timeout) as response:
+                if response.status != HTTP_OK:
+                    msg = f"Analytics server answered {response.status}"
+                    raise AnalyticsError(msg)
+                text = await response.text()
+        except TimeoutError as err:
+            msg = "Timeout downloading the analytics file"
+            raise AnalyticsError(msg) from err
+        except aiohttp.ClientError as err:
+            msg = f"Error downloading the analytics file: {err}"
+            raise AnalyticsError(msg) from err
+        try:
+            body = json.loads(text)
+        except ValueError as err:
+            msg = "Analytics file is not JSON"
+            raise AnalyticsError(msg) from err
+        if not isinstance(body, dict):
+            msg = "Analytics file is not a JSON object"
+            raise AnalyticsError(msg)
+        result: dict[str, Installations] = {}
+        for domain, value in body.items():  # pyright: ignore[reportUnknownVariableType]
+            if (installations := _parse_entry(value)) is not None:
+                result[str(domain)] = installations  # pyright: ignore[reportUnknownArgumentType]
+        return result
