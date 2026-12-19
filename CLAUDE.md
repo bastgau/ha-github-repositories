@@ -2,36 +2,67 @@
 
 @.claude/ha-integration.md
 
-The line above imports the context shared by every integration of the `ha-dev-environment` template, kept in step by `copier update`. This file belongs to the repository: the template generates it once and never touches it again. Fill in the sections below; what they state overrides the shared defaults.
+The line above imports the context shared by every integration of the `ha-dev-environment` template, kept in step by `copier update`. This file belongs to the repository: the template generates it once and never touches it again. What the sections below state overrides the shared defaults.
 
 ## What it does
 
-<!-- What the integration exposes to Home Assistant (platforms, entities, services) and for whom. -->
+Monitors the repositories of the GitHub account that owns a personal access token, public **and private**, without configuring each repository by hand (the two limits of the core `github` integration).
+
+- **Configuration, step 1**: the API key (fine-grained personal access token). No username: the owner is the account of the token (`viewer`). Organisations are out of scope for v1.
+- **Configuration, step 2** (also the **reconfigure** flow): the list of the account's repositories to tick, and a checkbox "Follow new repositories automatically".
+- **Reauthentication**: a new API key, started when GitHub answers 401.
+- **Option**: the update interval of the main coordinator.
+- **Account device**: followers, following, public gists, public repositories (as the core `github` integration).
+- **One device per followed repository** with:
+  - the sensors of the core `github` integration (<https://www.home-assistant.io/integrations/github/>): latest commit, discussion, issue, pull request, release and tag (title as state; number, sha, tag and url as attributes), and the diagnostic counters stars, forks, watchers, open issues, open pull requests, merged pull requests, discussions, latest release downloads;
+  - **GitHub Actions**: one entity per followed workflow (status of its latest run on the default branch) and one global status of the followed workflows of the repository. Workflows are followed through a **blocklist** per repository (option "workflows to hide"): a new workflow is followed by default;
+  - **installations** (as `hekmon/ha-custstats`): one sensor per integration domain found in the repository, total installations as state and the count per version as attributes.
 
 ## Data source
 
-<!-- The external service or library: how it is reached, authentication, rate limits, how fresh its data is. -->
+- **GitHub API** with the user's token: GraphQL for the repositories, counters and latest items (one query for every followed repository), REST for the GitHub Actions workflows and runs, and for the `manifest.json` files.
+- **Home Assistant analytics**: `https://analytics.home-assistant.io/custom_integrations.json` (integration domain → `total`, `versions`).
 
 ## Pitfalls of the data source
 
-<!-- What is surprising in its data or behaviour: time zones, missing fields, language of the values, errors that look like successes. -->
+- GitHub rate limits apply per token (to check: 5000 REST requests per hour, GraphQL counted in points). The REST calls for the workflows grow with the number of followed repositories and the update interval.
+- A fine-grained token can expire: a 401 starts the reauth flow.
+- `custom_integrations.json` only lists integrations declared in `home-assistant/brands`, and only counts installations whose owners opted in to analytics.
+- A repository can be renamed or transferred: entities are keyed by the repository's GitHub node id, not its name.
 
 ## Fixed decisions
 
-<!-- Decisions already taken and not to be reopened, in particular any departure from the shared design defaults, with the reason. -->
+- **Token permissions** (all read-only): Metadata, Contents (for `manifest.json`), Issues, Pull requests, Discussions, Actions.
+- **Two coordinators**: the main one (repositories, counters, latest items, Actions) at the interval set in the options; a **daily** one for `custom_integrations.json` (cached on disk) and the `manifest.json` files of the followed repositories, also run at startup and when a repository is added.
+- **Installations**: no guessing from the repository name. Read the `domain` field of every `custom_components/*/manifest.json` of the repository; a sensor is created only if that domain is a key of `custom_integrations.json`. One sensor per domain.
+- **User choices are stored**: ticked and unticked repositories, repositories already seen, hidden workflows. With "follow new repositories" on, only a repository never seen before is added; an unticked one never comes back on its own.
+- **Lifecycle**:
+
+  | Event                                    | Action                                                 |
+  | ---------------------------------------- | ------------------------------------------------------ |
+  | Repository unticked                      | its device and entities are removed                    |
+  | Workflow hidden                          | its entity is removed                                  |
+  | Repository no longer reachable on GitHub | entities unavailable and a Home Assistant repair issue |
+  | Workflow deleted on GitHub               | its entity is removed                                  |
+  | Domain or `manifest.json` gone           | its entity is removed                                  |
+
+- **Removal guard**: a workflow or a domain is removed only when the API call **succeeded** and the item is absent from the answer. A network or rate-limit error never removes anything.
+- Domain `github_repositories`, repository `ha-github-repositories`. API client in `custom_components/github_repositories/github_client/`.
 
 ## What does not apply from the shared defaults
 
-<!-- Shared defaults that do not fit this integration, for example the client boundary, a refresh coordinator or the restart cache when there is no external source. -->
+Nothing so far.
 
 ## README
 
-<!-- Who writes the README (no agent does it unless asked): installation, actions, removal, known limits. -->
+Written once the integration works: token creation with the permissions above, configuration steps, entities.
 
 ## Brand
 
-<!-- Colour, style and constraints for the images, fixed before the first pass of ha-webdesigner: a pass is what costs. -->
+Not designed yet.
 
 ## Review points
 
-<!-- What a reviewer of this repository must check beyond the shared list. -->
+- No removal on an API error (removal guard above).
+- Rate-limit cost of a refresh with many repositories.
+- Entities keyed by node id, not repository name.
