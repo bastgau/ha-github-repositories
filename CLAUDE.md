@@ -51,6 +51,10 @@ Monitors the repositories of the GitHub account that owns a personal access toke
 - **Translations**: English only in v1, but no user-facing string in Python: everything goes through `translations/en.json`, so a new language is a new file.
 - Domain `github_repositories`, repository `ha-github-repositories`. API client in `custom_components/github_repositories/github_client/`.
 
+## Commit identity
+
+Every commit of this repository, on every branch, is authored and committed as **Bastien Gautier <contact@bastiengautier.com>**, including commits made by Claude or its agents. Check `git config user.name` and `git config user.email` before committing, and set them in the repository if they differ.
+
 ## What does not apply from the shared defaults
 
 Nothing so far.
