@@ -497,7 +497,7 @@ Checked from the Claude Code session, without a personal token (December 2026):
 Checked by the user with a real fine-grained token and the Bruno collection (December 2026):
 
 - **Unknown node id**: HTTP 200, `data.nodes[0]` null, an error of `type` `NOT_FOUND` with `path` `["nodes", 0]` ("Could not resolve to a node with the global id of '...'"): the assumption of §4.1 holds.
-- **`viewer.gists` is FORBIDDEN** for a fine-grained token with the six repository permissions ("Resource not accessible by personal access token", `path` `["viewer", "gists"]`), and fine-grained tokens offer no permission for it. `viewer` is non-null, so the error nulled the whole overview answer (`data` absent): every refresh failed. The public gists count is now read from the public REST profile `GET /users/{login}` (field `public_gists`), after the overview; a 403 or 404 there leaves `Viewer.public_gists` at `None` (sensor unknown) and the refresh goes on. That this endpoint answers a fine-grained token is an assumption: check it with the Bruno request "Public gists (REST profile)".
+- **`viewer.gists` is FORBIDDEN** for a fine-grained token with the six repository permissions ("Resource not accessible by personal access token", `path` `["viewer", "gists"]`), and fine-grained tokens offer no permission for it. `viewer` is non-null, so the error nulled the whole overview answer (`data` absent): every refresh failed. The public gists count is now read from the public REST profile `GET /users/{login}` (field `public_gists`), after the overview; a 403 or 404 there leaves `Viewer.public_gists` at `None` (sensor unknown) and the refresh goes on. Confirmed with a fine-grained token (Bruno request "Public gists (REST profile)": HTTP 200, integer `public_gists`).
 
 Full run of the collection by the user with a real fine-grained token (December 2026), every test green:
 
@@ -522,7 +522,6 @@ Full run of the collection by the user with a real fine-grained token (December 
 
 Still open after this run:
 
-- `GET /users/{login}` (public gists count) with a fine-grained token: the request "Public gists (REST profile)" was not part of the run reported;
 - the cap of `nodes(ids:)` above 100 ids, the cost of a full chunk and the run conclusions met (`startup_failure`): these requests only log their answer, the log lines were not reported;
 - "Latest run of one workflow": skipped, `workflowId` was empty (the repository used had no workflow);
 - the `FORBIDDEN` answer of a repository-level permission removed from the token (optional request).
