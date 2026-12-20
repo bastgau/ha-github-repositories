@@ -36,7 +36,6 @@ VIEWER = {
     "url": "https://github.com/octocat",
     "followers": {"totalCount": 3},
     "following": {"totalCount": 4},
-    "gists": {"totalCount": 5},
     "repositories": {"totalCount": 6},
 }
 
@@ -151,7 +150,7 @@ async def test_overview_chunks_and_error_without_path(fake: FakeGitHub, client: 
 
     fake.add("POST", "/graphql", handler)
     overview = await client.async_get_overview(ids)
-    overview_bodies = [body for _, body in fake.requests if "withViewer" in body["variables"]]
+    overview_bodies = [body for _, body in fake.requests if body and "withViewer" in body["variables"]]
     assert [body["variables"]["withViewer"] for body in overview_bodies] == [True, False, False]
     assert overview.viewer.public_gists == 5
     assert len(overview.repositories) == 120
@@ -426,33 +425,17 @@ def test_client_never_imports_homeassistant() -> None:
         assert "from homeassistant" not in text
 
 
-async def test_overview_without_gists_permission(fake: FakeGitHub, client: GitHubClient) -> None:
-    """A FORBIDDEN on the gists count only loses that count (answer seen with a real fine-grained token)."""
+async def test_overview_public_gists_from_rest_profile(fake: FakeGitHub, client: GitHubClient) -> None:
+    """The public gists count comes from GET /users/{login}; a refused profile only loses that count."""
     fake.json(
-        "POST",
-        "/graphql",
-        {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [repository_node("R_1")]}},
+        "POST", "/graphql", {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [repository_node("R_1")]}}
     )
-    fake.json(
-        "POST",
-        "/graphql#ViewerGists",
-        {
-            "errors": [
-                {
-                    "type": "FORBIDDEN",
-                    "path": ["viewer", "gists"],
-                    "extensions": {"saml_failure": False, "ip_allow_list_failure": False},
-                    "locations": [{"line": 1, "column": 201}],
-                    "message": "Resource not accessible by personal access token",
-                }
-            ]
-        },
-    )
+    overview = await client.async_get_overview(["R_1"])
+    assert overview.viewer.public_gists == 5
+    assert "gists" not in fake.requests[0][1]["query"]
+
+    fake.json("GET", "/users/octocat", {"message": "Resource not accessible by personal access token"}, status=403)
     overview = await client.async_get_overview(["R_1"])
     assert overview.viewer.public_gists is None
     assert overview.viewer.followers == 3
     assert isinstance(overview.repositories["R_1"], Repository)
-
-    fake.json("POST", "/graphql#ViewerGists", {"errors": [{"type": "INTERNAL", "message": "boom"}]})
-    with pytest.raises(GitHubResponseError):
-        await client.async_get_overview(["R_1"])

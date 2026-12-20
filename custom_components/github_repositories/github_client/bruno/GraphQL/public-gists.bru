@@ -1,0 +1,32 @@
+meta {
+  name: Public gists (REST profile)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/users/{{owner}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("HTTP 200 with public_gists", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.public_gists).to.be.a("number");
+    console.log("public_gists", res.body.public_gists);
+  });
+}
+
+docs {
+  Client: `_async_get_public_gists`, called after the overview. GraphQL answers FORBIDDEN on
+  `viewer.gists` to a fine-grained token (seen with a real token, December 2026), so the count
+  is read from the public profile `GET /users/{login}`. Not verified yet with a fine-grained
+  token: run this request to confirm. Needs `owner` (set by "Viewer").
+}

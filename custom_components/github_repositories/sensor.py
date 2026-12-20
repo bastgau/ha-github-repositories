@@ -303,8 +303,7 @@ class AccountSensor(AccountEntity, SensorEntity):
         """The counter.
 
         Returns:
-            int | None: The value; ``None`` (unknown) when the token cannot read it, as the public gists count
-            with a fine-grained token.
+            int | None: The value; ``None`` (unknown) when GitHub does not return it.
 
         """
         return self.entity_description.value_fn(self.coordinator.data.viewer)

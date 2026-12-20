@@ -95,14 +95,14 @@ def allow_local_sockets(request: pytest.FixtureRequest) -> None:
 
 @pytest.fixture(name="fake")
 def fake_fixture() -> FakeGitHub:
-    """Return a fake GitHub answering the public gists query (5 gists) and nothing else.
+    """Return a fake GitHub answering the public profile of ``octocat`` (5 public gists) and nothing else.
 
     Returns:
         FakeGitHub: The fake.
 
     """
     fake = FakeGitHub()
-    fake.json("POST", "/graphql#ViewerGists", {"data": {"viewer": {"gists": {"totalCount": 5}}}})
+    fake.json("GET", "/users/octocat", {"login": "octocat", "public_gists": 5})
     return fake
 
 
