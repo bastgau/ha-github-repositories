@@ -245,3 +245,20 @@ async def test_disabled_features_have_no_sensor(
     for key in ("latest_issue", "open_issues", "latest_discussion", "discussions"):
         assert entity_id(hass, f"{REPO_ID}_{key}") is None
     assert entity_id(hass, f"{REPO_ID}_latest_pull_request") is not None
+
+
+async def test_refresh_button(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The refresh button of the account runs the main refresh at once, and leaves the analytics file alone."""
+    await setup(hass, config_entry)
+    button = er.async_get(hass).async_get_entity_id("button", DOMAIN, "U_1_refresh")
+    assert button is not None
+    overview_calls = mock_client.async_get_overview.call_count
+    analytics_calls = mock_analytics.async_get_installations.call_count
+
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert mock_client.async_get_overview.call_count == overview_calls + 1
+    assert mock_analytics.async_get_installations.call_count == analytics_calls

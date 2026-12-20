@@ -9,6 +9,11 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
     "sensor": {
       "followers": {
         "default": "mdi:account-multiple"

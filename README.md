@@ -21,7 +21,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 - Repository type (source, fork, template, mirror), archive status and visibility.
 - GitHub Actions: one sensor per workflow (status of its latest run on the default branch) and a problem binary sensor per repository, on when a followed workflow failed. Workflows can be hidden per repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
-- An account device: followers, following, public gists, public repositories.
+- An account device: followers, following, public gists, public repositories, and a **Refresh now** button that refreshes every repository at once.
 - A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
 - Follow new repositories automatically (optional).
 - Nothing is removed when GitHub fails or something disappears on GitHub: the entities become unavailable, and only your own choices remove entities.

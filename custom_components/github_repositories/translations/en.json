@@ -111,6 +111,11 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    },
     "sensor": {
       "followers": {
         "name": "Followers"
