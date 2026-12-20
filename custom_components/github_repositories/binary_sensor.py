@@ -140,7 +140,8 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         """Count the workflows: followed, succeeded among them, and ignored (hidden).
 
         Returns:
-            dict[str, int]: ``workflows_followed``, ``workflows_succeeded`` (latest run ``success``) and
+            dict[str, int]: ``workflows_followed``, ``workflows_succeeded`` (latest run ``success``, or no run on the
+            watched branches) and
             ``workflows_ignored``.
 
         """
@@ -150,7 +151,8 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         states = self._states()
         return {
             "workflows_followed": len(states),
-            "workflows_succeeded": sum(1 for _, state in states if state == "success"),
+            # A workflow without run on the watched branches (unknown) is not a problem: it counts as OK.
+            "workflows_succeeded": sum(1 for _, state in states if state in {"success", None}),
             "workflows_ignored": len(actions.workflows) - len(states),
         }
 
