@@ -1,0 +1,110 @@
+{
+  "entity": {
+    "sensor": {
+      "followers": {
+        "default": "mdi:account-multiple"
+      },
+      "following": {
+        "default": "mdi:account-arrow-right"
+      },
+      "public_gists": {
+        "default": "mdi:code-json"
+      },
+      "public_repositories": {
+        "default": "mdi:source-repository-multiple"
+      },
+      "latest_commit": {
+        "default": "mdi:source-commit"
+      },
+      "latest_discussion": {
+        "default": "mdi:forum"
+      },
+      "latest_issue": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "latest_pull_request": {
+        "default": "mdi:source-pull"
+      },
+      "latest_release": {
+        "default": "mdi:package-variant-closed"
+      },
+      "latest_tag": {
+        "default": "mdi:tag"
+      },
+      "stars": {
+        "default": "mdi:star"
+      },
+      "forks": {
+        "default": "mdi:source-fork"
+      },
+      "watchers": {
+        "default": "mdi:glasses"
+      },
+      "open_issues": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "open_pull_requests": {
+        "default": "mdi:source-pull"
+      },
+      "merged_pull_requests": {
+        "default": "mdi:source-merge"
+      },
+      "discussions": {
+        "default": "mdi:forum"
+      },
+      "latest_release_downloads": {
+        "default": "mdi:download"
+      },
+      "repository_type": {
+        "default": "mdi:source-repository",
+        "state": {
+          "fork": "mdi:source-fork",
+          "template": "mdi:file-document-multiple-outline",
+          "mirror": "mdi:mirror"
+        }
+      },
+      "archive_status": {
+        "default": "mdi:archive-off-outline",
+        "state": {
+          "archived": "mdi:archive"
+        }
+      },
+      "visibility": {
+        "default": "mdi:earth",
+        "state": {
+          "private": "mdi:lock"
+        }
+      },
+      "workflow": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "queued": "mdi:timer-sand",
+          "in_progress": "mdi:progress-clock",
+          "waiting": "mdi:timer-sand",
+          "requested": "mdi:timer-sand",
+          "pending": "mdi:timer-sand",
+          "success": "mdi:check-circle",
+          "failure": "mdi:close-circle",
+          "cancelled": "mdi:cancel",
+          "skipped": "mdi:debug-step-over",
+          "timed_out": "mdi:timer-off",
+          "action_required": "mdi:alert-circle",
+          "neutral": "mdi:minus-circle",
+          "stale": "mdi:clock-alert-outline",
+          "startup_failure": "mdi:close-octagon"
+        }
+      },
+      "actions_status": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "failure": "mdi:close-circle",
+          "in_progress": "mdi:progress-clock",
+          "success": "mdi:check-circle"
+        }
+      },
+      "installations": {
+        "default": "mdi:home-import-outline"
+      }
+    }
+  }
+}
