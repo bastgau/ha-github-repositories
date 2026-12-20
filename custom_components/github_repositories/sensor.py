@@ -52,7 +52,9 @@ WORKFLOW_STATES = [
 ]
 FAILURE_STATES = frozenset({"failure", "timed_out", "startup_failure"})
 RUNNING_STATES = frozenset({"queued", "in_progress", "waiting", "requested", "pending"})
-ACTIONS_STATUS_STATES = ["failure", "in_progress", "success"]
+# State of a latest-item sensor when the item does not exist (no release, no open issue...): known to be empty,
+# not unknown. Free-text states are not translated by Home Assistant, hence a neutral sign rather than a word.
+NO_ITEM = "-"
 
 
 def _truncate(value: str | None) -> str | None:
@@ -126,11 +128,16 @@ class RepositorySensorDescription(SensorEntityDescription):
     Attributes:
         value_fn (Callable[[Repository], StateType]): Reads the state from the repository.
         attributes_fn (Callable[[Repository], dict[str, Any] | None]): Reads the attributes from the repository.
+        exists_fn (Callable[[Repository], bool]): Whether the repository settings enable the feature (no sensor
+        when Issues or Discussions are turned off).
+        empty_value (StateType): The state when the item does not exist (``-`` for the latest items).
 
     """
 
     value_fn: Callable[[Repository], StateType]
     attributes_fn: Callable[[Repository], dict[str, Any] | None] = lambda _: None
+    exists_fn: Callable[[Repository], bool] = lambda _: True
+    empty_value: StateType = None
 
 
 ACCOUNT_SENSORS: tuple[AccountSensorDescription, ...] = (
@@ -162,7 +169,10 @@ ACCOUNT_SENSORS: tuple[AccountSensorDescription, ...] = (
 
 
 def _counter(
-    key: str, value_fn: Callable[[Repository], int], state_class: SensorStateClass
+    key: str,
+    value_fn: Callable[[Repository], int],
+    state_class: SensorStateClass,
+    exists_fn: Callable[[Repository], bool] = lambda _: True,
 ) -> RepositorySensorDescription:
     """Describe a diagnostic counter of a repository.
 
@@ -170,6 +180,7 @@ def _counter(
         key (str): The key and translation key.
         value_fn (Callable[[Repository], int]): Reads the counter.
         state_class (SensorStateClass): The state class.
+        exists_fn (Callable[[Repository], bool]): Whether the repository settings enable the feature.
 
     Returns:
         RepositorySensorDescription: The description.
@@ -181,6 +192,7 @@ def _counter(
         state_class=state_class,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=value_fn,
+        exists_fn=exists_fn,
     )
 
 
@@ -188,6 +200,7 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_commit",
         translation_key="latest_commit",
+        empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_commit.message_headline) if repo.latest_commit else None,
         attributes_fn=lambda repo: (
             {"sha": repo.latest_commit.sha, "url": repo.latest_commit.url} if repo.latest_commit else None
@@ -196,6 +209,8 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_discussion",
         translation_key="latest_discussion",
+        empty_value=NO_ITEM,
+        exists_fn=lambda repo: repo.has_discussions_enabled,
         value_fn=lambda repo: _truncate(repo.latest_discussion.title) if repo.latest_discussion else None,
         attributes_fn=lambda repo: (
             {"number": repo.latest_discussion.number, "url": repo.latest_discussion.url}
@@ -206,6 +221,8 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_issue",
         translation_key="latest_issue",
+        empty_value=NO_ITEM,
+        exists_fn=lambda repo: repo.has_issues_enabled,
         value_fn=lambda repo: _truncate(repo.latest_issue.title) if repo.latest_issue else None,
         attributes_fn=lambda repo: (
             {"number": repo.latest_issue.number, "url": repo.latest_issue.url} if repo.latest_issue else None
@@ -214,6 +231,7 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_pull_request",
         translation_key="latest_pull_request",
+        empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_pull_request.title) if repo.latest_pull_request else None,
         attributes_fn=lambda repo: (
             {"number": repo.latest_pull_request.number, "url": repo.latest_pull_request.url}
@@ -224,6 +242,7 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_release",
         translation_key="latest_release",
+        empty_value=NO_ITEM,
         value_fn=lambda repo: (
             _truncate(repo.latest_release.name or repo.latest_release.tag) if repo.latest_release else None
         ),
@@ -234,16 +253,24 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
     RepositorySensorDescription(
         key="latest_tag",
         translation_key="latest_tag",
+        empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_tag.name) if repo.latest_tag else None,
         attributes_fn=lambda repo: {"url": repo.latest_tag.url} if repo.latest_tag else None,
     ),
     _counter("stars", lambda repo: repo.stars, SensorStateClass.MEASUREMENT),
     _counter("forks", lambda repo: repo.forks, SensorStateClass.MEASUREMENT),
     _counter("watchers", lambda repo: repo.watchers, SensorStateClass.MEASUREMENT),
-    _counter("open_issues", lambda repo: repo.open_issues, SensorStateClass.MEASUREMENT),
+    _counter(
+        "open_issues", lambda repo: repo.open_issues, SensorStateClass.MEASUREMENT, lambda repo: repo.has_issues_enabled
+    ),
     _counter("open_pull_requests", lambda repo: repo.open_pull_requests, SensorStateClass.MEASUREMENT),
     _counter("merged_pull_requests", lambda repo: repo.merged_pull_requests, SensorStateClass.TOTAL),
-    _counter("discussions", lambda repo: repo.discussions, SensorStateClass.MEASUREMENT),
+    _counter(
+        "discussions",
+        lambda repo: repo.discussions,
+        SensorStateClass.MEASUREMENT,
+        lambda repo: repo.has_discussions_enabled,
+    ),
     _counter(
         "latest_release_downloads",
         lambda repo: repo.latest_release.downloads if repo.latest_release else 0,
@@ -337,11 +364,28 @@ class RepositorySensor(RepositoryEntity, SensorEntity):
         """The state, read from the repository.
 
         Returns:
-            StateType: The value, ``None`` when the item does not exist.
+            StateType: The value; the description's ``empty_value`` (``-`` for a latest item) when the item does not
+            exist.
 
         """
         repository = self.repository
-        return self.entity_description.value_fn(repository) if repository is not None else None
+        if repository is None:
+            return None
+        value = self.entity_description.value_fn(repository)
+        return self.entity_description.empty_value if value is None else value
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Tell whether the sensor is shown.
+
+        Returns:
+            bool: ``False`` also when the repository settings disabled the feature since the sensor was created (the
+            entity is kept, never removed).
+
+        """
+        repository = self.repository
+        return super().available and (repository is None or self.entity_description.exists_fn(repository))
 
     @property
     @override
@@ -488,93 +532,6 @@ class WorkflowSensor(_ActionsEntity):
         }
 
 
-class ActionsStatusSensor(_ActionsEntity):
-    """The global status of the followed workflows of a repository.
-
-    Attributes:
-        _attr_translation_key (str): The translation key.
-        _attr_device_class (SensorDeviceClass): The enum device class.
-        _attr_options (list[str]): The possible states.
-
-    """
-
-    _attr_translation_key = "actions_status"
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = ACTIONS_STATUS_STATES
-
-    def __init__(self, coordinator: MainCoordinator, node_id: str) -> None:
-        """Create the sensor.
-
-        Args:
-            coordinator (MainCoordinator): The main coordinator.
-            node_id (str): The repository node id.
-
-        """
-        super().__init__(coordinator, node_id, "actions_status")
-
-    def _states(self) -> list[tuple[str, str | None]]:
-        """Return the name and state of each followed workflow.
-
-        Returns:
-            list[tuple[str, str | None]]: Name and state, for the workflows that are not hidden.
-
-        """
-        actions = self.actions
-        if actions is None:
-            return []
-        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
-        return [
-            (workflow.name, workflow_state(actions.latest_runs.get(workflow.id)))
-            for workflow in actions.workflows
-            if workflow.id not in hidden
-        ]
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Tell whether the global status is shown.
-
-        Returns:
-            bool: ``True`` while the Actions data is available and at least one followed workflow is still listed;
-            ``False`` once every workflow was deleted on GitHub (the entity is kept, never removed).
-
-        """
-        return super().available and bool(self._states())
-
-    @property
-    @override
-    def native_value(self) -> str | None:
-        """The global status: ``failure`` before ``in_progress`` before ``success``.
-
-        Returns:
-            str | None: The status, ``None`` when no followed workflow has a run.
-
-        """
-        states = [state for _, state in self._states() if state is not None]
-        if not states:
-            return None
-        if any(state in FAILURE_STATES for state in states):
-            return "failure"
-        if any(state in RUNNING_STATES for state in states):
-            return "in_progress"
-        return "success"
-
-    @property
-    @override
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """The failing and running workflows.
-
-        Returns:
-            dict[str, Any]: The attributes.
-
-        """
-        states = self._states()
-        return {
-            "failing_workflows": [name for name, state in states if state in FAILURE_STATES],
-            "running_workflows": [name for name, state in states if state in RUNNING_STATES],
-        }
-
-
 class InstallationsSensor(InstallationsEntity, SensorEntity):
     """The installations of one integration domain found in a repository.
 
@@ -704,14 +661,16 @@ async def async_setup_entry(
             state = snapshot.repositories.get(node_id)
             if state is None or state.repository is None:
                 continue
-            entities.extend(RepositorySensor(main, node_id, description) for description in REPOSITORY_SENSORS)
+            entities.extend(
+                RepositorySensor(main, node_id, description)
+                for description in REPOSITORY_SENSORS
+                if description.exists_fn(state.repository)
+            )
             if state.actions is None:
                 continue
             hidden = hidden_workflows(entry, node_id)
             workflows = [workflow for workflow in state.actions.workflows if workflow.id not in hidden]
             entities.extend(WorkflowSensor(main, node_id, workflow) for workflow in workflows)
-            if workflows:
-                entities.append(ActionsStatusSensor(main, node_id))
         _add(entities)
 
     @callback

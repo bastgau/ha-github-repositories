@@ -457,6 +457,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
         latest_discussion (Item | None): Latest discussion.
         latest_release (Release | None): Latest release.
         latest_tag (Tag | None): Latest tag.
+        has_issues_enabled (bool): Issues are enabled in the repository settings.
+        has_discussions_enabled (bool): Discussions are enabled in the repository settings.
 
     """
 
@@ -474,13 +476,16 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
     latest_discussion: Item | None
     latest_release: Release | None
     latest_tag: Tag | None
+    has_issues_enabled: bool = True
+    has_discussions_enabled: bool = True
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
         """Build the model from ``to_dict()`` output.
 
         Args:
-            data (Mapping[str, Any]): The dictionary to read.
+            data (Mapping[str, Any]): The dictionary to read; a cache written before the settings were read has no
+            ``has_*_enabled`` keys and gets ``True``.
 
         Returns:
             Self: The model.
@@ -502,6 +507,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
             latest_discussion=_optional(data.get("latest_discussion"), Item.from_dict),
             latest_release=_optional(data.get("latest_release"), Release.from_dict),
             latest_tag=_optional(data.get("latest_tag"), Tag.from_dict),
+            has_issues_enabled=bool(data.get("has_issues_enabled", True)),
+            has_discussions_enabled=bool(data.get("has_discussions_enabled", True)),
         )
 
 

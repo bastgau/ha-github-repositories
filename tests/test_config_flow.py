@@ -86,6 +86,8 @@ async def test_reauth(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reauth_successful"
     assert config_entry.data["access_token"] == "new"
+    # The successful reauth sets the entry up in the background: let it finish inside the test.
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 async def test_reconfigure_keeps_unreachable_and_prunes(
