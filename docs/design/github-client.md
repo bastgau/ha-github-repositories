@@ -493,3 +493,8 @@ Checked from the Claude Code session, without a personal token (December 2026):
 - `X-GitHub-Api-Version: 2026-03-10` is accepted (`X-Github-Api-Version-Selected: 2026-03-10`; supported versions: 2026-03-10 and 2022-11-28).
 - Analytics file: about 780 KB, 7,977 entries with `total` and `versions`; the server sends a weak ETag and answers `304` to `If-None-Match`; the client now uses it.
 - GraphQL could not be checked: the session's proxy refuses GraphQL calls. The GraphQL assumptions stay open until the collection is run with a personal token.
+
+Checked by the user with a real fine-grained token and the Bruno collection (December 2026):
+
+- **Unknown node id**: HTTP 200, `data.nodes[0]` null, an error of `type` `NOT_FOUND` with `path` `["nodes", 0]` ("Could not resolve to a node with the global id of '...'"): the assumption of §4.1 holds.
+- **`viewer.gists` is FORBIDDEN** for a fine-grained token with the six repository permissions ("Resource not accessible by personal access token", `path` `["viewer", "gists"]`), and fine-grained tokens offer no permission for it. `viewer` is non-null, so the error nulled the whole overview answer (`data` absent): every refresh failed. The public gists count now has a query of its own (`VIEWER_GISTS_QUERY`); a FORBIDDEN there leaves `Viewer.public_gists` at `None` (sensor unknown) and the refresh goes on. No repair issue: there is nothing the user can grant.

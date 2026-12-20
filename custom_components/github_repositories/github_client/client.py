@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 import json
 import re
 from typing import TYPE_CHECKING, Any, cast
@@ -30,7 +31,14 @@ from .models import (
     WorkflowRun,
     parse_datetime,
 )
-from .queries import MANIFEST_DIRS_QUERY, OVERVIEW_QUERY, REPOSITORIES_QUERY, VIEWER_QUERY, build_manifests_query
+from .queries import (
+    MANIFEST_DIRS_QUERY,
+    OVERVIEW_QUERY,
+    REPOSITORIES_QUERY,
+    VIEWER_GISTS_QUERY,
+    VIEWER_QUERY,
+    build_manifests_query,
+)
 
 if TYPE_CHECKING:
     import aiohttp
@@ -230,7 +238,7 @@ def _parse_viewer(node: Mapping[str, Any]) -> Viewer:
         url=node["url"],
         followers=_total(node.get("followers")),
         following=_total(node.get("following")),
-        public_gists=_total(node.get("gists")),
+        public_gists=None,  # read by a separate query, see VIEWER_GISTS_QUERY
         public_repositories=_total(node.get("repositories")),
     )
 
@@ -313,15 +321,19 @@ class GitHubClient:
         """
         return dict(self._http.rate_limits)
 
-    async def _graphql(self, query: str, variables: Mapping[str, Any] | None = None) -> tuple[Any, list[Any]]:
+    async def _graphql(
+        self, query: str, variables: Mapping[str, Any] | None = None, *, allow_no_data: bool = False
+    ) -> tuple[Any, list[Any]]:
         """Send a GraphQL query and split the answer into data and errors.
 
         Args:
             query (str): The GraphQL document.
             variables (Mapping[str, Any] | None): Its variables.
+            allow_no_data (bool): Accept an answer whose ``data`` is null when it carries errors (a non-null field
+            denied nulls the whole answer).
 
         Returns:
-            tuple[Any, list[Any]]: The ``data`` object (possibly ``None``) and the list of errors.
+            tuple[Any, list[Any]]: The ``data`` object (``None`` only with ``allow_no_data``) and the list of errors.
 
         Raises:
             GitHubRateLimitError: When an error says the rate limit was hit.
@@ -343,7 +355,7 @@ class GitHubClient:
         ):
             msg = "GitHub GraphQL rate limit hit"
             raise GitHubRateLimitError(msg, retry_after_from_headers(response.headers))
-        if data is None:
+        if data is None and not (allow_no_data and errors):
             msg = f"GraphQL answer without data: {errors!r}"
             raise GitHubResponseError(msg)
         return data, errors
@@ -474,7 +486,30 @@ class GitHubClient:
         if viewer is None:  # pragma: no cover - the first chunk always sets it or raises
             msg = "Overview answer without viewer"
             raise GitHubResponseError(msg)
+        viewer = replace(viewer, public_gists=await self._async_get_public_gists())
         return Overview(viewer=viewer, repositories=repositories, graphql_cost=cost)
+
+    async def _async_get_public_gists(self) -> int | None:
+        """Return the number of public gists of the account.
+
+        Returns:
+            int | None: The count, or ``None`` when GitHub denies it to the token (FORBIDDEN).
+
+        Raises:
+            GitHubResponseError: When the answer carries another error or is malformed.
+
+        """
+        data, errors = await self._graphql(VIEWER_GISTS_QUERY, allow_no_data=True)
+        if errors:
+            if all(_obj(error).get("type") == "FORBIDDEN" for error in errors):
+                return None
+            msg = f"GraphQL error: {errors!r}"
+            raise GitHubResponseError(msg)
+        try:
+            return _total(data["viewer"]["gists"])
+        except (KeyError, TypeError) as err:
+            msg = "Malformed gists answer"
+            raise GitHubResponseError(msg) from err
 
     async def async_get_integration_domains(  # pylint: disable=too-many-locals
         self, repository_ids: Sequence[str]

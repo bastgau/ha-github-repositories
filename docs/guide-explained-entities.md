@@ -36,7 +36,7 @@ Entities marked **Diagnostic** are shown in the "Diagnostic" section of the devi
 #### - Public gists
 
 **Name:** sensor.<login>\_public_gists  
-**Description:** Number of public gists of the account.
+**Description:** Number of public gists of the account. GitHub does not give this count to a fine-grained token: the sensor stays `unknown` with one.
 
 #### - Public repositories
 

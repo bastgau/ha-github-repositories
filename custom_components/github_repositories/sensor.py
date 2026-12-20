@@ -112,11 +112,11 @@ class AccountSensorDescription(SensorEntityDescription):
     """Describe an account sensor.
 
     Attributes:
-        value_fn (Callable[[Viewer], int]): Reads the state from the viewer.
+        value_fn (Callable[[Viewer], int | None]): Reads the state from the viewer.
 
     """
 
-    value_fn: Callable[[Viewer], int]
+    value_fn: Callable[[Viewer], int | None]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -299,11 +299,12 @@ class AccountSensor(AccountEntity, SensorEntity):
 
     @property
     @override
-    def native_value(self) -> int:
+    def native_value(self) -> int | None:
         """The counter.
 
         Returns:
-            int: The value.
+            int | None: The value; ``None`` (unknown) when the token cannot read it, as the public gists count
+            with a fine-grained token.
 
         """
         return self.entity_description.value_fn(self.coordinator.data.viewer)

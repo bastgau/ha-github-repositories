@@ -41,7 +41,6 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
     url
     followers {{ totalCount }}
     following {{ totalCount }}
-    gists(privacy: PUBLIC) {{ totalCount }}
     repositories(privacy: PUBLIC, ownerAffiliations: [OWNER]) {{ totalCount }}
   }}
   nodes(ids: $ids) {{
@@ -86,6 +85,15 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
     }}
   }}
 }}
+"""
+
+# Separate from the overview: GitHub answers FORBIDDEN on viewer.gists to a fine-grained token (seen with a real
+# token in December 2026; fine-grained tokens offer no permission for it). viewer is non-null, so the error
+# nulls the whole answer: inside the overview it would hide every repository. On its own, only the count is lost.
+VIEWER_GISTS_QUERY = """
+query ViewerGists {
+  viewer { gists(privacy: PUBLIC) { totalCount } }
+}
 """
 
 MANIFEST_DIRS_QUERY = """

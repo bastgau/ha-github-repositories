@@ -1,0 +1,38 @@
+meta {
+  name: Public gists count (FORBIDDEN with a fine-grained token)
+  type: graphql
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query ViewerGists {
+    viewer { gists(privacy: PUBLIC) { totalCount } }
+  }
+}
+
+tests {
+  test("log the answer", function () {
+    console.log(res.status, JSON.stringify(res.body));
+  });
+}
+
+docs {
+  Client: `_async_get_public_gists`, a query of its own after the overview.
+  Seen with a real fine-grained token (December 2026): HTTP 200, `data` null and an error of type
+  FORBIDDEN on path ["viewer", "gists"] ("Resource not accessible by personal access token").
+  Fine-grained tokens offer no permission for it. The client then keeps the count unknown and
+  goes on; inside the overview the same error nulled the whole answer.
+}
