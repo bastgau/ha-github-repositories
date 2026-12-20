@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.core import callback
@@ -145,6 +146,22 @@ class CacheStore:
         await self._store.async_remove()
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalyticsCache:
+    """The cached analytics file.
+
+    Attributes:
+        fetched_at (datetime): When it was last downloaded or confirmed unchanged (304).
+        integrations (dict[str, Installations]): Its content.
+        etag (str | None): Its ETag, sent as ``If-None-Match`` by the next download.
+
+    """
+
+    fetched_at: datetime
+    integrations: dict[str, Installations]
+    etag: str | None
+
+
 class AnalyticsStore:
     """The whole analytics file, key ``github_repositories.<entry_id>.analytics``.
 
@@ -165,36 +182,38 @@ class AnalyticsStore:
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.analytics", atomic_writes=True
         )
 
-    async def async_load(self) -> tuple[datetime, dict[str, Installations]] | None:
+    async def async_load(self) -> AnalyticsCache | None:
         """Load the cached analytics file.
 
         Returns:
-            tuple[datetime, dict[str, Installations]] | None: When it was downloaded and its content, or ``None``.
+            AnalyticsCache | None: The cached copy, or ``None``.
 
         """
         data = await _async_load(self._store)
         if not data:
             return None
         try:
-            return parse_datetime(data["fetched_at"]), {
-                domain: Installations.from_dict(value) for domain, value in data["integrations"].items()
-            }
+            return AnalyticsCache(
+                fetched_at=parse_datetime(data["fetched_at"]),
+                integrations={domain: Installations.from_dict(value) for domain, value in data["integrations"].items()},
+                etag=data.get("etag"),
+            )
         except (KeyError, TypeError, ValueError):
             LOGGER.debug("Ignoring unreadable analytics cache", exc_info=True)
             return None
 
-    async def async_save(self, fetched_at: datetime, integrations: dict[str, Installations]) -> None:
+    async def async_save(self, cache: AnalyticsCache) -> None:
         """Save the analytics file.
 
         Args:
-            fetched_at (datetime): When it was downloaded.
-            integrations (dict[str, Installations]): Its content.
+            cache (AnalyticsCache): The copy to save.
 
         """
         await self._store.async_save(
             {
-                "fetched_at": fetched_at.isoformat(),
-                "integrations": {domain: value.to_dict() for domain, value in integrations.items()},
+                "fetched_at": cache.fetched_at.isoformat(),
+                "etag": cache.etag,
+                "integrations": {domain: value.to_dict() for domain, value in cache.integrations.items()},
             }
         )
 

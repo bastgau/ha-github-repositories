@@ -8,10 +8,11 @@ from typing import Any
 import aiohttp
 
 from .exceptions import AnalyticsError
-from .models import Installations
+from .models import Conditional, Installations
 
 DEFAULT_ANALYTICS_URL = "https://analytics.home-assistant.io/custom_integrations.json"
 HTTP_OK = 200
+HTTP_NOT_MODIFIED = 304
 
 
 def _parse_entry(value: Any) -> Installations | None:
@@ -65,20 +66,29 @@ class AnalyticsClient:  # pylint: disable=too-few-public-methods
         self._url = url
         self._timeout = aiohttp.ClientTimeout(total=timeout)
 
-    async def async_get_installations(self) -> dict[str, Installations]:
-        """Download and parse the whole analytics file.
+    async def async_get_installations(self, *, etag: str | None = None) -> Conditional[dict[str, Installations]]:
+        """Download and parse the whole analytics file, conditionally when an ETag is given.
 
-        Entries that are not of the expected shape are skipped.
+        Entries that are not of the expected shape are skipped. The server sends a weak ETag and answers 304 to
+        ``If-None-Match`` (checked in December 2026), so an unchanged file is not downloaded again.
+
+        Args:
+            etag (str | None): The ETag of the cached copy, sent as ``If-None-Match``; ``None`` downloads the file.
 
         Returns:
-            dict[str, Installations]: The installations per integration domain.
+            Conditional[dict[str, Installations]]: The installations per integration domain and the new ETag, or
+            ``value=None`` and ``modified=False`` when the server answered 304.
 
         Raises:
             AnalyticsError: When the download fails or the body is not a JSON object.
 
         """
+        headers = {"If-None-Match": etag} if etag else None
         try:
-            async with self._session.get(self._url, timeout=self._timeout) as response:
+            async with self._session.get(self._url, timeout=self._timeout, headers=headers) as response:
+                response_etag = response.headers.get("ETag")
+                if response.status == HTTP_NOT_MODIFIED:
+                    return Conditional(value=None, etag=response_etag or etag, modified=False)
                 if response.status != HTTP_OK:
                     msg = f"Analytics server answered {response.status}"
                     raise AnalyticsError(msg)
@@ -104,4 +114,4 @@ class AnalyticsClient:  # pylint: disable=too-few-public-methods
         for domain, value in body.items():  # pyright: ignore[reportUnknownVariableType]
             if (installations := _parse_entry(value)) is not None:
                 result[str(domain)] = installations  # pyright: ignore[reportUnknownArgumentType]
-        return result
+        return Conditional(value=result, etag=response_etag, modified=True)
