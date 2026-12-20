@@ -61,4 +61,7 @@ export default [
   "Efter seneste aktivitet",
   "I listens rækkefølge",
   "domæne: {name}",
+  "Mislykket workflow: {names}",
+  "Åbne pull requests: {n}",
+  "GitHub returnerer ikke længere dette repository (slettet, eller tokenet har mistet adgangen)",
 ];

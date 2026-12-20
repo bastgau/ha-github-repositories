@@ -61,4 +61,7 @@ export default [
   "După ultima activitate",
   "În ordinea listei",
   "domeniu: {name}",
+  "Workflow eșuat: {names}",
+  "Pull requests deschise: {n}",
+  "GitHub nu mai returnează acest depozit (șters, sau tokenul nu mai are acces)",
 ];

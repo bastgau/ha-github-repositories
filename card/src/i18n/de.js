@@ -61,4 +61,7 @@ export default [
   "Nach letzter Aktivität",
   "In der Reihenfolge der Liste",
   "Domain: {name}",
+  "Fehlgeschlagener Workflow: {names}",
+  "Offene Pull Requests: {n}",
+  "GitHub liefert dieses Repository nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
 ];

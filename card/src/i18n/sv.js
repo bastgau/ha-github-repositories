@@ -61,4 +61,7 @@ export default [
   "Efter senaste aktivitet",
   "I listans ordning",
   "domän: {name}",
+  "Misslyckat arbetsflöde: {names}",
+  "Öppna pull requests: {n}",
+  "GitHub returnerar inte längre detta repo (borttaget, eller så har token förlorat åtkomsten)",
 ];
