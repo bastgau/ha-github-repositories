@@ -51,6 +51,13 @@ Monitors the repositories of the GitHub account that owns a personal access toke
 - **Translations**: English only in v1, but no user-facing string in Python: everything goes through `translations/en.json`, so a new language is a new file.
 - Domain `github_repositories`, repository `ha-github-repositories`. API client in `custom_components/github_repositories/github_client/`.
 
+## Lovelace card
+
+- **Source and build**: the card `custom:github-repositories-card` is extracted from [juju35/ha-github](https://github.com/juju35/ha-github) (MIT, version 2.29.0), without its mini card and panel. The ES modules are in `card/src/`; `node card/build.mjs` concatenates them into the single classic script `custom_components/github_repositories/frontend/github-repositories-card.js` that `card.py` serves (the tests of the template load it as one script). **Edit `card/src/`, then build**: `tests/js/bundle.test.mjs` fails when the served file is not what the sources give. Prettier formats the built file (`scripts/lint`), not `card/`.
+- **Entities**: the card finds the sensors of the integration in the entity registry (platform `github_repositories`, translation key, device), through the table `ENTITY_KEYS` of `card/src/discovery.js`. A new sensor shown by the card is added to that table; `tests/test_card_entities.py` checks the table against the sensors.
+- **Shown today**: counters, latest items, account, installations (total and most installed versions per integration domain). Not yet: repository type, archive status, visibility, GitHub Actions.
+- **Translations**: the card has its own 22 languages (`card/src/i18n/`, one list of strings per language, in the order of `KEYS` in `core.js`), apart from `translations/en.json`.
+
 ## Commit identity
 
 Every commit of this repository, on every branch, is authored and committed as **Bastien Gautier <contact@bastiengautier.com>**, including commits made by Claude or its agents. Check `git config user.name` and `git config user.email` before committing, and set them in the repository if they differ.

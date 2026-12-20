@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from homeassistant.const import CONF_ACCESS_TOKEN, Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from . import lifecycle
+from . import card, lifecycle
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import (
     DailyCoordinator,
@@ -19,7 +21,13 @@ from .coordinator import (
 from .github_client import AnalyticsClient, GitHubClient
 from .storage import AnalyticsStore, CacheStore
 
+if TYPE_CHECKING:
+    from homeassistant.helpers.typing import ConfigType
+
 PLATFORMS: list[Platform] = [Platform.SENSOR]
+
+# The integration is set up from the UI only (hassfest requires the schema because of async_setup).
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]  # pylint: disable=invalid-name
 
 
 @callback
@@ -52,6 +60,21 @@ def _async_on_daily_update(hass: HomeAssistant, entry: GitHubRepositoriesConfigE
     runtime.store.async_schedule_save(runtime.main.data, runtime.daily.data)
     runtime.daily.async_arm_stale_timer()
     lifecycle.async_sync_registries(hass, entry)
+
+
+async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
+    """Serve the Lovelace card, once for every config entry.
+
+    Args:
+        hass (HomeAssistant): Home Assistant.
+        _config (ConfigType): The YAML configuration, unused: the integration is set up from the UI.
+
+    Returns:
+        bool: ``True``.
+
+    """
+    await card.async_register_card(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: GitHubRepositoriesConfigEntry) -> None:
