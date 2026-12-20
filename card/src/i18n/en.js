@@ -52,4 +52,13 @@ export default [
   "Day",
   "Night",
   "Installations",
+  "Public",
+  "Private",
+  "Repositories needing attention",
+  "Other repositories",
+  "By open issues",
+  "By open pull requests",
+  "By latest activity",
+  "In the list order",
+  "domain: {name}",
 ];

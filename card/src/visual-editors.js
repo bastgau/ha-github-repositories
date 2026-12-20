@@ -4,6 +4,11 @@
 import { LANGUAGES } from "./strings.js";
 import { t } from "./helpers.js";
 import { discover } from "./discovery.js";
+import { SORTS } from "./cards.js";
+
+/** The sort of the card without the `sort` option: the order of `repositories` when set, else by name. */
+const implicitSort = (config) =>
+  (config.repositories || []).some((r) => String(r).trim()) ? "config" : "name";
 
 export class GitHubEditorBase extends HTMLElement {
   static get toggles() {
@@ -11,7 +16,7 @@ export class GitHubEditorBase extends HTMLElement {
   }
 
   static get defaults() {
-    return { sort: "name", illustration_theme: "auto" };
+    return { illustration_theme: "auto" };
   }
 
   setConfig(config) {
@@ -51,7 +56,7 @@ export class GitHubEditorBase extends HTMLElement {
         selector: {
           select: {
             mode: "dropdown",
-            options: ["name", "stars", "open"].map((v) => ({
+            options: SORTS.map((v) => ({
               value: v,
               label: tr(`sort_${v}`),
             })),
@@ -110,6 +115,8 @@ export class GitHubEditorBase extends HTMLElement {
       )
         delete out[k];
     }
+    // The sort in effect without the option (the order of `repositories` when set, else by name) is not written.
+    if (out.sort === implicitSort(out)) delete out.sort;
     return out;
   }
 
@@ -142,6 +149,8 @@ export class GitHubEditorBase extends HTMLElement {
     if (this._formConfig !== this._config) {
       this._formConfig = this._config;
       const data = { ...this.constructor.defaults, ...this._config };
+      // The menu shows the sort the card applies, also when the option is not set.
+      if (data.sort === undefined) data.sort = implicitSort(data);
       for (const name of this.constructor.toggles)
         if (data[name] === undefined) data[name] = true;
       this._form.data = data;

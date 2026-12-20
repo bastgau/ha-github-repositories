@@ -12,6 +12,7 @@ from urllib.parse import quote
 from ._http import GitHubHttp, HttpResponse, rate_limit_exhausted, retry_after_from_headers
 from .exceptions import GitHubNotFoundError, GitHubPermissionError, GitHubRateLimitError, GitHubResponseError
 from .models import (
+    Activity,
     BranchRuns,
     Commit,
     Conditional,
@@ -40,6 +41,8 @@ from .queries import (
 )
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     import aiohttp
 
 DEFAULT_API_URL = "https://api.github.com"
@@ -135,7 +138,42 @@ def _first_item(connection: Any) -> Item | None:
     node = connection["nodes"][0]
     if node is None:
         return None
-    return Item(title=node["title"], number=node["number"], url=node["url"])
+    return Item(
+        title=node["title"],
+        number=node["number"],
+        url=node["url"],
+        created_at=_optional_datetime(node.get("createdAt")),
+    )
+
+
+def _optional_datetime(value: Any) -> datetime | None:
+    """Parse an optional ISO 8601 timestamp of an answer.
+
+    Args:
+        value (Any): The timestamp, or ``None``.
+
+    Returns:
+        datetime | None: The timestamp in UTC, or ``None``.
+
+    """
+    return parse_datetime(str(value)) if value else None
+
+
+def _updated(connection: Any, source: str) -> tuple[datetime | None, str, str | None]:
+    """Read the most recently updated item of a connection ordered by ``UPDATED_AT``.
+
+    Args:
+        connection (Any): The connection object, or ``None``.
+        source (str): The kind of item (``issue``, ``pull_request``, ``discussion``).
+
+    Returns:
+        tuple[datetime | None, str, str | None]: Its update date (``None`` when the connection is empty), the source
+        and its URL.
+
+    """
+    nodes = _list(_obj(connection).get("nodes"))
+    node = _obj(nodes[0]) if nodes and nodes[0] else {}
+    return _optional_datetime(node.get("updatedAt")), source, node.get("url")
 
 
 def _summary_fields(node: Mapping[str, Any]) -> dict[str, Any]:
@@ -162,7 +200,62 @@ def _summary_fields(node: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _parse_repository(node: Mapping[str, Any]) -> Repository:
+def _latest_activity(  # noqa: PLR0913  # pylint: disable=too-many-arguments
+    node: Mapping[str, Any],
+    *,
+    latest_commit: Commit | None,
+    latest_release: Release | None,
+    latest_tag: Tag | None,
+    latest_issue: Item | None,
+    latest_pull_request: Item | None,
+    latest_discussion: Item | None,
+) -> Activity | None:
+    """Return the most recent activity of a repository.
+
+    Args:
+        node (Mapping[str, Any]): The repository node (for the most recently updated issue, pull request, discussion).
+        latest_commit (Commit | None): The latest commit of the default branch.
+        latest_release (Release | None): The latest release.
+        latest_tag (Tag | None): The latest tag.
+        latest_issue (Item | None): The newest open issue.
+        latest_pull_request (Item | None): The newest open pull request.
+        latest_discussion (Item | None): The newest discussion.
+
+    Returns:
+        Activity | None: The most recent dated item, or ``None`` when none has a date.
+
+    """
+    candidates: list[tuple[datetime | None, str, str | None]] = [
+        (latest_commit.committed_at, "commit", latest_commit.url) if latest_commit else (None, "commit", None),
+        (latest_release.published_at, "release", latest_release.url) if latest_release else (None, "release", None),
+        (latest_tag.committed_at, "tag", latest_tag.url) if latest_tag else (None, "tag", None),
+        *(
+            (item.created_at, source, item.url)
+            for item, source in (
+                (latest_issue, "issue"),
+                (latest_pull_request, "pull_request"),
+                (latest_discussion, "discussion"),
+            )
+            if item is not None
+        ),
+        *(
+            _updated(node.get(alias), source)
+            for alias, source in (
+                ("updatedIssue", "issue"),
+                ("updatedPullRequest", "pull_request"),
+                ("updatedDiscussion", "discussion"),
+            )
+        ),
+    ]
+    dated = [(at, source, url) for at, source, url in candidates if at is not None]
+    latest_activity = None
+    if dated:
+        at, source, url = max(dated, key=lambda candidate: candidate[0])
+        latest_activity = Activity(at=at, source=source, url=url)
+    return latest_activity
+
+
+def _parse_repository(node: Mapping[str, Any]) -> Repository:  # pylint: disable=too-many-locals
     """Build a ``Repository`` from a node of the overview query.
 
     Args:
@@ -179,7 +272,12 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:
         default_branch = branch_ref["name"]
         target = _obj(branch_ref.get("target"))
         if "oid" in target:
-            latest_commit = Commit(message_headline=target["messageHeadline"], sha=target["oid"], url=target["url"])
+            latest_commit = Commit(
+                message_headline=target["messageHeadline"],
+                sha=target["oid"],
+                url=target["url"],
+                committed_at=_optional_datetime(target.get("committedDate")),
+            )
 
     latest_release: Release | None = None
     if release := node.get("latestRelease"):
@@ -189,6 +287,7 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:
             tag=release["tagName"],
             url=release["url"],
             downloads=sum(int(asset["downloadCount"]) for asset in assets if asset),
+            published_at=_optional_datetime(release.get("publishedAt")),
         )
 
     latest_tag: Tag | None = None
@@ -196,11 +295,28 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:
     if tag_nodes and tag_nodes[0]:
         tag_node = _obj(tag_nodes[0])
         target = _obj(tag_node.get("target"))
-        url = target.get("url") or _obj(target.get("target")).get("url")
-        latest_tag = Tag(name=str(tag_node["name"]), url=str(url) if url else None)
+        commit = target if "url" in target else _obj(target.get("target"))
+        url = commit.get("url")
+        latest_tag = Tag(
+            name=str(tag_node["name"]),
+            url=str(url) if url else None,
+            committed_at=_optional_datetime(commit.get("committedDate")),
+        )
 
     open_issues = node.get("openIssues")
     open_pull_requests = node.get("openPullRequests")
+    latest_issue = _first_item(open_issues)
+    latest_pull_request = _first_item(open_pull_requests)
+    latest_discussion = _first_item(node.get("latestDiscussion"))
+    latest_activity = _latest_activity(
+        node,
+        latest_commit=latest_commit,
+        latest_release=latest_release,
+        latest_tag=latest_tag,
+        latest_issue=latest_issue,
+        latest_pull_request=latest_pull_request,
+        latest_discussion=latest_discussion,
+    )
     return Repository(
         **_summary_fields(node),
         default_branch=default_branch,
@@ -213,10 +329,11 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:
         discussions=_total(node.get("discussionsCount")),
         has_issues_enabled=node.get("hasIssuesEnabled") is not False,
         has_discussions_enabled=node.get("hasDiscussionsEnabled") is not False,
+        latest_activity=latest_activity,
         latest_commit=latest_commit,
-        latest_issue=_first_item(open_issues),
-        latest_pull_request=_first_item(open_pull_requests),
-        latest_discussion=_first_item(node.get("latestDiscussion")),
+        latest_issue=latest_issue,
+        latest_pull_request=latest_pull_request,
+        latest_discussion=latest_discussion,
         latest_release=latest_release,
         latest_tag=latest_tag,
     )

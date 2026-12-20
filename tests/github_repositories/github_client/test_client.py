@@ -439,3 +439,60 @@ async def test_overview_public_gists_from_rest_profile(fake: FakeGitHub, client:
     assert overview.viewer.public_gists is None
     assert overview.viewer.followers == 3
     assert isinstance(overview.repositories["R_1"], Repository)
+
+
+async def test_overview_latest_activity(fake: FakeGitHub, client: GitHubClient) -> None:
+    """The latest activity is the most recent date: a comment (updatedAt) beats an older commit or release."""
+    node = repository_node(
+        "R_1",
+        defaultBranchRef={
+            "name": "main",
+            "target": {"messageHeadline": "Fix", "oid": "abc", "url": "c", "committedDate": "2026-12-01T10:00:00Z"},
+        },
+        openIssues={
+            "totalCount": 1,
+            "nodes": [{"title": "Bug", "number": 5, "url": "i", "createdAt": "2026-11-01T10:00:00Z"}],
+        },
+        updatedIssue={"nodes": [{"updatedAt": "2026-12-03T08:30:00Z", "url": "i-commented"}]},
+        updatedPullRequest={"nodes": []},
+        latestRelease={
+            "name": None,
+            "tagName": "v1",
+            "url": "r",
+            "publishedAt": "2026-12-02T10:00:00Z",
+            "releaseAssets": {"nodes": []},
+        },
+        latestTag={
+            "nodes": [{"name": "v1", "target": {"target": {"url": "t", "committedDate": "2026-11-30T10:00:00Z"}}}]
+        },
+    )
+    fake.json("POST", "/graphql", {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [node]}})
+    repository = (await client.async_get_overview(["R_1"])).repositories["R_1"]
+
+    assert isinstance(repository, Repository)
+    assert repository.latest_commit is not None
+    assert repository.latest_commit.committed_at is not None
+    assert repository.latest_release is not None
+    assert repository.latest_release.published_at is not None
+    assert repository.latest_tag is not None
+    assert repository.latest_tag.committed_at is not None
+    assert repository.latest_issue is not None
+    assert repository.latest_issue.created_at is not None
+    activity = repository.latest_activity
+    assert activity is not None
+    assert (activity.source, activity.url, activity.at.isoformat()) == (
+        "issue",
+        "i-commented",
+        "2026-12-03T08:30:00+00:00",
+    )
+    assert Repository.from_dict(repository.to_dict()) == repository
+
+
+async def test_overview_without_dates_has_no_activity(fake: FakeGitHub, client: GitHubClient) -> None:
+    """No date anywhere (an empty repository): no latest activity."""
+    node = repository_node("R_1", defaultBranchRef=None, openIssues={"totalCount": 0, "nodes": []}, latestRelease=None)
+    node["latestTag"] = {"nodes": []}
+    fake.json("POST", "/graphql", {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [node]}})
+    repository = (await client.async_get_overview(["R_1"])).repositories["R_1"]
+    assert isinstance(repository, Repository)
+    assert repository.latest_activity is None

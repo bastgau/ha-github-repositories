@@ -52,4 +52,13 @@ export default [
   "Dag",
   "Nacht",
   "Installaties",
+  "Openbaar",
+  "Privé",
+  "Repositories die aandacht vragen",
+  "Overige repositories",
+  "Op open issues",
+  "Op open pull requests",
+  "Op laatste activiteit",
+  "In de volgorde van de lijst",
+  "domein: {name}",
 ];

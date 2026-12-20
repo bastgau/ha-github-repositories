@@ -52,4 +52,13 @@ export default [
   "Dan",
   "Noć",
   "Instalacije",
+  "Javni",
+  "Privatni",
+  "Repozitorijumi kojima je potrebna pažnja",
+  "Ostali repozitorijumi",
+  "Po otvorenim problemima",
+  "Po otvorenim zahtevima za spajanje",
+  "Po poslednjoj aktivnosti",
+  "Redosledom sa liste",
+  "domen: {name}",
 ];

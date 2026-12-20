@@ -1,10 +1,11 @@
 """Tests of the setup, the coordinators, the removal guard and the sensors."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
 from custom_components.github_repositories.const import DOMAIN
 from custom_components.github_repositories.github_client import (
+    Activity,
     BranchRuns,
     Conditional,
     GitHubConnectionError,
@@ -20,7 +21,7 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
-from .fixtures import REPO_ID, make_repository, make_workflow, overview
+from .fixtures import REPO_ID, make_repository, make_run, make_workflow, overview
 
 
 def entity_id(hass: HomeAssistant, unique_id: str, domain: str = "sensor") -> str | None:
@@ -67,6 +68,10 @@ async def test_setup_creates_sensors(
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
     status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
     assert status.state == "on"
+    # The Release workflow failed: the repository needs attention (no open pull request in the fixture).
+    attention = hass.states.get(entity_id(hass, f"{REPO_ID}_needs_attention", "binary_sensor"))
+    assert attention.state == "on"
+    assert attention.attributes["reasons"] == ["ci_failure"]
     assert status.attributes["device_class"] == "problem"
     assert status.attributes["failing_workflows"] == ["Release"]
 
@@ -137,6 +142,10 @@ async def test_unreachable_repository(
     assert commit is not None
     assert hass.states.get(commit).state == STATE_UNAVAILABLE
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"repository_unreachable_{config_entry.entry_id}_{REPO_ID}")
+    # The needs-attention sensor stays available to say so.
+    attention = hass.states.get(entity_id(hass, f"{REPO_ID}_needs_attention", "binary_sensor"))
+    assert attention.state == "on"
+    assert attention.attributes["reasons"] == ["unreachable"]
 
     mock_client.async_get_overview.return_value = overview(make_repository())
     await refresh(hass, freezer, timedelta(minutes=121))
@@ -245,3 +254,36 @@ async def test_disabled_features_have_no_sensor(
     for key in ("latest_issue", "open_issues", "latest_discussion", "discussions"):
         assert entity_id(hass, f"{REPO_ID}_{key}") is None
     assert entity_id(hass, f"{REPO_ID}_latest_pull_request") is not None
+
+
+async def test_latest_activity_sensor(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The latest activity is a timestamp sensor with its source and URL."""
+    at = datetime(2026, 12, 3, 8, 30, tzinfo=UTC)
+    mock_client.async_get_overview.return_value = overview(
+        make_repository(latest_activity=Activity(at=at, source="issue", url="https://github.com/i"))
+    )
+    await setup(hass, config_entry)
+
+    state = hass.states.get(entity_id(hass, f"{REPO_ID}_latest_activity"))
+    assert state.state == at.isoformat()
+    assert state.attributes["device_class"] == "timestamp"
+    assert state.attributes["source"] == "issue"
+    assert state.attributes["url"] == "https://github.com/i"
+
+
+async def test_needs_attention_for_open_pull_requests(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """An open pull request needs attention; nothing wrong means off."""
+    mock_client.async_get_overview.return_value = overview(make_repository(open_pull_requests=2))
+    mock_client.async_get_branch_runs.return_value = Conditional(
+        value=BranchRuns(latest_by_workflow={1: make_run(1), 2: make_run(2)}, truncated=False),
+        etag='"r"',
+        modified=True,
+    )
+    await setup(hass, config_entry)
+    attention = entity_id(hass, f"{REPO_ID}_needs_attention", "binary_sensor")
+    assert hass.states.get(attention).attributes["reasons"] == ["open_pull_requests"]
+    assert hass.states.get(attention).state == "on"

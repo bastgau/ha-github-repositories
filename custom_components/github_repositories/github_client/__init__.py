@@ -16,6 +16,7 @@ from .exceptions import (
     GitHubResponseError,
 )
 from .models import (
+    Activity,
     BranchRuns,
     Commit,
     Conditional,
@@ -38,6 +39,7 @@ from .models import (
 
 __all__ = [
     "MAIN_CHUNK_SIZE",
+    "Activity",
     "AnalyticsClient",
     "AnalyticsError",
     "BranchRuns",

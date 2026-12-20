@@ -42,6 +42,11 @@ export let ghUid = 0;
 // Versions listed under the installations of an integration (the most installed first).
 const MAX_VERSIONS = 5;
 
+// Sorts of a group of repositories; `config` (the order of the `repositories` option) only when that option is set.
+export const SORTS = ["name", "stars", "issues", "pulls", "open", "activity", "config"];
+// Where the sort chosen in a group is kept, per browser.
+const SORT_STORAGE = "github-repositories-card:sort";
+
 export class GitHubBase extends HTMLElement {
   constructor() {
     super();
@@ -95,6 +100,18 @@ export class GitHubBase extends HTMLElement {
         ev.preventDefault();
         ev.target.click();
       }
+    });
+    // The sort menu of a group: kept in the browser, then redrawn.
+    this.shadowRoot.addEventListener("change", (ev) => {
+      const group = ev.target?.dataset?.sortGroup;
+      if (!group) return;
+      try {
+        globalThis.localStorage.setItem(this._sortStorageKey(group), ev.target.value);
+      } catch {
+        // Storage refused (private mode): the choice lasts until the next redraw only.
+      }
+      this._sortChoice = { ...(this._sortChoice || {}), [group]: ev.target.value };
+      this._update();
     });
     // A tap elsewhere folds the unfolded repository (as in ha-carburants-france).
     this._outside = watchOutside(
@@ -262,37 +279,107 @@ export class GitHubBase extends HTMLElement {
     return a === null && b === null ? null : (a || 0) + (b || 0);
   }
 
-  /**
-   * The repositories shown: those with a state, restricted to `repositories` (owner/repo, any case) when set, in its
-   * order, else sorted by name; `sort: stars` or `sort: open` puts the most starred or the busiest first.
-   */
+  /** The repositories shown: those with a state, restricted to `repositories` (owner/repo, any case) when set. */
   _repos() {
     const gh = discover(this._hass);
-    const c = this._config;
     let list = gh.repos.filter((r) =>
       Object.values(r.s).some((id) => this._hass.states[id]),
     );
-    const want = (c.repositories || [])
+    const want = this._wanted();
+    if (want.length) list = list.filter((r) => this._rank(r) !== Infinity);
+    return list;
+  }
+
+  /** The `repositories` option, lower-cased. */
+  _wanted() {
+    return (this._config.repositories || [])
       .map((x) => String(x).trim().toLowerCase())
       .filter(Boolean);
-    const rank = (r) => {
-      const i = want.findIndex(
-        (w) => w === r.name.toLowerCase() || w === r.label.toLowerCase(),
-      );
-      return i < 0 ? Infinity : i;
-    };
-    if (want.length) list = list.filter((r) => rank(r) !== Infinity);
+  }
+
+  /** Position of a repository in the `repositories` option (Infinity when absent). */
+  _rank(r) {
+    const i = this._wanted().findIndex(
+      (w) => w === r.name.toLowerCase() || w === r.label.toLowerCase(),
+    );
+    return i < 0 ? Infinity : i;
+  }
+
+  /** The sorts offered: `config` only with the `repositories` option. */
+  _sorts() {
+    return this._wanted().length ? SORTS : SORTS.filter((s) => s !== "config");
+  }
+
+  _sortStorageKey(group) {
+    const c = this._config;
+    return `${SORT_STORAGE}:${group}:${c.title || ""}:${this._wanted().join(",")}`;
+  }
+
+  /**
+   * The sort of a group: the one chosen in its menu (kept in the browser), else the `sort` option, else the order of
+   * `repositories` when set, else by name.
+   */
+  _groupSort(group) {
+    const sorts = this._sorts();
+    let chosen = this._sortChoice?.[group];
+    if (chosen === undefined) {
+      try {
+        chosen = globalThis.localStorage.getItem(this._sortStorageKey(group));
+      } catch {
+        chosen = null;
+      }
+    }
+    if (sorts.includes(chosen)) return chosen;
+    if (sorts.includes(this._config.sort)) return this._config.sort;
+    return this._wanted().length ? "config" : "name";
+  }
+
+  /** Date of the latest activity of a repository, in milliseconds (null when unknown). */
+  _activity(r) {
+    const s = this._s(r.s.latest_activity);
+    if (isUnknown(s)) return null;
+    const t = Date.parse(s.state);
+    return Number.isNaN(t) ? null : t;
+  }
+
+  /** The repositories sorted: by name, the `repositories` order, or the most first (unknown last, ties by name). */
+  _sorted(list, sort) {
     const byName = (a, b) => a.label.localeCompare(b.label);
-    const sort = c.sort || (want.length ? "config" : "name");
-    const value = (r) =>
-      (sort === "stars"
-        ? this._num(r.s.stargazers_count)
-        : this._openCount(r)) ?? -1;
-    if (sort === "config") list.sort((a, b) => rank(a) - rank(b));
-    else if (sort === "stars" || sort === "open")
-      list.sort((a, b) => value(b) - value(a) || byName(a, b));
-    else list.sort(byName);
-    return list;
+    const out = [...list];
+    if (sort === "config") return out.sort((a, b) => this._rank(a) - this._rank(b));
+    if (sort === "name") return out.sort(byName);
+    const value = (r) => {
+      if (sort === "stars") return this._num(r.s.stargazers_count);
+      if (sort === "issues") return this._num(r.s.issues_count);
+      if (sort === "pulls") return this._num(r.s.pulls_count);
+      if (sort === "activity") return this._activity(r);
+      return this._openCount(r);
+    };
+    return out.sort((a, b) => (value(b) ?? -1) - (value(a) ?? -1) || byName(a, b));
+  }
+
+  /**
+   * A repository needs attention when its "Needs attention" sensor of the integration is on (a followed workflow
+   * failed, a pull request is open, or GitHub no longer returns it).
+   */
+  _needsAttention(r) {
+    return this._s(r.s.needs_attention)?.state === "on";
+  }
+
+
+  /** Title of a group (none for the only group) and its sort menu, on the right. */
+  _groupHead(group, title) {
+    const sort = this._groupSort(group);
+    const options = this._sorts()
+      .map(
+        (v) =>
+          `<option value="${v}"${v === sort ? " selected" : ""}>${esc(this._t(`sort_${v}`))}</option>`,
+      )
+      .join("");
+    const label = esc(this._t("sort"));
+    const icon = group === "attention" ? svgIcon(ICONS.alert) : "";
+    return `<div class="group-head ${group}">${icon}<span class="label">${title ? esc(title) : ""}</span>
+        <select class="sort" data-sort-group="${group}" title="${label}" aria-label="${label}">${options}</select></div>`;
   }
 
   _users() {
@@ -474,7 +561,7 @@ export class GitHubCard extends GitHubBase {
     // and the account section, without the card's frame, header or foldable sections.
     if (this._config.embed) {
       // The repositories listed in `repositories` (none without it), then the account unless `show_account: false`.
-      const shown = (this._config.repositories || []).length ? repos : [];
+      const shown = this._wanted().length ? this._sorted(repos, "config") : [];
       const body = shown.map(
         (r) =>
           `${this._tiles(REPO_STATS, r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
@@ -488,9 +575,26 @@ export class GitHubCard extends GitHubBase {
     if (!repos.length && !users.length) return this._noGh();
     // A single repository is always unfolded; otherwise one at a time, folded on a click elsewhere.
     const single = repos.length === 1;
-    const sections = repos.length
-      ? repos.map((r) => this._repoSection(r, single))
-      : [this._empty()];
+    const sections = [];
+    if (!repos.length) sections.push(this._empty());
+    else {
+      // Repositories needing attention first, then the others; each group with its own sort menu. Without any
+      // repository needing attention, a single group without title.
+      const attention = repos.filter((r) => this._needsAttention(r));
+      const others = repos.filter((r) => !this._needsAttention(r));
+      if (attention.length) {
+        sections.push(this._groupHead("attention", this._t("group_attention")));
+        for (const r of this._sorted(attention, this._groupSort("attention")))
+          sections.push(this._repoSection(r, single));
+      }
+      if (others.length) {
+        sections.push(
+          this._groupHead("other", attention.length ? this._t("group_other") : ""),
+        );
+        for (const r of this._sorted(others, this._groupSort("other")))
+          sections.push(this._repoSection(r, single));
+      }
+    }
     for (const u of users) sections.push(this._accountSection(u));
     return `<style>${BASE_STYLE}${FULL_STYLE}${this._bannerStyle()}</style>
       <ha-card>
@@ -510,13 +614,21 @@ export class GitHubCard extends GitHubBase {
       ? ""
       : ` toggle${open ? "" : " closed"}" data-action="repo" data-target="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}`;
     const head = `<div class="repo-head${toggle}">
-        ${svgIcon(ICONS.code)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
+        ${this._visibilityIcon(r)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
         <span class="counts">${count("stargazers_count", ICONS.star, "star")}${count("issues_count", ICONS.issue, "issue")}${count("pulls_count", ICONS.pr, "pr")}</span>
         ${this._link(r.url)}${single ? "" : svgIcon(ICONS.chevron, "chevron")}
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
     return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+  }
+
+  /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
+  _visibilityIcon(r) {
+    const state = this._s(r.s.visibility)?.state;
+    if (state !== "public" && state !== "private") return svgIcon(ICONS.code);
+    const label = esc(this._t(`visibility_${state}`));
+    return `<span class="visibility ${state}" title="${label}" aria-label="${label}" role="img">${svgIcon(state === "public" ? ICONS.earth : ICONS.lock)}</span>`;
   }
 
   /** Latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. */
@@ -542,7 +654,7 @@ export class GitHubCard extends GitHubBase {
 
   /**
    * Installations of the integrations found in the repository (Home Assistant analytics): one line per integration
-   * domain with its total, and under it the most installed versions.
+   * domain ("Installations • domain: <domain>" and its total), and under it the most installed versions.
    */
   _installs(r) {
     const loc = this._loc();
@@ -564,15 +676,13 @@ export class GitHubCard extends GitHubBase {
           );
         const title = `${name}: ${fmtFull(this._num(id), loc)}`;
         return `<div class="install clickable" data-entity="${esc(id)}" role="button" tabindex="0" title="${esc(title)}">
-          <div class="row">${svgIcon(ICONS.group)}<span class="k">${esc(name)}</span><span class="v">${fmtCount(this._num(id), loc)}</span></div>
+          <div class="row">${svgIcon(ICONS.group)}<span class="k">${esc(this._t("installations"))} • ${esc(this._t("install_domain").replace("{name}", name))}</span><span class="v">${fmtCount(this._num(id), loc)}</span></div>
           ${shown.length ? `<div class="vers">${shown.join("")}</div>` : ""}
         </div>`;
       });
     if (!rows.length) return "";
-    return `<div class="installs">
-        <div class="section-title">${svgIcon(ICONS.group)}<span class="label">${esc(this._t("installations"))}</span></div>
-        ${rows.join("")}
-      </div>`;
+    // One line per integration domain, "Installations • domain: <domain>  <total>", its versions under it.
+    return `<div class="installs">${rows.join("")}</div>`;
   }
 
   _accountSection(u) {

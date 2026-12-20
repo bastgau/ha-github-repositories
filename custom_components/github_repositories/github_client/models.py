@@ -314,12 +314,14 @@ class Commit(_Model):
         message_headline (str): Message headline.
         sha (str): Sha.
         url (str): Url.
+        committed_at (datetime | None): Commit date.
 
     """
 
     message_headline: str
     sha: str
     url: str
+    committed_at: datetime | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -332,7 +334,12 @@ class Commit(_Model):
             Self: The model.
 
         """
-        return cls(message_headline=data["message_headline"], sha=data["sha"], url=data["url"])
+        return cls(
+            message_headline=data["message_headline"],
+            sha=data["sha"],
+            url=data["url"],
+            committed_at=_optional_datetime(data.get("committed_at")),
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -343,12 +350,14 @@ class Item(_Model):
         title (str): Title.
         number (int): Number.
         url (str): Url.
+        created_at (datetime | None): Creation date.
 
     """
 
     title: str
     number: int
     url: str
+    created_at: datetime | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -361,7 +370,12 @@ class Item(_Model):
             Self: The model.
 
         """
-        return cls(title=data["title"], number=data["number"], url=data["url"])
+        return cls(
+            title=data["title"],
+            number=data["number"],
+            url=data["url"],
+            created_at=_optional_datetime(data.get("created_at")),
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -373,6 +387,7 @@ class Release(_Model):
         tag (str): Tag.
         url (str): Url.
         downloads (int): Downloads.
+        published_at (datetime | None): Publication date.
 
     """
 
@@ -380,6 +395,7 @@ class Release(_Model):
     tag: str
     url: str
     downloads: int
+    published_at: datetime | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -392,7 +408,13 @@ class Release(_Model):
             Self: The model.
 
         """
-        return cls(name=data.get("name"), tag=data["tag"], url=data["url"], downloads=data["downloads"])
+        return cls(
+            name=data.get("name"),
+            tag=data["tag"],
+            url=data["url"],
+            downloads=data["downloads"],
+            published_at=_optional_datetime(data.get("published_at")),
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -402,10 +424,41 @@ class Tag(_Model):
     Attributes:
         name (str): Name.
         url (str | None): Url.
+        committed_at (datetime | None): Date of the commit the tag points to.
 
     """
 
     name: str
+    url: str | None
+    committed_at: datetime | None = None
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
+        """Build the model from ``to_dict()`` output.
+
+        Args:
+            data (Mapping[str, Any]): The dictionary to read.
+
+        Returns:
+            Self: The model.
+
+        """
+        return cls(name=data["name"], url=data.get("url"), committed_at=_optional_datetime(data.get("committed_at")))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Activity(_Model):
+    """The most recent activity of a repository.
+
+    Attributes:
+        at (datetime): When it happened.
+        source (str): What it was: ``commit``, ``issue``, ``pull_request``, ``discussion``, ``release`` or ``tag``.
+        url (str | None): The page of the item.
+
+    """
+
+    at: datetime
+    source: str
     url: str | None
 
     @classmethod
@@ -419,7 +472,7 @@ class Tag(_Model):
             Self: The model.
 
         """
-        return cls(name=data["name"], url=data.get("url"))
+        return cls(at=parse_datetime(data["at"]), source=data["source"], url=data.get("url"))
 
 
 def _optional[T](data: Mapping[str, Any] | None, builder: Callable[[Mapping[str, Any]], T]) -> T | None:
@@ -459,6 +512,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
         latest_tag (Tag | None): Latest tag.
         has_issues_enabled (bool): Issues are enabled in the repository settings.
         has_discussions_enabled (bool): Discussions are enabled in the repository settings.
+        latest_activity (Activity | None): The most recent of the latest commit, release, tag, created and updated
+        issue, pull request and discussion; ``None`` when none has a date.
 
     """
 
@@ -478,6 +533,7 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
     latest_tag: Tag | None
     has_issues_enabled: bool = True
     has_discussions_enabled: bool = True
+    latest_activity: Activity | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -509,6 +565,7 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
             latest_tag=_optional(data.get("latest_tag"), Tag.from_dict),
             has_issues_enabled=bool(data.get("has_issues_enabled", True)),
             has_discussions_enabled=bool(data.get("has_discussions_enabled", True)),
+            latest_activity=_optional(data.get("latest_activity"), Activity.from_dict),
         )
 
 

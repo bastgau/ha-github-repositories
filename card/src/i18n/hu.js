@@ -52,4 +52,13 @@ export default [
   "Nappal",
   "Éjszaka",
   "Telepítések",
+  "Nyilvános",
+  "Privát",
+  "Figyelmet igénylő tárolók",
+  "Egyéb tárolók",
+  "Nyitott issue-k szerint",
+  "Nyitott pull requestek szerint",
+  "Legutóbbi aktivitás szerint",
+  "A lista sorrendjében",
+  "domain: {name}",
 ];

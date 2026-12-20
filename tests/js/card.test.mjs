@@ -184,14 +184,18 @@ test("installations: one line per integration with its total, and its most insta
   const { card } = render({}, hass());
   card._action("repo", "dev_parcel");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /Installations<\/span>/);
+  // One line per domain: "Installations • domain: <domain>" and its total, no separate title line.
   assert.match(
     html,
-    /<span class="k">parcel<\/span><span class="v">849<\/span>/,
+    /<span class="k">Installations • domain: parcel<\/span><span class="v">849<\/span>/,
   );
   assert.match(
     html,
-    /<span class="k">parcel_extra<\/span><span class="v">12<\/span>/,
+    /<span class="k">Installations • domain: parcel_extra<\/span><span class="v">12<\/span>/,
+  );
+  assert.doesNotMatch(
+    html,
+    /section-title[^>]*>[^<]*<[^>]*>[^<]*<span class="label">Installations/,
   );
   assert.match(
     html,
@@ -214,12 +218,6 @@ test("installations: nothing for a repository without them, and an unavailable s
   );
   const { card: other } = render({}, hass(off));
   other._action("repo", "dev_parcel");
-  assert.doesNotMatch(
-    other.shadowRoot.innerHTML,
-    /<span class="k">parcel<\/span>/,
-  );
-  assert.match(
-    other.shadowRoot.innerHTML,
-    /<span class="k">parcel_extra<\/span>/,
-  );
+  assert.doesNotMatch(other.shadowRoot.innerHTML, /domain: parcel<\/span>/);
+  assert.match(other.shadowRoot.innerHTML, /domain: parcel_extra<\/span>/);
 });

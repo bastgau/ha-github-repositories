@@ -7,20 +7,39 @@
           "off": "mdi:check-circle",
           "on": "mdi:alert-circle"
         }
+      },
+      "needs_attention": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "off": "mdi:bell-check-outline",
+          "on": "mdi:bell-alert"
+        }
       }
     },
     "sensor": {
+      "archive_status": {
+        "default": "mdi:archive-off-outline",
+        "state": {
+          "archived": "mdi:archive"
+        }
+      },
+      "discussions": {
+        "default": "mdi:forum"
+      },
       "followers": {
         "default": "mdi:account-multiple"
       },
       "following": {
         "default": "mdi:account-arrow-right"
       },
-      "public_gists": {
-        "default": "mdi:code-json"
+      "forks": {
+        "default": "mdi:source-fork"
       },
-      "public_repositories": {
-        "default": "mdi:source-repository-multiple"
+      "installations": {
+        "default": "mdi:home-import-outline"
+      },
+      "latest_activity": {
+        "default": "mdi:pulse"
       },
       "latest_commit": {
         "default": "mdi:source-commit"
@@ -37,17 +56,14 @@
       "latest_release": {
         "default": "mdi:package-variant-closed"
       },
+      "latest_release_downloads": {
+        "default": "mdi:download"
+      },
       "latest_tag": {
         "default": "mdi:tag"
       },
-      "stars": {
-        "default": "mdi:star"
-      },
-      "forks": {
-        "default": "mdi:source-fork"
-      },
-      "watchers": {
-        "default": "mdi:glasses"
+      "merged_pull_requests": {
+        "default": "mdi:source-merge"
       },
       "open_issues": {
         "default": "mdi:alert-circle-outline"
@@ -55,14 +71,11 @@
       "open_pull_requests": {
         "default": "mdi:source-pull"
       },
-      "merged_pull_requests": {
-        "default": "mdi:source-merge"
+      "public_gists": {
+        "default": "mdi:code-json"
       },
-      "discussions": {
-        "default": "mdi:forum"
-      },
-      "latest_release_downloads": {
-        "default": "mdi:download"
+      "public_repositories": {
+        "default": "mdi:source-repository-multiple"
       },
       "repository_type": {
         "default": "mdi:source-repository",
@@ -72,17 +85,17 @@
           "mirror": "mdi:mirror"
         }
       },
-      "archive_status": {
-        "default": "mdi:archive-off-outline",
-        "state": {
-          "archived": "mdi:archive"
-        }
+      "stars": {
+        "default": "mdi:star"
       },
       "visibility": {
         "default": "mdi:earth",
         "state": {
           "private": "mdi:lock"
         }
+      },
+      "watchers": {
+        "default": "mdi:glasses"
       },
       "workflow": {
         "default": "mdi:play-circle-outline",
@@ -102,9 +115,6 @@
           "stale": "mdi:clock-alert-outline",
           "startup_failure": "mdi:close-octagon"
         }
-      },
-      "installations": {
-        "default": "mdi:home-import-outline"
       }
     }
   }
