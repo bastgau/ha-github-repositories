@@ -61,12 +61,12 @@ def _repository_device_ids(hass: HomeAssistant, entry: GitHubRepositoriesConfigE
     return result
 
 
-def _is_justified(  # pylint: disable=too-many-return-statements
-    entry: GitHubRepositoriesConfigEntry, node_id: str, suffix: str
-) -> bool:
-    """Tell whether the data still justifies a repository entity (the removal guard).
+def _is_justified(entry: GitHubRepositoriesConfigEntry, node_id: str, suffix: str) -> bool:
+    """Tell whether the user's choices still justify a repository entity.
 
-    An entity is unjustified only when a successful answer lacks its item: a failed call never removes anything.
+    Only a choice of the user removes an entity (a hidden workflow, or every workflow hidden for the global
+    status). Something gone on GitHub (a deleted workflow, a domain no longer in a manifest or in the analytics
+    file) never removes anything: the entity becomes unavailable and the user deletes it if they want to.
 
     Args:
         entry (GitHubRepositoriesConfigEntry): The config entry.
@@ -77,30 +77,17 @@ def _is_justified(  # pylint: disable=too-many-return-statements
         bool: ``False`` when the entity must be removed.
 
     """
-    main = entry.runtime_data.main.snapshot
-    daily = entry.runtime_data.daily.snapshot
-    state = main.repositories.get(node_id) if main is not None else None
-    actions = state.actions if state is not None else None
-
+    hidden_ids = hidden_workflows(entry, node_id)
     if suffix.startswith("workflow_"):
-        if actions is None:
-            return True
-        workflow_id = suffix.removeprefix("workflow_")
-        known = {str(workflow.id) for workflow in actions.workflows}
-        hidden = {str(workflow) for workflow in hidden_workflows(entry, node_id)}
-        return workflow_id in known and workflow_id not in hidden
+        return suffix.removeprefix("workflow_") not in {str(workflow) for workflow in hidden_ids}
 
     if suffix == "actions_status":
-        if actions is None:
+        main = entry.runtime_data.main.snapshot
+        state = main.repositories.get(node_id) if main is not None else None
+        actions = state.actions if state is not None else None
+        if actions is None or not actions.workflows:
             return True
-        hidden_ids = hidden_workflows(entry, node_id)
         return any(workflow.id not in hidden_ids for workflow in actions.workflows)
-
-    if suffix.startswith("installations_"):
-        if daily is None or daily.installations is None or node_id not in daily.domains:
-            return True
-        domain = suffix.removeprefix("installations_")
-        return domain in daily.domains[node_id] and domain in daily.installations
 
     return True
 

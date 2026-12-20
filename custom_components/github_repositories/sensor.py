@@ -608,6 +608,7 @@ class InstallationsSensor(InstallationsEntity, SensorEntity):
             and data is not None
             and data.installations is not None
             and self.domain in data.installations
+            and self.domain in data.domains.get(self.node_id, frozenset())
         )
 
     @property
