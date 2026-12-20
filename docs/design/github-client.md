@@ -518,6 +518,7 @@ Full run of the collection by the user with a real fine-grained token (December 
 | Actions: ETag on workflows and runs, `304` to `If-None-Match`                      | confirmed (also with the session token)            |
 | Unknown repository on the Actions endpoints: 404                                   | confirmed                                          |
 | Analytics file: shape, ETag and `304`                                              | confirmed                                          |
+| `GET /users/{login}` answers a fine-grained token with an integer `public_gists`   | confirmed (Public gists, REST profile)             |
 
 Still open after this run:
 
