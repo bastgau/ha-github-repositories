@@ -55,6 +55,23 @@ test("every language has one non-empty string per key, with the English placehol
   }
 });
 
+test("each key gets its own English string (the lists follow the order of KEYS)", () => {
+  // A string list out of order shifts every label after it: the sort menu once read
+  // "By stars" for "Sort repositories".
+  assert.equal(STRINGS.en.stars, "Stars");
+  assert.equal(STRINGS.en.show_account, "Show account");
+  assert.equal(STRINGS.en.sort, "Sort repositories");
+  assert.equal(STRINGS.en.sort_name, "By name");
+  assert.equal(STRINGS.en.sort_stars, "By stars");
+  assert.equal(STRINGS.en.sort_open, "By open issues and pull requests");
+  assert.equal(STRINGS.en.show_title, "Show title");
+  assert.equal(STRINGS.en.show_subtitle, "Show subtitle");
+  assert.equal(STRINGS.en.max_repos, "Repositories in the compact view");
+  assert.equal(STRINGS.en.installations, "Installations");
+  assert.equal(STRINGS.fr.sort, "Tri des dépôts");
+  assert.equal(STRINGS.fr.show_title, "Afficher le titre");
+});
+
 test("the language resolves to the full code, then its base, then English", () => {
   assert.equal(lang({ language: "fr-FR" }, {}), "fr");
   assert.equal(lang({ locale: { language: "sr-Latn" } }, {}), "sr-Latn");
