@@ -291,7 +291,7 @@ Revisit if per-repository options multiply in a later version.
 
 ### 5.3 Staleness
 
-- Entities show the cached data while it is younger than **`MAIN_MAX_AGE` = 6 h** (main) or **`DAILY_MAX_AGE` = 7 days** (installations). Past that, they are unavailable. Rationale: counters and latest items barely move in hours, but an Actions status older than a few hours is misleading; installations are a daily statistic.
+- Entities show the cached data while it is younger than **the update interval plus `MAIN_MAX_AGE` (6 h)** (main; see §15.10) or **`DAILY_MAX_AGE` = 7 days** (installations). Past that, they are unavailable. Rationale: counters and latest items barely move in hours, but an Actions status older than a few hours is misleading; installations are a daily statistic.
 - Availability therefore does **not** follow `coordinator.last_update_success` (the default of `CoordinatorEntity`): a failed refresh logs (once, by the coordinator) and keeps showing the cached data until the max age. This is a deliberate deviation from the quality-scale rule `entity-unavailable`, required by the restart and fall-back default of the template.
 - The coordinator notifies listeners on the first failure only (consecutive failures return early, checked in `update_coordinator.py`), so each coordinator also arms a one-shot `async_call_later` at `fetched_at + max_age` that calls `async_update_listeners()`; re-armed after every success and at restore, cancelled on unload. Nothing time-dependent lives only in memory.
 
@@ -563,3 +563,7 @@ Small fixes made by ha-developer against the design above, each the smallest cha
 7. **Untranslated strings (§11)**: the device `model` (`Account`, `Repository`) and the attribution (`Data provided by GitHub`) stay in Python: Home Assistant offers no translation key for either.
 8. **Pyright**: `entity.py` and `sensor.py` turn off `reportIncompatibleVariableOverride` (Home Assistant declares the entity properties as `cached_property`; overriding them with `@property` is the documented pattern).
 9. **Fallback ETags (§5.2)**: after a `304` on the branch runs page, the runs of the page are recovered as the stored runs that have no fallback ETag. A fallback answer without an `ETag` header is therefore treated as part of the page until the page changes; harmless (the run is kept, just not re-fetched).
+10. **Main maximum age (§5.3), found in review**: a fixed 6 h limit contradicted the 24 h maximum interval (every entity unavailable between two refreshes). The main data is shown until `update interval + MAIN_MAX_AGE`, so 6 h of tolerance after a missed refresh, whatever the interval.
+11. **Repair issue `repository_unreachable` (§8.3)**: raised only when GitHub answers `NOT_FOUND`. A transient `ERROR` on one repository only makes its entities unavailable.
+12. **Diagnostics (§10)**: the integration domains found in each repository are replaced by their count, and the installation totals per domain are dropped: a domain usually reveals the name of a private project.
+13. **Follow new repositories (§5.2)**: the followed and seen lists are re-read from the entry just before writing, so a reconfigure submitted during the refresh is never overwritten.

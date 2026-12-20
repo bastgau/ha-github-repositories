@@ -173,3 +173,29 @@ async def test_setup_without_cache_fails(
     mock_client.async_get_overview.side_effect = GitHubConnectionError("down")
     await setup(hass, config_entry)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_long_interval_keeps_entities_available(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+) -> None:
+    """With a 24 h interval, the data stays shown between two refreshes (interval plus 6 h), then goes unavailable."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title=config_entry.title,
+        unique_id=config_entry.unique_id,
+        data=dict(config_entry.data),
+        options={**config_entry.options, "update_interval": 1440},
+    )
+    await setup(hass, entry)
+    stars = entity_id(hass, f"{REPO_ID}_stars")
+
+    mock_client.async_get_overview.side_effect = GitHubConnectionError("down")
+    await refresh(hass, freezer, timedelta(hours=20))
+    assert hass.states.get(stars).state != STATE_UNAVAILABLE
+
+    await refresh(hass, freezer, timedelta(hours=11))
+    assert hass.states.get(stars).state == STATE_UNAVAILABLE

@@ -213,6 +213,9 @@ class GitHubHttp:  # pylint: disable=too-few-public-methods
         except aiohttp.ClientError as err:
             msg = f"Error calling {url}: {err}"
             raise GitHubConnectionError(msg) from err
+        except UnicodeDecodeError as err:
+            msg = f"Undecodable answer from {url}"
+            raise GitHubResponseError(msg) from err
 
         etag_value = response_headers.get("etag")
         if status == HTTP_NOT_MODIFIED:

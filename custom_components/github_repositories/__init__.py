@@ -144,7 +144,9 @@ async def async_remove_config_entry_device(
         the reconfigure flow.
 
     """
-    if device.id == entry.runtime_data.account_device_id:
+    runtime: RuntimeData | None = getattr(entry, "runtime_data", None)
+    if runtime is None or device.id == runtime.account_device_id:
+        # Not loaded (Home Assistant asks anyway): the account device cannot be told apart, refuse.
         return False
     followed = set(followed_repositories(entry))
     return not any(domain == DOMAIN and identifier in followed for domain, identifier in device.identifiers)
