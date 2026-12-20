@@ -160,6 +160,13 @@ def mock_client_fixture() -> Iterator[MagicMock]:
         yield client
 
 
+@pytest.fixture(name="mock_card", autouse=True)
+def mock_card_fixture() -> Iterator[MagicMock]:
+    """Patch the registration of the card: the frontend component is not set up in the tests."""
+    with patch("custom_components.github_repositories.async_register_card", new_callable=AsyncMock) as register:
+        yield register
+
+
 @pytest.fixture(name="mock_analytics")
 def mock_analytics_fixture() -> Iterator[MagicMock]:
     """Patch the analytics client."""

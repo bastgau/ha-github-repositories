@@ -22,6 +22,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 - GitHub Actions: one sensor per workflow (status of its latest run on the default branch) and a global status per repository. Workflows can be hidden per repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
 - An account device: followers, following, public gists, public repositories.
+- A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
 - Follow new repositories automatically (optional).
 - Nothing is removed when GitHub fails or something disappears on GitHub: the entities become unavailable, and only your own choices remove entities.
 - Restart friendly: the last data is cached, a restart does not call GitHub again when the cache is fresh.
@@ -105,6 +106,26 @@ The installations are refreshed once a day, whatever the update interval.
 - **Repository unreachable**: GitHub no longer returns a followed repository (deleted, or the token lost access to it). Its entities are unavailable; the repair offers to stop following it.
 - **The GitHub token lacks a permission**: grant the listed permission to the token on GitHub.
 
+## Dashboard card
+
+The integration serves its own Lovelace card and loads it on every dashboard: there is nothing to add to the resources. It appears in the card picker as **GitHub Repositories**, or in YAML:
+
+```yaml
+type: custom:github-repositories-card
+title: My GitHub
+repositories: # optional, every followed repository by default
+  - octocat/hello-world
+sort: stars # name (default), stars or open
+show_latest: true
+show_account: true
+```
+
+For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
+
+The options are `title`, `repositories`, `sort`, `show_title`, `show_subtitle`, `show_latest`, `show_account`, `illustration` (`false` for a classic header), `illustration_theme` (`auto`, `day` or `night`) and `language`; the visual editor offers them all.
+
+The card is extracted from [ha-github](https://github.com/juju35/ha-github) by juju35 (MIT) and reads the sensors of this integration instead of those of the native one.
+
 ## Debugging
 
 To show the debug logs of the integration, add this to `configuration.yaml`:
@@ -139,6 +160,7 @@ The repository comes with a devcontainer: open it in VS Code and choose "Reopen 
 ```bash
 scripts/lint     # ruff, pylint, pyright, docstring-linter, Prettier
 scripts/test     # pytest with the coverage gate
+node --test tests/frontend/*.test.mjs   # the card
 scripts/develop  # Home Assistant on http://localhost:8123, configuration in ./config
 ```
 
@@ -146,4 +168,4 @@ The scripts are described in [scripts/README.md](scripts/README.md). The develop
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The card in `custom_components/github_repositories/frontend/` comes from [ha-github](https://github.com/juju35/ha-github) by juju35, MIT, see its [LICENSE](custom_components/github_repositories/frontend/LICENSE).

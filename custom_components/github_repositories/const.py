@@ -40,3 +40,7 @@ ACTIONS_ERROR_PERMISSION: Final = "permission"
 ACTIONS_ERROR_NOT_FOUND: Final = "not_found"
 ACTIONS_ERROR_CONNECTION: Final = "connection"
 ACTIONS_ERROR_RESPONSE: Final = "unexpected_response"
+
+# The Lovelace card: the entry module in the ``frontend`` folder, and the version of an unreleased copy.
+CARD_FILE: Final = "github-repositories-card.js"
+DEV_VERSION: Final = "0.0.0"
