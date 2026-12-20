@@ -1,0 +1,46 @@
+meta {
+  name: Workflows
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/repos/{{owner}}/{{repo}}/actions/workflows?per_page=100
+  body: none
+  auth: none
+}
+
+params:query {
+  per_page: 100
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+}
+
+script:post-response {
+  bru.setEnvVar("workflowsEtag", res.headers["etag"]);
+  if (res.body.workflows && res.body.workflows.length) {
+    bru.setEnvVar("workflowId", String(res.body.workflows[0].id));
+  }
+}
+
+tests {
+  test("HTTP 200 with an ETag", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["etag"]).to.be.a("string");
+    console.log("etag", res.headers["etag"], "remaining", res.headers["x-ratelimit-remaining"]);
+  });
+
+  test("workflows listed", function () {
+    expect(res.body.workflows).to.be.an("array");
+  });
+}
+
+docs {
+  Client: `async_list_workflows` (main coordinator, per repository).
+  Stores `workflowsEtag` and `workflowId` (first workflow).
+  Verified in this session (REST, session token): weak ETags `W/"..."`, stable between calls.
+}

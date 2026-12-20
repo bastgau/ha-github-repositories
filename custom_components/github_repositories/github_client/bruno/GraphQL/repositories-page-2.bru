@@ -1,0 +1,56 @@
+meta {
+  name: Repositories (page 2)
+  type: graphql
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query Repositories($after: String) {
+    viewer {
+      repositories(
+        first: 100
+        after: $after
+        ownerAffiliations: [OWNER]
+        orderBy: { field: NAME, direction: ASC }
+      ) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id databaseId name nameWithOwner url isPrivate isArchived isFork isMirror isTemplate }
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "after": "{{repositoriesCursor}}"
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+}
+
+docs {
+  Client: pagination of `async_list_repositories` (more than 100 repositories).
+  Only meaningful when page 1 had `hasNextPage: true` (it sets `repositoriesCursor`);
+  otherwise GitHub answers an error for the empty cursor, which is expected.
+}

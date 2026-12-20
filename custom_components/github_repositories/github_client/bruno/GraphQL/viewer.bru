@@ -1,0 +1,53 @@
+meta {
+  name: Viewer
+  type: graphql
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query Viewer {
+    viewer { id databaseId login url }
+  }
+}
+
+script:post-response {
+  if (res.body.data && res.body.data.viewer) {
+    bru.setEnvVar("owner", res.body.data.viewer.login);
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("viewer identity", function () {
+    const v = res.body.data.viewer;
+    expect(v.id).to.be.a("string");
+    expect(v.databaseId).to.be.a("number");
+    expect(v.login).to.be.a("string");
+  });
+}
+
+docs {
+  Client: `async_get_viewer` (config flow user step and reauth).
+  Checks: the token is accepted; `databaseId` (the config entry unique id) is a number.
+  Stores `owner` = the login.
+}

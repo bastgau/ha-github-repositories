@@ -1,0 +1,65 @@
+meta {
+  name: Manifest dirs (pass 1)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query ManifestDirs($ids: [ID!]!) { nodes(ids: $ids) { ... on Repository { id customComponents: object(expression: \"HEAD:custom_components\") { ... on Tree { entries { name type } } } } } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  const all = JSON.parse(bru.getEnvVar("allRepoIds") || "[]");
+  req.setBody({ query: req.getBody().query, variables: { ids: all.slice(0, 50) } });
+}
+
+script:post-response {
+  const nodes = (res.body.data && res.body.data.nodes) || [];
+  const hit = nodes.find(function (n) { return n && n.customComponents && n.customComponents.entries.some(function (e) { return e.type === "tree"; }); });
+  if (hit) {
+    bru.setEnvVar("integrationRepoNodeId", hit.id);
+    bru.setEnvVar("customComponentsDir", hit.customComponents.entries.find(function (e) { return e.type === "tree"; }).name);
+  }
+  console.log("repositories with custom_components:", nodes.filter(function (n) { return n && n.customComponents; }).length);
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("custom_components is a Tree or null", function () {
+    res.body.data.nodes.forEach(function (n) {
+      if (n && n.customComponents) {
+        expect(n.customComponents.entries).to.be.an("array");
+      }
+    });
+  });
+}
+
+docs {
+  Client: `async_get_integration_domains`, pass 1 (daily coordinator).
+  Checks: `object(expression: "HEAD:custom_components")` resolves on the default branch
+  (assumption `HEAD:`), and is null for a repository without the folder.
+  Stores `integrationRepoNodeId` and `customComponentsDir` (first integration found).
+}

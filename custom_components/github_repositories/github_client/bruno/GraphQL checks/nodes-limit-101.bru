@@ -1,0 +1,43 @@
+meta {
+  name: nodes(ids:) with 101 ids
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query Limit($ids: [ID!]!) { nodes(ids: $ids) { __typename } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  const all = JSON.parse(bru.getEnvVar("allRepoIds") || "[]");
+  const ids = [];
+  while (ids.length < 101 && all.length) { ids.push(all[ids.length % all.length]); }
+  req.setBody({ query: req.getBody().query, variables: { ids: ids } });
+}
+
+tests {
+  test("log the answer for 101 ids", function () {
+    console.log(res.status, JSON.stringify(res.body.errors || "no error"));
+  });
+}
+
+docs {
+  Finds the undocumented cap of `nodes(ids:)`: expected an error above 100 ids. Record the
+  result in docs/design/github-client.md.
+}

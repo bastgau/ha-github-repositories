@@ -1,0 +1,34 @@
+meta {
+  name: custom_integrations.json
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{analyticsUrl}}/custom_integrations.json
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setEnvVar("analyticsEtag", res.headers["etag"] || "");
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("domain -> total and versions", function () {
+    const keys = Object.keys(res.body);
+    console.log("integrations", keys.length, "etag", res.headers["etag"]);
+    const first = res.body[keys[0]];
+    expect(first.total).to.be.a("number");
+    expect(first.versions).to.be.an("object");
+  });
+}
+
+docs {
+  Client: `AnalyticsClient.async_get_installations` (daily coordinator), no authentication.
+  Verified in this session: about 780 KB, 7977 entries, each with `total` and `versions`.
+}
