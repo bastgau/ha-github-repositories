@@ -20,7 +20,8 @@ test("every repository folded and sorted by name, then the account", () => {
   assert.match(html, /Account · octocat/);
   assert.match(html, /Repositories: 3/);
   // 2614 + 642 + 3 + 1 open issues and pull requests.
-  assert.match(html, /Open: 3,260/);
+  // The pill counts the repositories needing attention: unknown without the "Needs attention" sensors.
+  assert.match(html, /class="chip muted"/);
 });
 
 test("a click on a repository unfolds it with its counters and latest activity, a second click folds it", () => {
@@ -79,11 +80,7 @@ test("sort: by stars and by open issues and pull requests", () => {
   );
 });
 
-test("nothing open, unknown counters, and no entity of the integration", () => {
-  assert.match(
-    render({ repositories: ["octocat/ha-weather-card"] }, hass()).html,
-    /Nothing open/,
-  );
+test("unknown counters, and no entity of the integration", () => {
   const off = (id) => sensor(id, "unavailable");
   const h = hass({
     ...off("sensor.octocat_ha_weather_card_open_issues"),

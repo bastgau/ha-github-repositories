@@ -30,7 +30,7 @@ export const BASE_STYLE = `
   .logo { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; align-self: flex-start;
           background: color-mix(in srgb, var(--gh-accent) 16%, transparent); color: var(--gh-accent); }
   .logo .icon { width: 24px; height: 24px; }
-  .title-row > .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+  .title-row > .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; position: relative; top: -3px; }
   .title-row > .chip > .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @container gh-header (max-width: 180px) {
     .title-row > .chip { padding: 4px; }

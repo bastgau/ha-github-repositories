@@ -409,17 +409,26 @@ export class GitHubBase extends HTMLElement {
   /** Overall status: the open issues and pull requests of the repositories shown. */
   _status(repos) {
     if (!repos.length) return { cls: "muted", text: this._t("no_repos") };
-    const counts = repos
-      .map((r) => this._openCount(r))
-      .filter((v) => v !== null);
-    if (!counts.length) return { cls: "muted", text: this._t("unknown") };
-    const n = counts.reduce((a, b) => a + b, 0);
+    const n = this._attentionCount(repos);
+    if (n === null) return { cls: "muted", text: this._t("unknown") };
     return n
       ? {
           cls: "open",
-          text: this._t("open_n").replace("{n}", fmtFull(n, this._loc())),
+          text: this._t("attention_n").replace("{n}", fmtFull(n, this._loc())),
         }
-      : { cls: "good", text: this._t("open_none") };
+      : { cls: "good", text: this._t("attention_none") };
+  }
+
+  /**
+   * How many of the repositories shown need attention (their "Needs attention" sensor is on); null when none of
+   * them has a known state.
+   */
+  _attentionCount(repos) {
+    const states = repos
+      .map((r) => this._s(r.s.needs_attention))
+      .filter((st) => st && !isUnknown(st));
+    if (!states.length) return null;
+    return states.filter((st) => st.state === "on").length;
   }
 
   _header(repos) {
@@ -481,7 +490,9 @@ export class GitHubBase extends HTMLElement {
       return { state: unavailable ? "error" : "unknown" };
     }
     if (this._merging(repos)) return { state: "merge" };
-    const n = counts.reduce((a, b) => a + b, 0);
+    // The bubble shows the repositories needing attention, as the header pill; the open count without that sensor.
+    const attention = this._attentionCount(repos);
+    const n = attention ?? counts.reduce((a, b) => a + b, 0);
     return n
       ? { state: "issues", label: n > 99 ? "99+" : String(n) }
       : { state: "ok" };
@@ -672,23 +683,20 @@ export class GitHubCard extends GitHubBase {
       // Those needing attention (an ignored label leaves an issue out), else every open issue.
       const n = s.attributes?.open_issues ?? this._num(r.s.issues_count);
       lines.push(
-        this._withLinks("attention_issues", {
-          n: this._anchor(
-            n === null || n === undefined ? "?" : fmtFull(Number(n), this._loc()),
-            base ? `${base}/issues` : "",
-          ),
-        }),
+        this._anchor(
+          this._countPhrase(n, "attention_issue_one", "attention_issues"),
+          base ? `${base}/issues` : "",
+        ),
       );
     }
     if (reasons.includes("open_pull_requests")) {
-      const n = s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
+      const n =
+        s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
       lines.push(
-        this._withLinks("attention_prs", {
-          n: this._anchor(
-            n === null ? "?" : fmtFull(n, this._loc()),
-            base ? `${base}/pulls` : "",
-          ),
-        }),
+        this._anchor(
+          this._countPhrase(n, "attention_pr_one", "attention_prs"),
+          base ? `${base}/pulls` : "",
+        ),
       );
     }
     if (!lines.length) return "";
@@ -698,6 +706,18 @@ export class GitHubCard extends GitHubBase {
           `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${html}</span></div>`,
       )
       .join("")}</div>`;
+  }
+
+  /** "3 open issues" / "1 open issue": the count in the singular or plural sentence of the language. */
+  _countPhrase(n, one, other) {
+    const value = n === null || n === undefined ? null : Number(n);
+    let key = other;
+    try {
+      if (value !== null && new Intl.PluralRules(this._loc()).select(value) === "one") key = one;
+    } catch {
+      if (value === 1) key = one;
+    }
+    return this._t(key).replace("{n}", value === null ? "?" : fmtFull(value, this._loc()));
   }
 
   /** A link to GitHub (new tab) around an escaped text; the text alone without a safe URL. */
