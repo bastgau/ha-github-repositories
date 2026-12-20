@@ -22,10 +22,12 @@ from .const import (
     ANALYTICS_MAX_CACHE_AGE,
     CONF_BRANCHES,
     CONF_FOLLOW_NEW,
+    CONF_HIDDEN_WORKFLOW_FILES,
     CONF_HIDDEN_WORKFLOWS,
     CONF_REPOSITORIES,
     CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
+    CONF_SHOWN_WORKFLOWS,
     CONF_UPDATE_INTERVAL,
     DAILY_INTERVAL,
     DAILY_MAX_AGE,
@@ -55,7 +57,9 @@ from .snapshot import ActionsState, DailySnapshot, MainSnapshot, RepositoryState
 from .storage import AnalyticsCache, AnalyticsStore, CacheStore
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Awaitable, Callable, Iterable
+
+    from .github_client import Workflow
 
 type GitHubRepositoriesConfigEntry = ConfigEntry[RuntimeData]
 
@@ -93,19 +97,40 @@ def followed_repositories(entry: ConfigEntry[Any]) -> list[str]:
     return list(entry.data.get(CONF_REPOSITORIES, []))
 
 
-def hidden_workflows(entry: ConfigEntry[Any], node_id: str) -> set[int]:
+def _ids(values: Iterable[Any]) -> set[int]:
+    """Return the workflow ids of an option list (stored as strings).
+
+    Args:
+        values (Iterable[Any]): The stored ids.
+
+    Returns:
+        set[int]: The ids.
+
+    """
+    return {int(value) for value in values if str(value).isdigit()}
+
+
+def hidden_workflows(entry: ConfigEntry[Any], node_id: str, workflows: Iterable[Workflow] = ()) -> set[int]:
     """Return the ids of the hidden workflows of a repository.
+
+    A workflow is hidden when it is hidden for the repository, or when its file is hidden everywhere and the
+    repository did not show it again.
 
     Args:
         entry (ConfigEntry[Any]): The config entry.
         node_id (str): The repository node id.
+        workflows (Iterable[Workflow]): The workflows of the repository, to match the files hidden everywhere.
 
     Returns:
         set[int]: The hidden workflow ids.
 
     """
-    hidden: dict[str, list[str]] = entry.options.get(CONF_HIDDEN_WORKFLOWS, {})
-    return {int(workflow_id) for workflow_id in hidden.get(node_id, []) if str(workflow_id).isdigit()}
+    own: dict[str, list[str]] = entry.options.get(CONF_HIDDEN_WORKFLOWS, {})
+    files = set(entry.options.get(CONF_HIDDEN_WORKFLOW_FILES, []))
+    shown_again: dict[str, list[str]] = entry.options.get(CONF_SHOWN_WORKFLOWS, {})
+    shown = _ids(shown_again.get(node_id, []))
+    everywhere = {workflow.id for workflow in workflows if workflow.path in files and workflow.id not in shown}
+    return _ids(own.get(node_id, [])) | everywhere
 
 
 def watched_branches(entry: ConfigEntry[Any], node_id: str) -> tuple[str, ...]:
@@ -491,7 +516,7 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
         latest: dict[int, WorkflowRun] = dict(page)
         run_etags: dict[int, str] = {}
         if truncated:
-            hidden = hidden_workflows(self.config_entry, repository.node_id)
+            hidden = hidden_workflows(self.config_entry, repository.node_id, workflows)
             for workflow in workflows:
                 if workflow.id in hidden or workflow.id in page:
                     continue

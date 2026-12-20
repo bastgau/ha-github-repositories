@@ -33,10 +33,12 @@ from homeassistant.helpers.translation import async_get_translations
 from .const import (
     CONF_BRANCHES,
     CONF_FOLLOW_NEW,
+    CONF_HIDDEN_WORKFLOW_FILES,
     CONF_HIDDEN_WORKFLOWS,
     CONF_REPOSITORIES,
     CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
+    CONF_SHOWN_WORKFLOWS,
     CONF_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
@@ -452,7 +454,14 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         """
         return self.async_show_menu(
             step_id="init",
-            menu_options=["interval", "hidden_workflows", "branches", "branches_repository_choice", "save"],
+            menu_options=[
+                "interval",
+                "hidden_workflows_everywhere",
+                "hidden_workflows",
+                "branches",
+                "branches_repository_choice",
+                "save",
+            ],
         )
 
     async def async_step_branches(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -605,6 +614,52 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             result[node_id] = (name, state.actions.workflows)
         return result
 
+    async def async_step_hidden_workflows_everywhere(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Hide workflows in every repository, by file, including the repositories followed later.
+
+        Offers the workflow files found in at least two followed repositories (and those already hidden).
+
+        Args:
+            user_input (dict[str, Any] | None): The submitted form.
+
+        Returns:
+            ConfigFlowResult: The menu again, an abort, or the form.
+
+        """
+        repositories = self._workflows_by_repository()
+        if repositories is None:
+            return self.async_abort(reason="not_loaded")
+        if user_input is not None:
+            return await self._async_back_to_menu(
+                {CONF_HIDDEN_WORKFLOW_FILES: sorted(set(user_input.get(CONF_HIDDEN_WORKFLOW_FILES, [])))}
+            )
+        found: dict[str, tuple[str, int]] = {}
+        for _, workflows in repositories.values():
+            for workflow in workflows:
+                name, count = found.get(workflow.path, (workflow.name, 0))
+                found[workflow.path] = (name, count + 1)
+        current = sorted(self._options.get(CONF_HIDDEN_WORKFLOW_FILES, []))
+        offered = sorted({path for path, (_, count) in found.items() if count > 1} | set(current))
+        if not offered:
+            return self.async_abort(reason="no_common_workflows")
+        options = [
+            SelectOptionDict(
+                value=path,
+                label=f"{found[path][0]} ({path}) · {found[path][1]}" if path in found else path,
+            )
+            for path in offered
+        ]
+        schema = probatio.Schema(
+            {
+                probatio.Optional(CONF_HIDDEN_WORKFLOW_FILES, default=current): SelectSelector(
+                    SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST, sort=True)
+                )
+            }
+        )
+        return self.async_show_form(step_id="hidden_workflows_everywhere", data_schema=schema)
+
     async def async_step_hidden_workflows(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the repository whose workflows to hide.
 
@@ -633,7 +688,7 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         )
         return self.async_show_form(step_id="hidden_workflows", data_schema=schema)
 
-    async def async_step_hidden_workflows_repository(
+    async def async_step_hidden_workflows_repository(  # pylint: disable=too-many-locals
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Choose the workflows of the repository to hide.
@@ -654,20 +709,29 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         name, workflows = repositories[node_id]
         valid = {str(workflow.id) for workflow in workflows}
         hidden: dict[str, list[str]] = dict(self._options.get(CONF_HIDDEN_WORKFLOWS, {}))
+        shown_again: dict[str, list[str]] = dict(self._options.get(CONF_SHOWN_WORKFLOWS, {}))
+        files = set(self._options.get(CONF_HIDDEN_WORKFLOW_FILES, []))
         if user_input is not None:
-            selected = [
-                workflow_id for workflow_id in user_input.get(CONF_HIDDEN_WORKFLOWS, []) if workflow_id in valid
-            ]
-            if selected:
-                hidden[node_id] = selected
-            else:
-                hidden.pop(node_id, None)
-            return await self._async_back_to_menu({CONF_HIDDEN_WORKFLOWS: hidden})
+            ticked = {workflow_id for workflow_id in user_input.get(CONF_HIDDEN_WORKFLOWS, []) if workflow_id in valid}
+            # A workflow hidden everywhere is shown again here when unticked; another one is hidden here when ticked.
+            own = sorted(str(w.id) for w in workflows if str(w.id) in ticked and w.path not in files)
+            again = sorted(str(w.id) for w in workflows if str(w.id) not in ticked and w.path in files)
+            for mapping, values in ((hidden, own), (shown_again, again)):
+                if values:
+                    mapping[node_id] = values
+                else:
+                    mapping.pop(node_id, None)
+            return await self._async_back_to_menu({CONF_HIDDEN_WORKFLOWS: hidden, CONF_SHOWN_WORKFLOWS: shown_again})
         options = [
             SelectOptionDict(value=str(workflow.id), label=f"{workflow.name} ({workflow.path})")
             for workflow in workflows
         ]
-        current = [workflow_id for workflow_id in hidden.get(node_id, []) if workflow_id in valid]
+        again_ids = set(shown_again.get(node_id, []))
+        current = [
+            str(w.id)
+            for w in workflows
+            if str(w.id) in hidden.get(node_id, []) or (w.path in files and str(w.id) not in again_ids)
+        ]
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_HIDDEN_WORKFLOWS, default=current): SelectSelector(

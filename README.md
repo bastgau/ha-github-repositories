@@ -99,7 +99,8 @@ Use **Reconfigure** from the menu (⋮) of the integration entry. Unticking a re
 Open **Configure** on the integration entry: each item of the menu brings you back to the menu, and **Save and close** stores every change at once (the integration reloads once).
 
 - **Update interval**: minutes between two refreshes of the repositories and GitHub Actions, from 15 to 1440 (24 h). Default: 120.
-- **Workflows to hide**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions problem sensor.
+- **Workflows to hide in every repository**: the workflow files found in several repositories (`.github/workflows/<file>`); a ticked file is hidden everywhere, including in the repositories followed later.
+- **Workflows to hide for one repository**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions problem sensor; a workflow hidden everywhere is ticked, untick it to show it again for this repository only.
 - **Branches to watch**: the branches and tags whose GitHub Actions runs are watched, as exact names (`main`) or patterns (`release/*`, `v*` for version tags, `*` for everything); each workflow shows its latest run among them. Empty: the default branch of each repository.
 - **Branches to watch for one repository**: the same list for one repository, which replaces the previous one; empty to use it.
 
