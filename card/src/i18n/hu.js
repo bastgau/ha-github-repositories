@@ -61,4 +61,7 @@ export default [
   "Legutóbbi aktivitás szerint",
   "A lista sorrendjében",
   "domain: {name}",
+  "Sikertelen munkafolyamat: {names}",
+  "Nyitott pull requestek: {n}",
+  "A GitHub már nem adja vissza ezt a tárolót (törölve, vagy a token elvesztette a hozzáférést)",
 ];

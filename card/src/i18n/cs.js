@@ -61,4 +61,7 @@ export default [
   "Podle poslední aktivity",
   "V pořadí seznamu",
   "doména: {name}",
+  "Neúspěšný workflow: {names}",
+  "Otevřené pull requesty: {n}",
+  "GitHub už tento repozitář nevrací (smazán, nebo token ztratil přístup)",
 ];

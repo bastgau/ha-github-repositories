@@ -61,4 +61,7 @@ export default [
   "Po poslednjoj aktivnosti",
   "Redosledom sa liste",
   "domen: {name}",
+  "Neuspešan radni tok: {names}",
+  "Otvoreni zahtevi za spajanje: {n}",
+  "GitHub više ne vraća ovaj repozitorijum (obrisan, ili je token izgubio pristup)",
 ];

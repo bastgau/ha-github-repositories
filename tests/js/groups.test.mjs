@@ -147,3 +147,45 @@ test("with the repositories option, the list order is offered and applied by def
     "octocat/ha-parcel",
   ]);
 });
+
+test("a sort chosen in a menu is drawn at once, also when a press seemed to be held", () => {
+  store.clear();
+  const { card } = render({}, hass());
+  // The native menu's release happens outside the page: the card may believe a press is still held.
+  card._pressing = true;
+  card._onSortChange("other", "stars");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<option value="stars" selected>By stars<\/option>/);
+  assert.deepEqual(names(html)[0], "home-assistant/core");
+  assert.equal(store.get(card._sortStorageKey("other")), "stars");
+});
+
+test("an unfolded repository needing attention says what to check, with links", () => {
+  store.clear();
+  const h = withEntities({
+    "binary_sensor.octocat_ha_parcel_needs_attention": [
+      "dev_parcel",
+      "needs_attention",
+      "on",
+      { reasons: ["ci_failure", "open_pull_requests"] },
+    ],
+    "binary_sensor.octocat_ha_parcel_github_actions": [
+      "dev_parcel",
+      "actions_status",
+      "on",
+      { failing_workflows: ["Test", "Release"] },
+    ],
+  });
+  const { card } = render({}, h);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="attention-note"/);
+  card._action("repo", "dev_parcel");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Failed workflow: Test, Release/);
+  assert.match(html, /Open pull requests: 1/);
+  assert.match(
+    html,
+    /href="https:\/\/github\.com\/octocat\/ha-parcel\/actions"/,
+  );
+  assert.match(html, /href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"/);
+  assert.doesNotMatch(html, /no longer returns/);
+});

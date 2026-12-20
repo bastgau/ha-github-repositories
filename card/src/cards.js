@@ -58,7 +58,10 @@ export class GitHubBase extends HTMLElement {
     // and a rewrite under the pointer replaces the element pressed, so that the click lands on the card itself and
     // does nothing. The update held back is drawn once released: by the click (registered before the card's own
     // handler, which renders at once), else right after the release.
-    this._onPress = () => {
+    this._onPress = (ev) => {
+      // A native menu (the sort of a group) is released in the browser's own list, outside the page: the release
+      // would never come back here and the card would stay held. It is redrawn by its change event instead.
+      if (ev?.composedPath?.()[0]?.localName === "select") return;
       this._byPointer = true;
       this._pressing = true;
       window.addEventListener("pointerup", this._onPressEnd, true);
@@ -104,14 +107,7 @@ export class GitHubBase extends HTMLElement {
     // The sort menu of a group: kept in the browser, then redrawn.
     this.shadowRoot.addEventListener("change", (ev) => {
       const group = ev.target?.dataset?.sortGroup;
-      if (!group) return;
-      try {
-        globalThis.localStorage.setItem(this._sortStorageKey(group), ev.target.value);
-      } catch {
-        // Storage refused (private mode): the choice lasts until the next redraw only.
-      }
-      this._sortChoice = { ...(this._sortChoice || {}), [group]: ev.target.value };
-      this._update();
+      if (group) this._onSortChange(group, ev.target.value);
     });
     // A tap elsewhere folds the unfolded repository (as in ha-carburants-france).
     this._outside = watchOutside(
@@ -308,6 +304,19 @@ export class GitHubBase extends HTMLElement {
   /** The sorts offered: `config` only with the `repositories` option. */
   _sorts() {
     return this._wanted().length ? SORTS : SORTS.filter((s) => s !== "config");
+  }
+
+  /** A sort chosen in the menu of a group: kept in the browser, then drawn at once. */
+  _onSortChange(group, value) {
+    try {
+      globalThis.localStorage.setItem(this._sortStorageKey(group), value);
+    } catch {
+      // Storage refused (private mode): the choice lasts while the card is shown.
+    }
+    this._sortChoice = { ...(this._sortChoice || {}), [group]: value };
+    // Not held by a press: the menu's own release happens outside the page.
+    this._pressing = false;
+    this._update();
   }
 
   _sortStorageKey(group) {
@@ -620,7 +629,43 @@ export class GitHubCard extends GitHubBase {
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
-    return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+  }
+
+  /**
+   * What to check on a repository needing attention, from the `reasons` of its "Needs attention" sensor: the failed
+   * workflows (from the GitHub Actions problem sensor), the open pull requests, or a repository GitHub no longer
+   * returns; each line opens the page to look at on GitHub.
+   */
+  _attentionNote(r) {
+    const s = this._s(r.s.needs_attention);
+    if (s?.state !== "on") return "";
+    const reasons = s.attributes?.reasons || [];
+    const base = safeUrl(r.url);
+    const lines = [];
+    if (reasons.includes("unreachable"))
+      lines.push([this._t("attention_unreachable"), base]);
+    if (reasons.includes("ci_failure")) {
+      const failing = this._s(r.s.actions_problem)?.attributes?.failing_workflows || [];
+      lines.push([
+        this._t("attention_ci").replace("{names}", failing.join(", ") || "?"),
+        base ? `${base}/actions` : "",
+      ]);
+    }
+    if (reasons.includes("open_pull_requests")) {
+      const n = this._num(r.s.pulls_count);
+      lines.push([
+        this._t("attention_prs").replace("{n}", n === null ? "?" : fmtFull(n, this._loc())),
+        base ? `${base}/pulls` : "",
+      ]);
+    }
+    if (!lines.length) return "";
+    return `<div class="attention-note" role="note">${lines
+      .map(
+        ([text, url]) =>
+          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${esc(text)}</span>${url ? this._link(url) : ""}</div>`,
+      )
+      .join("")}</div>`;
   }
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */

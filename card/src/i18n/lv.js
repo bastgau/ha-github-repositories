@@ -61,4 +61,7 @@ export default [
   "Pēc pēdējās aktivitātes",
   "Saraksta secībā",
   "domēns: {name}",
+  "Neizdevusies darbplūsma: {names}",
+  "Atvērtie pull pieprasījumi: {n}",
+  "GitHub vairs neatgriež šo krātuvi (dzēsta, vai marķieris zaudējis piekļuvi)",
 ];

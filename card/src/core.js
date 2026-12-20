@@ -132,4 +132,8 @@ export const KEYS = [
   "sort_activity",
   "sort_config",
   "install_domain",
+  // What to check on a repository needing attention
+  "attention_ci",
+  "attention_prs",
+  "attention_unreachable",
 ];
