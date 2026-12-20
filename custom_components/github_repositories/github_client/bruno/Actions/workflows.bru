@@ -22,9 +22,8 @@ headers {
 
 script:post-response {
   bru.setEnvVar("workflowsEtag", res.headers["etag"]);
-  if (res.body.workflows && res.body.workflows.length) {
-    bru.setEnvVar("workflowId", String(res.body.workflows[0].id));
-  }
+  bru.setEnvVar("workflowId", res.body.workflows && res.body.workflows.length ? String(res.body.workflows[0].id) : "");
+  console.log("workflows", (res.body.workflows || []).length);
 }
 
 tests {

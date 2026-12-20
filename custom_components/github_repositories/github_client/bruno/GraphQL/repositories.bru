@@ -42,7 +42,12 @@ body:graphql:vars {
 script:post-response {
   const repos = (res.body.data && res.body.data.viewer.repositories.nodes) || [];
   bru.setEnvVar("allRepoIds", JSON.stringify(repos.map(function (r) { return r.id; })));
-  if (repos.length && !bru.getEnvVar("repoNodeId")) {
+  // Never override a repository chosen by hand: `repo` set → its node id is looked up on this page.
+  const chosen = bru.getEnvVar("repo");
+  const match = chosen ? repos.find(function (r) { return r.name === chosen; }) : null;
+  if (match) {
+    bru.setEnvVar("repoNodeId", match.id);
+  } else if (!chosen && repos.length && !bru.getEnvVar("repoNodeId")) {
     bru.setEnvVar("repoNodeId", repos[0].id);
     bru.setEnvVar("repo", repos[0].name);
   }
@@ -83,7 +88,7 @@ docs {
   - private repositories are listed with a fine-grained token (assumption): compare with
     the repositories granted to the token;
   - node ids are in the new format thanks to `X-Github-Next-Global-ID: 1`.
-  Stores `allRepoIds` (page 1), and `repoNodeId` / `repo` (first repository) unless already
-  set: set `repoNodeId`, `repo` and `defaultBranch` by hand to a repository with GitHub
-  Actions workflows before running "02 REST - GitHub Actions".
+  Stores `allRepoIds` (page 1). When `repo` is set by hand (a repository with GitHub Actions
+  workflows, for the Actions folder), stores its `repoNodeId`; otherwise uses the first
+  repository of the page.
 }

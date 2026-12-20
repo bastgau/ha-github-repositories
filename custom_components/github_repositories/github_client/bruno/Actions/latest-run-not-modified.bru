@@ -23,6 +23,12 @@ headers {
   If-None-Match: {{workflowRunsEtag}}
 }
 
+script:pre-request {
+  if (!bru.getEnvVar("workflowId")) {
+    throw new Error("workflowId is empty: run Actions/Workflows first, on a repository (variable repo) that has GitHub Actions workflows");
+  }
+}
+
 tests {
   test("HTTP 304 Not Modified", function () {
     expect(res.status).to.equal(304);
