@@ -20,7 +20,7 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
-from .conftest import REPO_ID, make_repository, make_workflow, overview
+from .fixtures import REPO_ID, make_repository, make_workflow, overview
 
 
 def entity_id(hass: HomeAssistant, unique_id: str) -> str | None:
