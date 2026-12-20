@@ -14,6 +14,13 @@
           "off": "mdi:bell-check-outline",
           "on": "mdi:bell-alert"
         }
+      },
+      "workflow": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:check-circle",
+          "on": "mdi:alert-circle"
+        }
       }
     },
     "button": {
@@ -101,25 +108,6 @@
       },
       "watchers": {
         "default": "mdi:glasses"
-      },
-      "workflow": {
-        "default": "mdi:play-circle-outline",
-        "state": {
-          "queued": "mdi:timer-sand",
-          "in_progress": "mdi:progress-clock",
-          "waiting": "mdi:timer-sand",
-          "requested": "mdi:timer-sand",
-          "pending": "mdi:timer-sand",
-          "success": "mdi:check-circle",
-          "failure": "mdi:close-circle",
-          "cancelled": "mdi:cancel",
-          "skipped": "mdi:debug-step-over",
-          "timed_out": "mdi:timer-off",
-          "action_required": "mdi:alert-circle",
-          "neutral": "mdi:minus-circle",
-          "stale": "mdi:clock-alert-outline",
-          "startup_failure": "mdi:close-octagon"
-        }
       }
     }
   }

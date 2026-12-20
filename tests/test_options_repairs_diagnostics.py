@@ -45,7 +45,7 @@ async def test_options_hidden_workflows_removes_entity(
     """Hiding a workflow saves it in the options and removes its entity after the reload."""
     await setup(hass, config_entry)
     registry = er.async_get(hass)
-    assert registry.async_get_entity_id("sensor", DOMAIN, f"{REPO_ID}_workflow_2")
+    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{REPO_ID}_workflow_2")
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "hidden_workflows"})
@@ -57,8 +57,8 @@ async def test_options_hidden_workflows_removes_entity(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options[CONF_HIDDEN_WORKFLOWS] == {REPO_ID: ["2"]}
-    assert registry.async_get_entity_id("sensor", DOMAIN, f"{REPO_ID}_workflow_2") is None
-    assert registry.async_get_entity_id("sensor", DOMAIN, f"{REPO_ID}_workflow_1")
+    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{REPO_ID}_workflow_2") is None
+    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{REPO_ID}_workflow_1")
 
 
 async def test_repair_stop_following(

@@ -1,7 +1,7 @@
 # Home Assistant declares the entity properties as cached_property; overriding them with a property is the
 # documented way of computing a state, which pyright reports as an incompatible override.
 # pyright: reportIncompatibleVariableOverride=false
-"""Binary sensors of the GitHub Repositories integration: the GitHub Actions problem and the need for attention."""
+"""Binary sensors of the GitHub Repositories integration: GitHub Actions problems and the need for attention."""
 
 from __future__ import annotations
 
@@ -11,20 +11,22 @@ from typing import TYPE_CHECKING, Any, override
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.core import HomeAssistant, callback
 
+from .actions import FAILURE_STATES, RUNNING_STATES, workflow_state
 from .coordinator import followed_repositories, hidden_workflows
 from .entity import RepositoryEntity
-from .sensor import FAILURE_STATES, RUNNING_STATES, workflow_state
 
 if TYPE_CHECKING:
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from .coordinator import GitHubRepositoriesConfigEntry, MainCoordinator
+    from .github_client import Workflow, WorkflowRun
     from .snapshot import ActionsState
 
 PARALLEL_UPDATES = 0
 
 # Translation keys of the binary sensors (the card reads both).
 ACTIONS_PROBLEM_KEY = "actions_status"
+WORKFLOW_KEY = "workflow"
 NEEDS_ATTENTION_KEY = "needs_attention"
 BINARY_SENSOR_KEYS = (ACTIONS_PROBLEM_KEY, NEEDS_ATTENTION_KEY)
 
@@ -84,6 +86,17 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
     @property
     @override
+    def gone(self) -> bool:
+        """Tell whether every followed workflow is gone from a successful list (deleted on GitHub).
+
+        Returns:
+            bool: ``True`` when the Actions data is known and no followed workflow is listed any more.
+
+        """
+        return self.actions is not None and not self._states()
+
+    @property
+    @override
     def available(self) -> bool:
         """Tell whether the problem is shown.
 
@@ -119,6 +132,136 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         return {
             "failing_workflows": [name for name, state in states if state in FAILURE_STATES],
             "running_workflows": [name for name, state in states if state in RUNNING_STATES],
+        }
+
+
+class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
+    """On when the latest run of a workflow on the default branch failed (``failure``, ``timed_out``, ``startup_failure``).
+
+    Named "Action <workflow>" (entity id ``binary_sensor.<owner>_<repository>_action_<workflow>``); the name follows a
+    rename of the workflow on GitHub, the entity id stays.
+
+    Attributes:
+        _attr_translation_key (str): The translation key.
+        _attr_device_class (BinarySensorDeviceClass): The problem device class.
+        workflow_id (int): The workflow id.
+        _attr_translation_placeholders (dict[str, str]): The workflow name, for the translated name.
+
+    """
+
+    _attr_translation_key = WORKFLOW_KEY
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator: MainCoordinator, node_id: str, workflow: Workflow) -> None:
+        """Create the binary sensor.
+
+        Args:
+            coordinator (MainCoordinator): The main coordinator.
+            node_id (str): The repository node id.
+            workflow (Workflow): The workflow.
+
+        """
+        super().__init__(coordinator, node_id, f"{WORKFLOW_KEY}_{workflow.id}")
+        self.workflow_id = workflow.id
+        self._attr_translation_placeholders = {"workflow": workflow.name}
+
+    @property
+    def actions(self) -> ActionsState | None:
+        """The Actions state of the repository.
+
+        Returns:
+            ActionsState | None: The state, ``None`` until the Actions calls succeeded once.
+
+        """
+        state = self.repository_state
+        return state.actions if state is not None else None
+
+    @property
+    def workflow(self) -> Workflow | None:
+        """The workflow in the last successful list.
+
+        Returns:
+            Workflow | None: The workflow, or ``None`` when it is no longer listed.
+
+        """
+        actions = self.actions
+        if actions is None:
+            return None
+        return next((workflow for workflow in actions.workflows if workflow.id == self.workflow_id), None)
+
+    @property
+    def latest_run(self) -> WorkflowRun | None:
+        """The latest run of the workflow on the default branch.
+
+        Returns:
+            WorkflowRun | None: The run, or ``None``.
+
+        """
+        actions = self.actions
+        return actions.latest_runs.get(self.workflow_id) if actions is not None else None
+
+    @property
+    @override
+    def gone(self) -> bool:
+        """Tell whether the workflow is missing from a successful list (deleted on GitHub).
+
+        Returns:
+            bool: ``True`` when the Actions data is known and the workflow is not in it.
+
+        """
+        return self.actions is not None and self.workflow is None
+
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        """Follow a rename of the workflow, then write the state."""
+        if (workflow := self.workflow) is not None:
+            self._attr_translation_placeholders = {"workflow": workflow.name}
+        super()._handle_coordinator_update()
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Tell whether the workflow is shown.
+
+        Returns:
+            bool: ``True`` while the Actions data is available and the workflow is listed.
+
+        """
+        return super().available and self.workflow is not None
+
+    @property
+    @override
+    def is_on(self) -> bool:
+        """Whether the latest run on the default branch failed.
+
+        Returns:
+            bool: ``True`` for ``failure``, ``timed_out`` or ``startup_failure``.
+
+        """
+        return workflow_state(self.latest_run) in FAILURE_STATES
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The status of the latest run, the workflow and its run.
+
+        Returns:
+            dict[str, Any]: The attributes; ``status`` keeps the detailed state (``in_progress``, ``success``...).
+
+        """
+        workflow = self.workflow
+        run = self.latest_run
+        return {
+            "status": workflow_state(run),
+            "workflow_path": workflow.path if workflow else None,
+            "workflow_state": workflow.state if workflow else None,
+            "run_number": run.run_number if run else None,
+            "run_url": run.url if run else None,
+            "event": run.event if run else None,
+            "head_sha": run.head_sha if run else None,
+            "run_started_at": run.run_started_at.isoformat() if run and run.run_started_at else None,
+            "run_updated_at": run.updated_at.isoformat() if run else None,
         }
 
 
@@ -226,7 +369,7 @@ async def async_setup_entry(
 
     @callback
     def _add_entities() -> None:
-        """Add the needs-attention sensor of each followed repository, and its Actions problem when it has a workflow."""
+        """Add the needs-attention sensor of each followed repository, and its workflow and Actions problems."""
         snapshot = main.snapshot
         if snapshot is None:
             return
@@ -239,7 +382,9 @@ async def async_setup_entry(
             if state.actions is None:
                 continue
             hidden = hidden_workflows(entry, node_id)
-            if any(workflow.id not in hidden for workflow in state.actions.workflows):
+            workflows = [workflow for workflow in state.actions.workflows if workflow.id not in hidden]
+            candidates.extend(WorkflowProblemBinarySensor(main, node_id, workflow) for workflow in workflows)
+            if workflows:
                 candidates.append(ActionsProblemBinarySensor(main, node_id))
         new: list[BinarySensorEntity] = []
         for entity in candidates:

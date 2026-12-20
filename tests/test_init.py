@@ -64,8 +64,11 @@ async def test_setup_creates_sensors(
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_latest_issue")).state == "-"
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_latest_release")).state == "-"
 
-    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
-    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
+    ci = hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1", "binary_sensor"))
+    assert ci.state == "off"
+    assert ci.attributes["status"] == "success"
+    assert ci.entity_id.endswith("_action_ci")
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor")).state == "on"
     status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
     assert status.state == "on"
     # The Release workflow failed: the repository needs attention (no open pull request in the fixture).
@@ -91,33 +94,36 @@ async def test_removal_guard(
     config_entry: MockConfigEntry,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """Nothing is removed on an error or when a workflow is deleted on GitHub: the entity becomes unavailable."""
+    """Nothing is removed from the registry on an error or a deletion on GitHub: a deleted workflow is no longer provided."""
     await setup(hass, config_entry)
     release = f"{REPO_ID}_workflow_2"
-    assert entity_id(hass, release) is not None
+    assert entity_id(hass, release, "binary_sensor") is not None
 
     # A failed list keeps the entity (and its cached state).
     mock_client.async_list_workflows.side_effect = GitHubConnectionError("down")
     await refresh(hass, freezer, timedelta(minutes=121))
-    assert entity_id(hass, release) is not None
-    assert hass.states.get(entity_id(hass, release)).state == "failure"
+    assert entity_id(hass, release, "binary_sensor") is not None
+    assert hass.states.get(entity_id(hass, release, "binary_sensor")).state == "on"
 
     # A rate limit fails the whole refresh and keeps everything.
     mock_client.async_list_workflows.side_effect = GitHubRateLimitError("limit", 60)
     await refresh(hass, freezer, timedelta(minutes=121))
-    assert entity_id(hass, release) is not None
+    assert entity_id(hass, release, "binary_sensor") is not None
 
-    # A workflow deleted on GitHub is not removed: its entity becomes unavailable, the user deletes it.
+    # A workflow deleted on GitHub stays in the registry, no longer provided (restored, unavailable): the user can
+    # delete it.
     mock_client.async_list_workflows.side_effect = None
     mock_client.async_list_workflows.return_value = Conditional(
         value=(make_workflow(1, "CI"),), etag='"w2"', modified=True
     )
     await refresh(hass, freezer, timedelta(minutes=121))
-    assert entity_id(hass, release) is not None
-    assert hass.states.get(entity_id(hass, release)).state == STATE_UNAVAILABLE
-    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
+    assert entity_id(hass, release, "binary_sensor") is not None
+    gone = hass.states.get(entity_id(hass, release, "binary_sensor"))
+    assert gone.state == STATE_UNAVAILABLE
+    assert gone.attributes.get("restored") is True
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1", "binary_sensor")).state == "off"
 
-    # Every workflow deleted on GitHub: the global status is kept, unavailable.
+    # Every workflow deleted on GitHub: the global status is kept in the registry, no longer provided.
     mock_client.async_list_workflows.return_value = Conditional(value=(), etag='"w3"', modified=True)
     await refresh(hass, freezer, timedelta(minutes=121))
     status = entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor")
@@ -168,7 +174,7 @@ async def test_restart_uses_fresh_cache(
     mock_client.async_get_overview.assert_not_called()
     mock_client.async_get_integration_domains.assert_not_called()
     mock_analytics.async_get_installations.assert_not_called()
-    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1", "binary_sensor")).state == "off"
 
 
 async def test_actions_not_modified_keeps_state(
@@ -184,7 +190,7 @@ async def test_actions_not_modified_keeps_state(
     mock_client.async_get_branch_runs.return_value = Conditional[BranchRuns](value=None, etag='"r"', modified=False)
     await refresh(hass, freezer, timedelta(minutes=121))
     assert mock_client.async_list_workflows.call_args.kwargs["etag"] == '"w"'
-    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor")).state == "on"
 
 
 async def test_setup_without_cache_fails(
@@ -304,3 +310,24 @@ async def test_refresh_button(
 
     assert mock_client.async_get_overview.call_count == overview_calls + 1
     assert mock_analytics.async_get_installations.call_count == analytics_calls
+
+
+async def test_feature_turned_off_is_no_longer_provided(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Discussions turned off after setup: their sensors stay in the registry, no longer provided, so deletable."""
+    await setup(hass, config_entry)
+    discussions = entity_id(hass, f"{REPO_ID}_discussions")
+    assert hass.states.get(discussions).state == "0"
+
+    mock_client.async_get_overview.return_value = overview(make_repository(has_discussions_enabled=False))
+    await refresh(hass, freezer, timedelta(minutes=121))
+
+    assert entity_id(hass, f"{REPO_ID}_discussions") == discussions
+    state = hass.states.get(discussions)
+    assert state.state == STATE_UNAVAILABLE
+    assert state.attributes.get("restored") is True
