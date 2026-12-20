@@ -549,3 +549,17 @@ Coverage floor 95 % in each scope (`scripts/test`).
 9. **Account sensors**: enabled by default.
 10. **Translations**: English only, every string translation-ready (§11).
 11. **Repair fix flow** "stop following this repository": kept (§8.3).
+
+## 15. Implementation notes (deviations found while coding)
+
+Small fixes made by ha-developer against the design above, each the smallest change that keeps the design working:
+
+1. **Analytics download threshold (§5.4)**: the file is downloaded again when its copy is older than **23 h** (`ANALYTICS_MAX_CACHE_AGE`), not 24 h. The daily timer fires about 24 h after the previous refresh, when the copy downloaded during that refresh is a few seconds younger than 24 h: a strict 24 h threshold would skip the download for a whole extra day.
+2. **Daily restore (§5.4)**: a missing analytics Store also triggers the background refresh (otherwise no installations sensor appears for up to a day). `DailyCoordinator.async_restore` returns whether a refresh is needed, and `async_setup_entry` starts the background task **after** `entry.runtime_data` is set and the platforms are forwarded, so the refresh never reaches a listener that needs `runtime_data` before it exists (§5.1 step 5 moved to the end of the sequence).
+3. **Reconfigure errors (§4.3)**: besides `reauth_required` on a 401, a failure to list the repositories aborts with `cannot_connect`, `rate_limited` or `unknown` (there is no form to show the error on).
+4. **Actions failures (§5.2 step 3)**: an exception that is not a client exception (a bug) fails the whole refresh with `UpdateFailed(unexpected_response)` instead of being recorded per repository.
+5. **Device lookup (§6.1)**: `DeviceRegistry.async_get_device(identifiers=…)` is deprecated in 2026.11.2 and raises in tests; device renames use `async_get_device_by_identifier((DOMAIN, node_id), entry_id)`.
+6. **`missing_permission` placeholders (§8.3)**: `permission` lists GitHub's permission names, `Metadata, Issues, Pull requests, Discussions` for a GraphQL `FORBIDDEN` and `Actions` for a 403 on the Actions endpoints (GitHub does not say which permission is missing).
+7. **Untranslated strings (§11)**: the device `model` (`Account`, `Repository`) and the attribution (`Data provided by GitHub`) stay in Python: Home Assistant offers no translation key for either.
+8. **Pyright**: `entity.py` and `sensor.py` turn off `reportIncompatibleVariableOverride` (Home Assistant declares the entity properties as `cached_property`; overriding them with `@property` is the documented pattern).
+9. **Fallback ETags (§5.2)**: after a `304` on the branch runs page, the runs of the page are recovered as the stored runs that have no fallback ETag. A fallback answer without an `ETag` header is therefore treated as part of the page until the page changes; harmless (the run is kept, just not re-fetched).
