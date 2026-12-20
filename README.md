@@ -34,13 +34,13 @@ The integration is currently available in English. Every text goes through Home 
 
 ## Installation
 
-### Installation via HACS
+### Installation via the Marketplace
 
-1. Add this repository as a custom repository to HACS:
+1. Add this repository as a custom repository to the Marketplace:
 
 [![Add Repository](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bastgau&repository=ha-github-repositories&category=Integration)
 
-2. Use HACS to install the integration.
+2. Use the Marketplace to install the integration.
 3. Restart Home Assistant.
 4. Set up the integration using the UI:
 
