@@ -72,4 +72,5 @@ export default [
   "Vše v pořádku",
   "{n}",
   "{n}",
+  "Soukromé repozitáře",
 ];

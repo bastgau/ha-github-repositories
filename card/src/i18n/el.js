@@ -72,4 +72,5 @@ export default [
   "Όλα καλά",
   "{n} issues",
   "{n} pull requests",
+  "Ιδιωτικά αποθετήρια",
 ];

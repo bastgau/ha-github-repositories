@@ -72,4 +72,5 @@ export default [
   "Minden rendben",
   "{n} issue",
   "{n} pull request",
+  "Privát tárolók",
 ];

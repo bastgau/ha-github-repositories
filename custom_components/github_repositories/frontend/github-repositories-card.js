@@ -226,6 +226,7 @@ const KEYS = [
   "attention_none",
   "attention_issue_other",
   "attention_pr_other",
+  "private_repos",
 ];
 
 const TRANSLATIONS = {
@@ -302,6 +303,7 @@ const TRANSLATIONS = {
     "All good",
     "{n} issues",
     "{n} pull requests",
+    "Private repositories",
   ],
   fr: [
     "Étoiles",
@@ -376,6 +378,7 @@ const TRANSLATIONS = {
     "Tout va bien",
     "{n} issues",
     "{n} pull requests",
+    "Dépôts privés",
   ],
   de: [
     "Sterne",
@@ -450,6 +453,7 @@ const TRANSLATIONS = {
     "Alles in Ordnung",
     "{n} Issues",
     "{n} Pull Requests",
+    "Private Repositorys",
   ],
   es: [
     "Estrellas",
@@ -524,6 +528,7 @@ const TRANSLATIONS = {
     "Todo bien",
     "{n} issues",
     "{n} pull requests",
+    "Repositorios privados",
   ],
   sr: [
     "Звездице",
@@ -598,6 +603,7 @@ const TRANSLATIONS = {
     "Све је у реду",
     "{n}",
     "{n}",
+    "Приватни репозиторијуми",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -672,6 +678,7 @@ const TRANSLATIONS = {
     "Sve je u redu",
     "{n}",
     "{n}",
+    "Privatni repozitorijumi",
   ],
   it: [
     "Stelle",
@@ -746,6 +753,7 @@ const TRANSLATIONS = {
     "Tutto a posto",
     "{n} issue",
     "{n} pull request",
+    "Repository privati",
   ],
   nl: [
     "Sterren",
@@ -820,6 +828,7 @@ const TRANSLATIONS = {
     "Alles in orde",
     "{n} issues",
     "{n} pull requests",
+    "Privé repositories",
   ],
   pt: [
     "Estrelas",
@@ -894,6 +903,7 @@ const TRANSLATIONS = {
     "Tudo bem",
     "{n} issues",
     "{n} pull requests",
+    "Repositórios privados",
   ],
   pl: [
     "Gwiazdki",
@@ -968,6 +978,7 @@ const TRANSLATIONS = {
     "Wszystko w porządku",
     "{n}",
     "{n}",
+    "Prywatne repozytoria",
   ],
   ro: [
     "Stele",
@@ -1042,6 +1053,7 @@ const TRANSLATIONS = {
     "Totul e în regulă",
     "{n} issues",
     "{n} pull requests",
+    "Depozite private",
   ],
   da: [
     "Stjerner",
@@ -1116,6 +1128,7 @@ const TRANSLATIONS = {
     "Alt er i orden",
     "{n} issues",
     "{n} pull requests",
+    "Private repositories",
   ],
   sv: [
     "Stjärnor",
@@ -1190,6 +1203,7 @@ const TRANSLATIONS = {
     "Allt är bra",
     "{n} ärenden",
     "{n} pull requests",
+    "Privata repon",
   ],
   bg: [
     "Звезди",
@@ -1264,6 +1278,7 @@ const TRANSLATIONS = {
     "Всичко е наред",
     "{n} проблема",
     "{n} заявки",
+    "Частни хранилища",
   ],
   ru: [
     "Звёзды",
@@ -1338,6 +1353,7 @@ const TRANSLATIONS = {
     "Всё в порядке",
     "{n}",
     "{n}",
+    "Приватные репозитории",
   ],
   uk: [
     "Зірки",
@@ -1412,6 +1428,7 @@ const TRANSLATIONS = {
     "Усе гаразд",
     "{n}",
     "{n}",
+    "Приватні репозиторії",
   ],
   hu: [
     "Csillagok",
@@ -1486,6 +1503,7 @@ const TRANSLATIONS = {
     "Minden rendben",
     "{n} issue",
     "{n} pull request",
+    "Privát tárolók",
   ],
   sk: [
     "Hviezdičky",
@@ -1560,6 +1578,7 @@ const TRANSLATIONS = {
     "Všetko v poriadku",
     "{n}",
     "{n}",
+    "Súkromné repozitáre",
   ],
   cs: [
     "Hvězdičky",
@@ -1634,6 +1653,7 @@ const TRANSLATIONS = {
     "Vše v pořádku",
     "{n}",
     "{n}",
+    "Soukromé repozitáře",
   ],
   sl: [
     "Zvezdice",
@@ -1708,6 +1728,7 @@ const TRANSLATIONS = {
     "Vse je v redu",
     "{n}",
     "{n}",
+    "Zasebni repozitoriji",
   ],
   lv: [
     "Zvaigznes",
@@ -1782,6 +1803,7 @@ const TRANSLATIONS = {
     "Viss kārtībā",
     "{n}",
     "{n}",
+    "Privātās krātuves",
   ],
   el: [
     "Αστέρια",
@@ -1856,6 +1878,7 @@ const TRANSLATIONS = {
     "Όλα καλά",
     "{n} issues",
     "{n} pull requests",
+    "Ιδιωτικά αποθετήρια",
   ],
 };
 
@@ -2177,6 +2200,7 @@ const USER_STATS = [
   ["followers", "followers", ICONS.group, "user"],
   ["following", "following", ICONS.account, "user"],
   ["public_repos", "public_repos", ICONS.code, "user"],
+  ["private_repos", "private_repos", ICONS.lock, "user"],
   ["public_gists", "public_gists", ICONS.code, "user"],
 ];
 
@@ -2201,6 +2225,7 @@ const ENTITY_KEYS = {
   followers: "followers",
   following: "following",
   public_repositories: "public_repos",
+  private_repositories: "private_repos",
   public_gists: "public_gists",
   installations: "installations",
   visibility: "visibility",

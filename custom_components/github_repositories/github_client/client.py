@@ -411,6 +411,7 @@ def _parse_viewer(node: Mapping[str, Any]) -> Viewer:
         following=_total(node.get("following")),
         public_gists=None,  # read from the public REST profile, see _async_get_public_gists
         public_repositories=_total(node.get("repositories")),
+        private_repositories=_total(node.get("privateRepositories")),
     )
 
 

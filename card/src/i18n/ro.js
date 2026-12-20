@@ -72,4 +72,5 @@ export default [
   "Totul e în regulă",
   "{n} issues",
   "{n} pull requests",
+  "Depozite private",
 ];

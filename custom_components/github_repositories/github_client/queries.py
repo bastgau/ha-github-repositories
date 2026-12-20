@@ -42,6 +42,7 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
     followers {{ totalCount }}
     following {{ totalCount }}
     repositories(privacy: PUBLIC, ownerAffiliations: [OWNER]) {{ totalCount }}
+    privateRepositories: repositories(privacy: PRIVATE, ownerAffiliations: [OWNER]) {{ totalCount }}
   }}
   nodes(ids: $ids) {{
     __typename

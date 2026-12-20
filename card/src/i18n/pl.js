@@ -72,4 +72,5 @@ export default [
   "Wszystko w porządku",
   "{n}",
   "{n}",
+  "Prywatne repozytoria",
 ];

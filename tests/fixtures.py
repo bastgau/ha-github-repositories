@@ -45,6 +45,7 @@ VIEWER = Viewer(
     following=4,
     public_gists=5,
     public_repositories=6,
+    private_repositories=2,
 )
 REPO_ID = "R_1"
 OTHER_ID = "R_2"

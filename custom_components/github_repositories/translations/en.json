@@ -372,6 +372,9 @@
       "open_pull_requests": {
         "name": "Open pull requests"
       },
+      "private_repositories": {
+        "name": "Private repositories"
+      },
       "public_gists": {
         "name": "Public gists"
       },

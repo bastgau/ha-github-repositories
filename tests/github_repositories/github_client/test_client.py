@@ -37,6 +37,7 @@ VIEWER = {
     "followers": {"totalCount": 3},
     "following": {"totalCount": 4},
     "repositories": {"totalCount": 6},
+    "privateRepositories": {"totalCount": 2},
 }
 
 
@@ -119,6 +120,7 @@ async def test_overview_headers_and_partial_errors(fake: FakeGitHub, client: Git
 
     assert overview.viewer.followers == 3
     assert overview.graphql_cost == 4
+    assert overview.viewer.private_repositories == 2
     repository = overview.repositories["R_1"]
     assert isinstance(repository, Repository)
     assert repository.default_branch == "main"

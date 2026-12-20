@@ -72,4 +72,5 @@ export default [
   "Allt är bra",
   "{n} ärenden",
   "{n} pull requests",
+  "Privata repon",
 ];

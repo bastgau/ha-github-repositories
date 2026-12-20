@@ -23,7 +23,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 - Latest activity: a timestamp sensor per repository, the most recent of the latest commit, release, tag, and created or updated (commented, closed, merged) issue, pull request and discussion.
 - Needs attention: a binary sensor per repository, on when a followed workflow failed, an issue or a pull request is open (except those carrying an ignored label, `no-attention` by default), or GitHub no longer returns the repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
-- An account device: followers, following, public gists, public repositories, and a **Refresh now** button that refreshes every repository at once.
+- An account device: followers, following, public gists, public and private repositories, and a **Refresh now** button that refreshes every repository at once.
 - A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
 - Follow new repositories automatically (optional).
 - Nothing is removed when GitHub fails or something disappears on GitHub: the entities become unavailable, and only your own choices remove entities.

@@ -72,4 +72,5 @@ export default [
   "Tutto a posto",
   "{n} issue",
   "{n} pull request",
+  "Repository privati",
 ];

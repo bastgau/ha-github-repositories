@@ -72,4 +72,5 @@ export default [
   "Viss kārtībā",
   "{n}",
   "{n}",
+  "Privātās krātuves",
 ];

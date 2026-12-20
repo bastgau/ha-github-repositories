@@ -72,4 +72,5 @@ export default [
   "Alt er i orden",
   "{n} issues",
   "{n} pull requests",
+  "Private repositories",
 ];
