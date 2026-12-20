@@ -472,3 +472,13 @@ Served by an `aiohttp.test_utils.TestServer` returning recorded, sanitised fixtu
 - Analytics: parse, malformed body → `AnalyticsError`, connection error → `AnalyticsError`.
 - `to_dict()` / `from_dict()` round trip of every model.
 - No `homeassistant` import anywhere in the package (a test that imports the package with `homeassistant` absent from `sys.modules`, or a grep-style test over the source files).
+
+## 10. Implementation notes (deviations found while coding)
+
+- A `429` is always a `GitHubRateLimitError`, even without `retry-after` or `x-ratelimit-remaining: 0` (it means "too many requests" by definition); the 403 rule is unchanged.
+- `retry_after` is at least 1 s (a `x-ratelimit-reset` already in the past would give a negative delay).
+- Analytics: an entry of `custom_integrations.json` that is not of the expected shape (no integer `total`, `versions` not an object) is skipped; only a body that is not a JSON object raises `AnalyticsError`.
+- Manifests query (§4.5): each repository selection also asks for `id`, so a selection is never empty. In pass 2, a `null` node (the repository vanished between the two passes) is `Unreachable(NOT_FOUND)`.
+- Overview (§4.4): a node whose `__typename` is not `Repository` (an id of another type) is `Unreachable(NOT_FOUND)`.
+- `Conditional` has no `to_dict()` / `from_dict()`: it is never persisted.
+- No answer was recorded from the real API (no token available): every **(assumption)** above is still unverified, and the client tests use hand-written fixtures shaped after docs.github.com.
