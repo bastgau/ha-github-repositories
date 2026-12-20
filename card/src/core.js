@@ -136,4 +136,6 @@ export const KEYS = [
   "attention_ci",
   "attention_prs",
   "attention_unreachable",
+  // Editor: texts removed from the repository names shown
+  "name_strip",
 ];

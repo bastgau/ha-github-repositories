@@ -216,6 +216,8 @@ const KEYS = [
   "attention_ci",
   "attention_prs",
   "attention_unreachable",
+  // Editor: texts removed from the repository names shown
+  "name_strip",
 ];
 
 const TRANSLATIONS = {
@@ -284,6 +286,7 @@ const TRANSLATIONS = {
     "Failed workflow: {names}",
     "Open pull requests: {n}",
     "GitHub no longer returns the repository {repository} (deleted, or the token lost access to it)",
+    "Texts to remove from the names (for example owner/)",
   ],
   fr: [
     "Étoiles",
@@ -350,6 +353,7 @@ const TRANSLATIONS = {
     "Workflow en échec : {names}",
     "Pull requests ouvertes : {n}",
     "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
+    "Textes à retirer des noms (par exemple owner/)",
   ],
   de: [
     "Sterne",
@@ -416,6 +420,7 @@ const TRANSLATIONS = {
     "Fehlgeschlagener Workflow: {names}",
     "Offene Pull Requests: {n}",
     "GitHub liefert das Repository {repository} nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
+    "Aus den Namen zu entfernende Texte (zum Beispiel owner/)",
   ],
   es: [
     "Estrellas",
@@ -482,6 +487,7 @@ const TRANSLATIONS = {
     "Workflow fallido: {names}",
     "Pull requests abiertas: {n}",
     "GitHub ya no devuelve el repositorio {repository} (eliminado, o el token perdió el acceso)",
+    "Textos que quitar de los nombres (por ejemplo owner/)",
   ],
   sr: [
     "Звездице",
@@ -548,6 +554,7 @@ const TRANSLATIONS = {
     "Неуспешан радни ток: {names}",
     "Отворени захтеви за спајање: {n}",
     "GitHub више не враћа репозиторијум {repository} (обрисан, или је токен изгубио приступ)",
+    "Текстови који се уклањају из имена (на пример owner/)",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -614,6 +621,7 @@ const TRANSLATIONS = {
     "Neuspešan radni tok: {names}",
     "Otvoreni zahtevi za spajanje: {n}",
     "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
+    "Tekstovi koji se uklanjaju iz imena (na primer owner/)",
   ],
   it: [
     "Stelle",
@@ -680,6 +688,7 @@ const TRANSLATIONS = {
     "Workflow non riuscito: {names}",
     "Pull request aperte: {n}",
     "GitHub non restituisce più il repository {repository} (eliminato, o il token non vi ha più accesso)",
+    "Testi da togliere dai nomi (per esempio owner/)",
   ],
   nl: [
     "Sterren",
@@ -746,6 +755,7 @@ const TRANSLATIONS = {
     "Mislukte workflow: {names}",
     "Open pull requests: {n}",
     "GitHub geeft de repository {repository} niet meer terug (verwijderd, of het token heeft geen toegang meer)",
+    "Teksten die uit de namen worden verwijderd (bijvoorbeeld owner/)",
   ],
   pt: [
     "Estrelas",
@@ -812,6 +822,7 @@ const TRANSLATIONS = {
     "Workflow com falha: {names}",
     "Pull requests abertos: {n}",
     "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
+    "Textos a retirar dos nomes (por exemplo owner/)",
   ],
   pl: [
     "Gwiazdki",
@@ -878,6 +889,7 @@ const TRANSLATIONS = {
     "Nieudany workflow: {names}",
     "Otwarte pull requesty: {n}",
     "GitHub nie zwraca już repozytorium {repository} (usunięte lub token stracił dostęp)",
+    "Teksty do usunięcia z nazw (na przykład owner/)",
   ],
   ro: [
     "Stele",
@@ -944,6 +956,7 @@ const TRANSLATIONS = {
     "Workflow eșuat: {names}",
     "Pull requests deschise: {n}",
     "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
+    "Texte de eliminat din nume (de exemplu owner/)",
   ],
   da: [
     "Stjerner",
@@ -1010,6 +1023,7 @@ const TRANSLATIONS = {
     "Mislykket workflow: {names}",
     "Åbne pull requests: {n}",
     "GitHub returnerer ikke længere repositoriet {repository} (slettet, eller tokenet har mistet adgangen)",
+    "Tekster, der fjernes fra navnene (for eksempel owner/)",
   ],
   sv: [
     "Stjärnor",
@@ -1076,6 +1090,7 @@ const TRANSLATIONS = {
     "Misslyckat arbetsflöde: {names}",
     "Öppna pull requests: {n}",
     "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
+    "Texter som tas bort från namnen (till exempel owner/)",
   ],
   bg: [
     "Звезди",
@@ -1142,6 +1157,7 @@ const TRANSLATIONS = {
     "Неуспешен работен поток: {names}",
     "Отворени заявки за изтегляне: {n}",
     "GitHub вече не връща хранилището {repository} (изтрито или токенът е загубил достъп)",
+    "Текстове за премахване от имената (например owner/)",
   ],
   ru: [
     "Звёзды",
@@ -1208,6 +1224,7 @@ const TRANSLATIONS = {
     "Неудачный рабочий процесс: {names}",
     "Открытые пул-реквесты: {n}",
     "GitHub больше не возвращает репозиторий {repository} (удалён, или токен потерял доступ)",
+    "Текст, удаляемый из названий (например owner/)",
   ],
   uk: [
     "Зірки",
@@ -1274,6 +1291,7 @@ const TRANSLATIONS = {
     "Невдалий робочий процес: {names}",
     "Відкриті пул-реквести: {n}",
     "GitHub більше не повертає репозиторій {repository} (видалено, або токен втратив доступ)",
+    "Текст, що видаляється з назв (наприклад owner/)",
   ],
   hu: [
     "Csillagok",
@@ -1340,6 +1358,7 @@ const TRANSLATIONS = {
     "Sikertelen munkafolyamat: {names}",
     "Nyitott pull requestek: {n}",
     "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
+    "A nevekből eltávolítandó szövegek (például owner/)",
   ],
   sk: [
     "Hviezdičky",
@@ -1406,6 +1425,7 @@ const TRANSLATIONS = {
     "Neúspešný workflow: {names}",
     "Otvorené pull requesty: {n}",
     "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
+    "Texty na odstránenie z názvov (napríklad owner/)",
   ],
   cs: [
     "Hvězdičky",
@@ -1472,6 +1492,7 @@ const TRANSLATIONS = {
     "Neúspěšný workflow: {names}",
     "Otevřené pull requesty: {n}",
     "GitHub už nevrací repozitář {repository} (smazán, nebo token ztratil přístup)",
+    "Texty k odstranění z názvů (například owner/)",
   ],
   sl: [
     "Zvezdice",
@@ -1538,6 +1559,7 @@ const TRANSLATIONS = {
     "Neuspešen potek dela: {names}",
     "Odprte zahteve za združitev: {n}",
     "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
+    "Besedila, odstranjena iz imen (na primer owner/)",
   ],
   lv: [
     "Zvaigznes",
@@ -1604,6 +1626,7 @@ const TRANSLATIONS = {
     "Neizdevusies darbplūsma: {names}",
     "Atvērtie pull pieprasījumi: {n}",
     "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
+    "No nosaukumiem noņemamie teksti (piemēram, owner/)",
   ],
   el: [
     "Αστέρια",
@@ -1670,6 +1693,7 @@ const TRANSLATIONS = {
     "Αποτυχημένη ροή εργασιών: {names}",
     "Ανοιχτά pull requests: {n}",
     "Το GitHub δεν επιστρέφει πλέον το αποθετήριο {repository} (διαγράφηκε ή το token έχασε την πρόσβαση)",
+    "Κείμενα προς αφαίρεση από τα ονόματα (για παράδειγμα owner/)",
   ],
 };
 
@@ -2226,6 +2250,8 @@ const FULL_STYLE = `
   .group-head .sort { flex: none; max-width: 60%; font: inherit; color: var(--primary-text-color); background: var(--card-background-color, transparent);
                       border: 1px solid var(--divider-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 2px 6px; cursor: pointer; }
   .repo-head .visibility { display: inline-flex; flex: none; }
+  .repo-head .repo-logo { display: inline-flex; flex: none; color: inherit; border-radius: 6px; }
+  .repo-head .repo-logo:hover .icon, .repo-head .repo-logo:focus-visible .icon { color: var(--primary-color); }
   .attention-note { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px;
                     background: rgba(var(--rgb-error-color, 219, 68, 55), .1); color: var(--primary-text-color); font-size: 13px; }
   .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -2734,7 +2760,8 @@ class GitHubBase extends HTMLElement {
 
   /** The repositories sorted: by name, the `repositories` order, or the most first (unknown last, ties by name). */
   _sorted(list, sort) {
-    const byName = (a, b) => a.label.localeCompare(b.label);
+    const byName = (a, b) =>
+      this._displayName(a).localeCompare(this._displayName(b));
     const out = [...list];
     if (sort === "config")
       return out.sort((a, b) => this._rank(a) - this._rank(b));
@@ -2811,9 +2838,17 @@ class GitHubBase extends HTMLElement {
       ? `<span class="chip ${st.cls}" title="${esc(st.text)}" aria-label="${esc(st.text)}"><span class="dot"></span><span class="chip-text">${esc(st.text)}</span></span>`
       : "";
     const stars = this._sum(repos, "stargazers_count");
+    const issues = this._sum(repos, "issues_count");
+    const pulls = this._sum(repos, "pulls_count");
     const sub = [
       repos.length ? this._t("repos_n").replace("{n}", repos.length) : "",
       stars !== null ? `★ ${fmtCount(stars, this._loc())}` : "",
+      issues !== null
+        ? `${this._t("issues")}: ${fmtCount(issues, this._loc())}`
+        : "",
+      pulls !== null
+        ? `${this._t("pulls")}: ${fmtCount(pulls, this._loc())}`
+        : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -3009,9 +3044,9 @@ class GitHubCard extends GitHubBase {
       ? ""
       : ` toggle${open ? "" : " closed"}" data-action="repo" data-target="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}`;
     const head = `<div class="repo-head${toggle}">
-        ${this._visibilityIcon(r)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
+        ${this._repoLogo(r)}<span class="repo-name" title="${esc(r.label)}">${esc(this._displayName(r))}</span>
         <span class="counts">${count("stargazers_count", ICONS.star, "star")}${count("issues_count", ICONS.issue, "issue")}${count("pulls_count", ICONS.pr, "pr")}</span>
-        ${this._link(r.url)}${single ? "" : svgIcon(ICONS.chevron, "chevron")}
+        ${single ? "" : svgIcon(ICONS.chevron, "chevron")}
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
@@ -3087,6 +3122,29 @@ class GitHubCard extends GitHubBase {
         return name && name in parts ? parts[name] : esc(piece);
       })
       .join("");
+  }
+
+  /** The visibility icon of a repository, opening the repository on GitHub (new tab). */
+  _repoLogo(r) {
+    const icon = this._visibilityIcon(r);
+    const u = safeUrl(r.url);
+    if (!u) return icon;
+    const title = esc(this._t("open_github"));
+    return `<a class="repo-logo" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${title}" aria-label="${title}">${icon}</a>`;
+  }
+
+  /**
+   * The name shown for a repository: its name with every text of the `name_strip` option removed (for example
+   * `bastgau/` and `ha-`), back to the full name when nothing is left.
+   */
+  _displayName(r) {
+    let name = r.label;
+    for (const part of this._config.name_strip || []) {
+      const text = String(part);
+      if (text) name = name.split(text).join("");
+    }
+    name = name.trim();
+    return name || r.label;
   }
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
@@ -3207,6 +3265,17 @@ class GitHubEditorBase extends HTMLElement {
             options: [...new Set(repos)]
               .sort()
               .map((r) => ({ value: r, label: r })),
+          },
+        },
+      },
+      {
+        name: "name_strip",
+        selector: {
+          select: {
+            multiple: true,
+            custom_value: true,
+            mode: "dropdown",
+            options: [],
           },
         },
       },

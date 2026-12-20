@@ -93,6 +93,8 @@ export const FULL_STYLE = `
   .group-head .sort { flex: none; max-width: 60%; font: inherit; color: var(--primary-text-color); background: var(--card-background-color, transparent);
                       border: 1px solid var(--divider-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 2px 6px; cursor: pointer; }
   .repo-head .visibility { display: inline-flex; flex: none; }
+  .repo-head .repo-logo { display: inline-flex; flex: none; color: inherit; border-radius: 6px; }
+  .repo-head .repo-logo:hover .icon, .repo-head .repo-logo:focus-visible .icon { color: var(--primary-color); }
   .attention-note { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px;
                     background: rgba(var(--rgb-error-color, 219, 68, 55), .1); color: var(--primary-text-color); font-size: 13px; }
   .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }

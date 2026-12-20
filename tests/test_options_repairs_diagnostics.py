@@ -33,6 +33,10 @@ async def test_options_interval(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "interval"})
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_UPDATE_INTERVAL: 30})
+    # Back to the menu: nothing saved until "Save and close".
+    assert config_entry.options[CONF_UPDATE_INTERVAL] == 120
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "save"})
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -53,6 +57,8 @@ async def test_options_hidden_workflows_removes_entity(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"repository": REPO_ID})
     assert result["step_id"] == "hidden_workflows_repository"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_HIDDEN_WORKFLOWS: ["2"]})
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "save"})
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -106,6 +112,8 @@ async def test_options_watched_branches(
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"branches": ["main", " v* ", "main", ""]}
     )
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "save"})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert config_entry.options["branches"] == ["main", "v*"]
     # Patterns: every run read (no branch), filtered by the client; the cache of the default branch is not reused.
@@ -120,9 +128,29 @@ async def test_options_watched_branches(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"repository": REPO_ID})
     assert result["step_id"] == "branches_repository"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"branches": ["develop"]})
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "save"})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert config_entry.options["repository_branches"] == {REPO_ID: ["develop"]}
     # One exact branch: filtered by GitHub.
     call = mock_client.async_get_branch_runs.call_args
     assert call.args[1] == "develop"
     assert call.kwargs["patterns"] is None
+
+
+async def test_options_several_changes_saved_once(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Several steps, one save: every change is stored together."""
+    await setup(hass, config_entry)
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "interval"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_UPDATE_INTERVAL: 45})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "branches"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"branches": ["main"]})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "save"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert config_entry.options[CONF_UPDATE_INTERVAL] == 45
+    assert config_entry.options["branches"] == ["main"]

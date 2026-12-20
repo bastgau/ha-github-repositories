@@ -353,7 +353,8 @@ export class GitHubBase extends HTMLElement {
 
   /** The repositories sorted: by name, the `repositories` order, or the most first (unknown last, ties by name). */
   _sorted(list, sort) {
-    const byName = (a, b) => a.label.localeCompare(b.label);
+    const byName = (a, b) =>
+      this._displayName(a).localeCompare(this._displayName(b));
     const out = [...list];
     if (sort === "config") return out.sort((a, b) => this._rank(a) - this._rank(b));
     if (sort === "name") return out.sort(byName);
@@ -428,9 +429,17 @@ export class GitHubBase extends HTMLElement {
       ? `<span class="chip ${st.cls}" title="${esc(st.text)}" aria-label="${esc(st.text)}"><span class="dot"></span><span class="chip-text">${esc(st.text)}</span></span>`
       : "";
     const stars = this._sum(repos, "stargazers_count");
+    const issues = this._sum(repos, "issues_count");
+    const pulls = this._sum(repos, "pulls_count");
     const sub = [
       repos.length ? this._t("repos_n").replace("{n}", repos.length) : "",
       stars !== null ? `★ ${fmtCount(stars, this._loc())}` : "",
+      issues !== null
+        ? `${this._t("issues")}: ${fmtCount(issues, this._loc())}`
+        : "",
+      pulls !== null
+        ? `${this._t("pulls")}: ${fmtCount(pulls, this._loc())}`
+        : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -623,9 +632,9 @@ export class GitHubCard extends GitHubBase {
       ? ""
       : ` toggle${open ? "" : " closed"}" data-action="repo" data-target="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}`;
     const head = `<div class="repo-head${toggle}">
-        ${this._visibilityIcon(r)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
+        ${this._repoLogo(r)}<span class="repo-name" title="${esc(r.label)}">${esc(this._displayName(r))}</span>
         <span class="counts">${count("stargazers_count", ICONS.star, "star")}${count("issues_count", ICONS.issue, "issue")}${count("pulls_count", ICONS.pr, "pr")}</span>
-        ${this._link(r.url)}${single ? "" : svgIcon(ICONS.chevron, "chevron")}
+        ${single ? "" : svgIcon(ICONS.chevron, "chevron")}
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
@@ -698,6 +707,29 @@ export class GitHubCard extends GitHubBase {
       .join("");
   }
 
+
+  /** The visibility icon of a repository, opening the repository on GitHub (new tab). */
+  _repoLogo(r) {
+    const icon = this._visibilityIcon(r);
+    const u = safeUrl(r.url);
+    if (!u) return icon;
+    const title = esc(this._t("open_github"));
+    return `<a class="repo-logo" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${title}" aria-label="${title}">${icon}</a>`;
+  }
+
+  /**
+   * The name shown for a repository: its name with every text of the `name_strip` option removed (for example
+   * `bastgau/` and `ha-`), back to the full name when nothing is left.
+   */
+  _displayName(r) {
+    let name = r.label;
+    for (const part of this._config.name_strip || []) {
+      const text = String(part);
+      if (text) name = name.split(text).join("");
+    }
+    name = name.trim();
+    return name || r.label;
+  }
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
   _visibilityIcon(r) {

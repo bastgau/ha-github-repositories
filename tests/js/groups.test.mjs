@@ -221,3 +221,42 @@ test("an unreachable repository links its name in the note", () => {
     /GitHub no longer returns the repository <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel"[^>]*>octocat\/ha-parcel<\/a> \(deleted/,
   );
 });
+
+test("name_strip removes texts from the names shown, and the sort by name follows them", () => {
+  store.clear();
+  const { html } = render({ name_strip: ["octocat/", "ha-", "/core"] }, hass());
+  // home-assistant/core -> "home-assistant" (only "/core" removed); octocat/ha-parcel -> "parcel".
+  assert.match(
+    html,
+    /<span class="repo-name" title="octocat\/ha-parcel">parcel<\/span>/,
+  );
+  assert.match(
+    html,
+    /<span class="repo-name" title="home-assistant\/core">home-assistant<\/span>/,
+  );
+  assert.match(
+    html,
+    /<span class="repo-name" title="octocat\/ha-weather-card">weather-card<\/span>/,
+  );
+  // Nothing left: the full name.
+  assert.match(
+    render({ name_strip: ["octocat/ha-parcel"] }, hass()).html,
+    /title="octocat\/ha-parcel">octocat\/ha-parcel<\/span>/,
+  );
+});
+
+test("the logo opens the repository, without a link on the right; the header counts issues and pull requests", () => {
+  store.clear();
+  const { html } = render({}, hass());
+  assert.match(
+    html,
+    /<a class="repo-logo" href="https:\/\/github\.com\/octocat\/ha-parcel"/,
+  );
+  assert.doesNotMatch(
+    html,
+    /<a class="link" href="https:\/\/github\.com\/octocat\/ha-parcel"/,
+  );
+  // 2614 + 3 + 0 open issues, 642 + 1 + 0 open pull requests.
+  assert.match(html, /Issues: 2\.6K/);
+  assert.match(html, /Pull requests: 643/);
+});

@@ -388,16 +388,57 @@ class GitHubRepositoriesConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
-    """Change the update interval and the workflows to hide; every saved change reloads the entry.
+    """Change the options from a menu: each step goes back to the menu, "Save" stores every change at once.
+
+    Saving reloads the entry once.
 
     Attributes:
-        _repository (str | None): Node id of the repository whose workflows are being edited.
+        _repository (str | None): Node id of the repository being edited.
+        _pending (dict[str, Any] | None): The options edited so far, not saved yet.
 
     """
 
     def __init__(self) -> None:
-        """Start with no repository chosen."""
+        """Start with no repository chosen and nothing edited."""
         self._repository: str | None = None
+        self._pending: dict[str, Any] | None = None
+
+    @property
+    def _options(self) -> dict[str, Any]:
+        """The options as edited so far (the saved ones until a step changes them).
+
+        Returns:
+            dict[str, Any]: The pending options.
+
+        """
+        if self._pending is None:
+            self._pending = dict(self.config_entry.options)
+        return self._pending
+
+    async def _async_back_to_menu(self, changes: dict[str, Any]) -> ConfigFlowResult:
+        """Keep the changes of a step, then show the menu again.
+
+        Args:
+            changes (dict[str, Any]): The options changed by the step.
+
+        Returns:
+            ConfigFlowResult: The menu.
+
+        """
+        self._options.update(changes)
+        return await self.async_step_init()
+
+    async def async_step_save(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Store every change made in the menu, once (the entry reloads).
+
+        Args:
+            user_input (dict[str, Any] | None): Unused: a menu choice.
+
+        Returns:
+            ConfigFlowResult: The saved options.
+
+        """
+        return self.async_create_entry(data=self._options)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the menu of the options.
@@ -410,7 +451,8 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
 
         """
         return self.async_show_menu(
-            step_id="init", menu_options=["interval", "hidden_workflows", "branches", "branches_repository_choice"]
+            step_id="init",
+            menu_options=["interval", "hidden_workflows", "branches", "branches_repository_choice", "save"],
         )
 
     async def async_step_branches(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -420,14 +462,12 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             user_input (dict[str, Any] | None): The submitted form.
 
         Returns:
-            ConfigFlowResult: The saved options, or the form.
+            ConfigFlowResult: The menu again, or the form.
 
         """
-        options = self.config_entry.options
+        options = self._options
         if user_input is not None:
-            return self.async_create_entry(
-                data={**options, CONF_BRANCHES: _clean_patterns(user_input.get(CONF_BRANCHES, []))}
-            )
+            return await self._async_back_to_menu({CONF_BRANCHES: _clean_patterns(user_input.get(CONF_BRANCHES, []))})
         return self.async_show_form(
             step_id="branches",
             data_schema=probatio.Schema(
@@ -468,7 +508,7 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             user_input (dict[str, Any] | None): The submitted form.
 
         Returns:
-            ConfigFlowResult: The saved options, an abort, or the form.
+            ConfigFlowResult: The menu again, an abort, or the form.
 
         """
         repositories = self._followed_names()
@@ -477,14 +517,14 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         node_id = self._repository
         if node_id is None or node_id not in repositories:
             return self.async_abort(reason="not_loaded")
-        own: dict[str, list[str]] = dict(self.config_entry.options.get(CONF_REPOSITORY_BRANCHES, {}))
+        own: dict[str, list[str]] = dict(self._options.get(CONF_REPOSITORY_BRANCHES, {}))
         if user_input is not None:
             patterns = _clean_patterns(user_input.get(CONF_BRANCHES, []))
             if patterns:
                 own[node_id] = patterns
             else:
                 own.pop(node_id, None)
-            return self.async_create_entry(data={**self.config_entry.options, CONF_REPOSITORY_BRANCHES: own})
+            return await self._async_back_to_menu({CONF_REPOSITORY_BRANCHES: own})
         return self.async_show_form(
             step_id="branches_repository",
             data_schema=probatio.Schema(
@@ -518,14 +558,12 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             user_input (dict[str, Any] | None): The submitted form.
 
         Returns:
-            ConfigFlowResult: The saved options, or the form.
+            ConfigFlowResult: The menu again, or the form.
 
         """
-        options = self.config_entry.options
+        options = self._options
         if user_input is not None:
-            return self.async_create_entry(
-                data={**options, CONF_UPDATE_INTERVAL: int(user_input[CONF_UPDATE_INTERVAL])}
-            )
+            return await self._async_back_to_menu({CONF_UPDATE_INTERVAL: int(user_input[CONF_UPDATE_INTERVAL])})
         schema = probatio.Schema(
             {
                 probatio.Required(
@@ -604,7 +642,7 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             user_input (dict[str, Any] | None): The submitted form.
 
         Returns:
-            ConfigFlowResult: The saved options, an abort, or the form.
+            ConfigFlowResult: The menu again, an abort, or the form.
 
         """
         repositories = self._workflows_by_repository()
@@ -615,7 +653,7 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         node_id = self._repository
         name, workflows = repositories[node_id]
         valid = {str(workflow.id) for workflow in workflows}
-        hidden: dict[str, list[str]] = dict(self.config_entry.options.get(CONF_HIDDEN_WORKFLOWS, {}))
+        hidden: dict[str, list[str]] = dict(self._options.get(CONF_HIDDEN_WORKFLOWS, {}))
         if user_input is not None:
             selected = [
                 workflow_id for workflow_id in user_input.get(CONF_HIDDEN_WORKFLOWS, []) if workflow_id in valid
@@ -624,7 +662,7 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
                 hidden[node_id] = selected
             else:
                 hidden.pop(node_id, None)
-            return self.async_create_entry(data={**self.config_entry.options, CONF_HIDDEN_WORKFLOWS: hidden})
+            return await self._async_back_to_menu({CONF_HIDDEN_WORKFLOWS: hidden})
         options = [
             SelectOptionDict(value=str(workflow.id), label=f"{workflow.name} ({workflow.path})")
             for workflow in workflows
