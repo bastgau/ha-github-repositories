@@ -20,7 +20,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .conftest import OTHER_ID, REPO_ID
+from .fixtures import OTHER_ID, REPO_ID
 
 
 async def test_user_flow(hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock) -> None:
