@@ -119,7 +119,26 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         return {
             "failing_workflows": [name for name, state in states if state in FAILURE_STATES],
             "running_workflows": [name for name, state in states if state in RUNNING_STATES],
+            "failing_runs": self._failing_runs(),
         }
+
+    def _failing_runs(self) -> list[dict[str, str]]:
+        """Return the failed latest runs of the followed workflows, with the page of each run.
+
+        Returns:
+            list[dict[str, str]]: ``{"name": <workflow>, "url": <run page>}`` per failed workflow.
+
+        """
+        actions = self.actions
+        if actions is None:
+            return []
+        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
+        runs: list[dict[str, str]] = []
+        for workflow in actions.workflows:
+            run = actions.latest_runs.get(workflow.id)
+            if workflow.id not in hidden and run is not None and workflow_state(run) in FAILURE_STATES:
+                runs.append({"name": workflow.name, "url": run.url})
+        return runs
 
 
 class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):

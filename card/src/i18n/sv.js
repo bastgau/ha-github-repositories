@@ -63,5 +63,5 @@ export default [
   "domän: {name}",
   "Misslyckat arbetsflöde: {names}",
   "Öppna pull requests: {n}",
-  "GitHub returnerar inte längre detta repo (borttaget, eller så har token förlorat åtkomsten)",
+  "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
 ];

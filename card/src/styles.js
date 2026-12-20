@@ -98,6 +98,7 @@ export const FULL_STYLE = `
   .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .attention-note .row > .icon { width: 16px; height: 16px; flex: none; color: var(--error-color, #db4437); }
   .attention-note .t { flex: 1 1 0; min-width: 0; }
+  .attention-note a.inline { color: var(--primary-color); text-decoration: underline; }
   .repo-head .visibility.private .icon { color: var(--warning-color, #ffa600); }
   .repo { border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); overflow: hidden; }
   .repo-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; min-height: 24px; }

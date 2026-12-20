@@ -644,29 +644,60 @@ export class GitHubCard extends GitHubBase {
     const base = safeUrl(r.url);
     const lines = [];
     if (reasons.includes("unreachable"))
-      lines.push([this._t("attention_unreachable"), base]);
+      lines.push(
+        this._withLinks("attention_unreachable", {
+          repository: this._anchor(r.label, base),
+        }),
+      );
     if (reasons.includes("ci_failure")) {
-      const failing = this._s(r.s.actions_problem)?.attributes?.failing_workflows || [];
-      lines.push([
-        this._t("attention_ci").replace("{names}", failing.join(", ") || "?"),
-        base ? `${base}/actions` : "",
-      ]);
+      const attrs = this._s(r.s.actions_problem)?.attributes || {};
+      const runs = attrs.failing_runs?.length
+        ? attrs.failing_runs
+        : (attrs.failing_workflows || []).map((name) => ({ name, url: "" }));
+      const names = runs
+        .map((run) => this._anchor(run.name, safeUrl(run.url) || (base ? `${base}/actions` : "")))
+        .join(", ");
+      lines.push(this._withLinks("attention_ci", { names: names || "?" }));
     }
     if (reasons.includes("open_pull_requests")) {
       const n = this._num(r.s.pulls_count);
-      lines.push([
-        this._t("attention_prs").replace("{n}", n === null ? "?" : fmtFull(n, this._loc())),
-        base ? `${base}/pulls` : "",
-      ]);
+      lines.push(
+        this._withLinks("attention_prs", {
+          n: this._anchor(
+            n === null ? "?" : fmtFull(n, this._loc()),
+            base ? `${base}/pulls` : "",
+          ),
+        }),
+      );
     }
     if (!lines.length) return "";
     return `<div class="attention-note" role="note">${lines
       .map(
-        ([text, url]) =>
-          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${esc(text)}</span>${url ? this._link(url) : ""}</div>`,
+        (html) =>
+          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${html}</span></div>`,
       )
       .join("")}</div>`;
   }
+
+  /** A link to GitHub (new tab) around an escaped text; the text alone without a safe URL. */
+  _anchor(text, url) {
+    const u = safeUrl(url);
+    return u
+      ? `<a class="inline" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+      : esc(text);
+  }
+
+  /** A translated sentence, escaped, with its `{placeholders}` replaced by markup (links). */
+  _withLinks(key, parts) {
+    return this._t(key)
+      .split(/(\{\w+\})/)
+      .map((piece) => {
+        const name = piece.match(/^\{(\w+)\}$/)?.[1];
+        return name && name in parts ? parts[name] : esc(piece);
+      })
+      .join("");
+  }
+
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
   _visibilityIcon(r) {
