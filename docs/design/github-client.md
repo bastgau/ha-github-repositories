@@ -482,3 +482,14 @@ Served by an `aiohttp.test_utils.TestServer` returning recorded, sanitised fixtu
 - Overview (§4.4): a node whose `__typename` is not `Repository` (an id of another type) is `Unreachable(NOT_FOUND)`.
 - `Conditional` has no `to_dict()` / `from_dict()`: it is never persisted.
 - No answer was recorded from the real API (no token available): every **(assumption)** above is still unverified, and the client tests use hand-written fixtures shaped after docs.github.com.
+
+## 11. Bruno collection
+
+`custom_components/github_repositories/github_client/bruno/` holds a Bruno collection (conventions of `ha-betaseries`: environment `local` with the secret `token`) with every request of the client and the requests checking the assumptions above (GraphQL error types, `nodes(ids:)` limit, `HEAD:`, schema fields, ETags and `304` on the Actions endpoints, analytics file). The release zip leaves `bruno/` out.
+
+Checked from the Claude Code session, without a personal token (December 2026):
+
+- REST Actions (`/actions/workflows`, `/actions/runs`): weak ETags `W/"..."`, stable between calls; `If-None-Match` answers `304`, with the weak or the plain form of the ETag; a `304` does not decrease `X-Ratelimit-Remaining`.
+- `X-GitHub-Api-Version: 2026-03-10` is accepted (`X-Github-Api-Version-Selected: 2026-03-10`; supported versions: 2026-03-10 and 2022-11-28).
+- Analytics file: about 780 KB, 7,977 entries with `total` and `versions`; the server sends a weak ETag and answers `304` to `If-None-Match`.
+- GraphQL could not be checked: the session's proxy refuses GraphQL calls. The GraphQL assumptions stay open until the collection is run with a personal token.

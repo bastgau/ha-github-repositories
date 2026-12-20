@@ -1,0 +1,35 @@
+meta {
+  name: Runs (If-None-Match)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/repos/{{owner}}/{{repo}}/actions/runs?branch={{defaultBranch}}&per_page=100&exclude_pull_requests=true
+  body: none
+  auth: none
+}
+
+params:query {
+  branch: {{defaultBranch}}
+  per_page: 100
+  exclude_pull_requests: true
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  If-None-Match: {{runsEtag}}
+}
+
+tests {
+  test("HTTP 304 Not Modified", function () {
+    expect(res.status).to.equal(304);
+    console.log("remaining", res.headers["x-ratelimit-remaining"], "(must not decrease on a 304)");
+  });
+}
+
+docs {
+  Client: conditional request on the runs page. Expected 304 while no run changed.
+}

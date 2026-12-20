@@ -1,0 +1,27 @@
+meta {
+  name: Unknown repository (404)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/repos/{{owner}}/this-repository-does-not-exist-0/actions/workflows
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("HTTP 404", function () {
+    expect(res.status).to.equal(404);
+  });
+}
+
+docs {
+  Client: a 404 on the Actions endpoints is recorded for the repository, nothing is removed.
+}

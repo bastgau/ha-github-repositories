@@ -1,0 +1,51 @@
+meta {
+  name: nodes(ids:) with 100 ids
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query Limit($ids: [ID!]!) { nodes(ids: $ids) { __typename } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  const all = JSON.parse(bru.getEnvVar("allRepoIds") || "[]");
+  const ids = [];
+  while (ids.length < 100 && all.length) { ids.push(all[ids.length % all.length]); }
+  req.setBody({ query: req.getBody().query, variables: { ids: ids } });
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("100 nodes", function () {
+    expect(res.body.data.nodes.length).to.equal(100);
+  });
+}
+
+docs {
+  Assumption: `nodes(ids:)` accepts at least 50 ids (the client sends chunks of 50). This
+  request sends 100 (repeating ids when the account has fewer repositories).
+}

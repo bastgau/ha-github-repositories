@@ -1,0 +1,89 @@
+meta {
+  name: Repositories (page 1)
+  type: graphql
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query Repositories($after: String) {
+    viewer {
+      repositories(
+        first: 100
+        after: $after
+        ownerAffiliations: [OWNER]
+        orderBy: { field: NAME, direction: ASC }
+      ) {
+        pageInfo { hasNextPage endCursor }
+        nodes { id databaseId name nameWithOwner url isPrivate isArchived isFork isMirror isTemplate }
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "after": null
+  }
+}
+
+script:post-response {
+  const repos = (res.body.data && res.body.data.viewer.repositories.nodes) || [];
+  bru.setEnvVar("allRepoIds", JSON.stringify(repos.map(function (r) { return r.id; })));
+  if (repos.length && !bru.getEnvVar("repoNodeId")) {
+    bru.setEnvVar("repoNodeId", repos[0].id);
+    bru.setEnvVar("repo", repos[0].name);
+  }
+  const page = res.body.data && res.body.data.viewer.repositories.pageInfo;
+  bru.setVar("repositoriesCursor", page && page.hasNextPage ? page.endCursor : "");
+  console.log("repositories on page 1:", repos.length, "private:", repos.filter(function (r) { return r.isPrivate; }).length);
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("repository fields, isMirror and isTemplate included", function () {
+    const nodes = res.body.data.viewer.repositories.nodes;
+    expect(nodes.length).to.be.above(0);
+    const r = nodes[0];
+    ["id", "databaseId", "name", "nameWithOwner", "url", "isPrivate", "isArchived", "isFork", "isMirror", "isTemplate"].forEach(function (k) {
+      expect(r).to.have.property(k);
+    });
+  });
+
+  test("node ids use the next global id format (no legacy base64 MDEw...)", function () {
+    res.body.data.viewer.repositories.nodes.forEach(function (r) {
+      expect(r.id.startsWith("MDEw")).to.equal(false);
+    });
+  });
+}
+
+docs {
+  Client: `async_list_repositories` (config flow repositories step, reconfigure, follow new).
+  Checks:
+  - `isMirror` and `isTemplate` exist in the schema (assumption);
+  - private repositories are listed with a fine-grained token (assumption): compare with
+    the repositories granted to the token;
+  - node ids are in the new format thanks to `X-Github-Next-Global-ID: 1`.
+  Stores `allRepoIds` (page 1), and `repoNodeId` / `repo` (first repository) unless already
+  set: set `repoNodeId`, `repo` and `defaultBranch` by hand to a repository with GitHub
+  Actions workflows before running "02 REST - GitHub Actions".
+}

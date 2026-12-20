@@ -1,0 +1,35 @@
+meta {
+  name: Workflows (If-None-Match)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/repos/{{owner}}/{{repo}}/actions/workflows?per_page=100
+  body: none
+  auth: none
+}
+
+params:query {
+  per_page: 100
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  If-None-Match: {{workflowsEtag}}
+}
+
+tests {
+  test("HTTP 304 Not Modified", function () {
+    expect(res.status).to.equal(304);
+    console.log("remaining", res.headers["x-ratelimit-remaining"], "(must not decrease on a 304)");
+  });
+}
+
+docs {
+  Client: conditional request with the stored ETag. Expected 304, which does not count
+  against the primary rate limit (verified in this session with the session token: the
+  remaining count did not decrease).
+}

@@ -1,0 +1,28 @@
+meta {
+  name: custom_integrations.json (If-None-Match)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{analyticsUrl}}/custom_integrations.json
+  body: none
+  auth: none
+}
+
+headers {
+  If-None-Match: {{analyticsEtag}}
+}
+
+tests {
+  test("log the answer", function () {
+    console.log("status", res.status);
+  });
+}
+
+docs {
+  The client downloads the file without a conditional request (the server's ETag support
+  was unknown when it was designed). Verified with this collection (December 2026): the server
+  sends a weak ETag and answers 304 to If-None-Match, so a conditional daily download is
+  possible later.
+}

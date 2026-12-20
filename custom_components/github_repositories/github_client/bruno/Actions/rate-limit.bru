@@ -1,0 +1,31 @@
+meta {
+  name: Rate limit (REST)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/rate_limit
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("core and graphql budgets", function () {
+    console.log(JSON.stringify(res.body.resources.core), JSON.stringify(res.body.resources.graphql));
+  });
+}
+
+docs {
+  REST and GraphQL budgets of the token. This endpoint does not count against the limit.
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Latest run of one workflow
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/repos/{{owner}}/{{repo}}/actions/workflows/{{workflowId}}/runs?branch={{defaultBranch}}&per_page=1&exclude_pull_requests=true
+  body: none
+  auth: none
+}
+
+params:query {
+  branch: {{defaultBranch}}
+  per_page: 1
+  exclude_pull_requests: true
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+}
+
+script:post-response {
+  bru.setEnvVar("workflowRunsEtag", res.headers["etag"]);
+}
+
+tests {
+  test("HTTP 200 with an ETag", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["etag"]).to.be.a("string");
+    console.log("etag", res.headers["etag"], "remaining", res.headers["x-ratelimit-remaining"]);
+  });
+}
+
+docs {
+  Client: `async_get_latest_workflow_run`, the fallback when a workflow is missing from a
+  full runs page (100 runs).
+}
