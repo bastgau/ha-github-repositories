@@ -498,3 +498,30 @@ Checked by the user with a real fine-grained token and the Bruno collection (Dec
 
 - **Unknown node id**: HTTP 200, `data.nodes[0]` null, an error of `type` `NOT_FOUND` with `path` `["nodes", 0]` ("Could not resolve to a node with the global id of '...'"): the assumption of §4.1 holds.
 - **`viewer.gists` is FORBIDDEN** for a fine-grained token with the six repository permissions ("Resource not accessible by personal access token", `path` `["viewer", "gists"]`), and fine-grained tokens offer no permission for it. `viewer` is non-null, so the error nulled the whole overview answer (`data` absent): every refresh failed. The public gists count is now read from the public REST profile `GET /users/{login}` (field `public_gists`), after the overview; a 403 or 404 there leaves `Viewer.public_gists` at `None` (sensor unknown) and the refresh goes on. That this endpoint answers a fine-grained token is an assumption: check it with the Bruno request "Public gists (REST profile)".
+
+Full run of the collection by the user with a real fine-grained token (December 2026), every test green:
+
+| Assumption                                                                         | Result                                             |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Token accepted, `databaseId` a number                                              | confirmed (Viewer)                                 |
+| `isMirror`, `isTemplate` and the other Repository fields exist                     | confirmed (Repositories, Repository schema fields) |
+| Node ids in the new format with `X-Github-Next-Global-ID: 1` (no legacy `MDEw...`) | confirmed                                          |
+| Repository list pagination                                                         | confirmed (page 2 answers)                         |
+| Connections queried with `totalCount` only, without `first`                        | confirmed (Overview)                               |
+| `@include(if: false)` skips the viewer in later chunks                             | confirmed                                          |
+| A chunk of the account's repositories answers one node per id                      | confirmed                                          |
+| `nodes(ids:)` accepts 100 ids (the client sends 50)                                | confirmed                                          |
+| `HEAD:` in `object(expression:)` is the default branch                             | confirmed                                          |
+| `custom_components/` tree and `manifest.json` blobs read with paths as variables   | confirmed (Manifest dirs, Manifests)               |
+| Unknown node id: HTTP 200, null node, `NOT_FOUND` on `["nodes", i]`                | confirmed                                          |
+| Invalid token: HTTP 401                                                            | confirmed                                          |
+| Actions: ETag on workflows and runs, `304` to `If-None-Match`                      | confirmed (also with the session token)            |
+| Unknown repository on the Actions endpoints: 404                                   | confirmed                                          |
+| Analytics file: shape, ETag and `304`                                              | confirmed                                          |
+
+Still open after this run:
+
+- `GET /users/{login}` (public gists count) with a fine-grained token: the request "Public gists (REST profile)" was not part of the run reported;
+- the cap of `nodes(ids:)` above 100 ids, the cost of a full chunk and the run conclusions met (`startup_failure`): these requests only log their answer, the log lines were not reported;
+- "Latest run of one workflow": skipped, `workflowId` was empty (the repository used had no workflow);
+- the `FORBIDDEN` answer of a repository-level permission removed from the token (optional request).
