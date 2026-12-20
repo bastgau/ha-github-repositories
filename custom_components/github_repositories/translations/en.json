@@ -117,6 +117,54 @@
             "name": "Reasons"
           }
         }
+      },
+      "workflow": {
+        "name": "Action {workflow}",
+        "state_attributes": {
+          "event": {
+            "name": "Event"
+          },
+          "head_sha": {
+            "name": "Head SHA"
+          },
+          "run_number": {
+            "name": "Run number"
+          },
+          "run_started_at": {
+            "name": "Run started at"
+          },
+          "run_updated_at": {
+            "name": "Run updated at"
+          },
+          "run_url": {
+            "name": "Run URL"
+          },
+          "status": {
+            "name": "Status",
+            "state": {
+              "queued": "Queued",
+              "in_progress": "In progress",
+              "waiting": "Waiting",
+              "requested": "Requested",
+              "pending": "Pending",
+              "success": "Success",
+              "failure": "Failure",
+              "cancelled": "Cancelled",
+              "skipped": "Skipped",
+              "timed_out": "Timed out",
+              "action_required": "Action required",
+              "neutral": "Neutral",
+              "stale": "Stale",
+              "startup_failure": "Startup failure"
+            }
+          },
+          "workflow_path": {
+            "name": "Workflow path"
+          },
+          "workflow_state": {
+            "name": "Workflow state"
+          }
+        }
       }
     },
     "button": {
@@ -294,51 +342,6 @@
       },
       "watchers": {
         "name": "Watchers"
-      },
-      "workflow": {
-        "name": "Workflow",
-        "state": {
-          "queued": "Queued",
-          "in_progress": "In progress",
-          "waiting": "Waiting",
-          "requested": "Requested",
-          "pending": "Pending",
-          "success": "Success",
-          "failure": "Failure",
-          "cancelled": "Cancelled",
-          "skipped": "Skipped",
-          "timed_out": "Timed out",
-          "action_required": "Action required",
-          "neutral": "Neutral",
-          "stale": "Stale",
-          "startup_failure": "Startup failure"
-        },
-        "state_attributes": {
-          "workflow_path": {
-            "name": "Workflow path"
-          },
-          "workflow_state": {
-            "name": "Workflow state"
-          },
-          "run_number": {
-            "name": "Run number"
-          },
-          "run_url": {
-            "name": "Run URL"
-          },
-          "event": {
-            "name": "Event"
-          },
-          "head_sha": {
-            "name": "Head SHA"
-          },
-          "run_started_at": {
-            "name": "Run started at"
-          },
-          "run_updated_at": {
-            "name": "Run updated at"
-          }
-        }
       }
     }
   },

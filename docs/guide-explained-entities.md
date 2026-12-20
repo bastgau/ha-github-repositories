@@ -15,7 +15,7 @@ Entities marked **Diagnostic** are shown in the "Diagnostic" section of the devi
 
 - **GitHub cannot be reached or the rate limit is hit**: the last known values stay shown for the update interval plus 6 hours (7 days for the installations), then the entities become unavailable. They come back at the next successful refresh.
 - **A repository is no longer returned by GitHub** (deleted, or the token lost access to it): its entities become unavailable and a repair issue offers to stop following it.
-- **A workflow is deleted on GitHub, or an integration domain disappears**: the entity becomes unavailable and is **never removed automatically**. Delete it yourself from Home Assistant if you no longer want it.
+- **A workflow is deleted on GitHub, an integration domain disappears, or Issues / Discussions are turned off**: the entity is **no longer provided**. It stays in Home Assistant, unavailable, with its history, and is **never removed automatically**: you can delete it right away (Settings > Entities).
 - Only your own choices remove entities: unticking a repository (Reconfigure) removes its device, hiding a workflow (Options) removes its entity.
 
 ### Account
@@ -253,15 +253,15 @@ When Issues or Discussions are turned off in the repository settings on GitHub, 
 
 Workflows can be hidden per repository in the options of the integration (**Configure** > **Workflows to hide**). A hidden workflow has no entity and does not count in the global status. New workflows are followed by default.
 
-#### - One sensor per workflow
+#### - One problem sensor per workflow
 
-**Name:** sensor.<owner>\_<repository>\_<workflow_name> (the name of the workflow on GitHub)  
-**Description:** Status of the latest run of the workflow on the default branch: its conclusion when the run is completed, otherwise its progress. `unknown` when the workflow never ran on the default branch.  
-**States:** `success`, `failure`, `cancelled`, `skipped`, `timed_out`, `action_required`, `neutral`, `stale`, `startup_failure`, `queued`, `in_progress`, `waiting`, `requested`, `pending`  
+**Name:** binary_sensor.<owner>\_<repository>\_action\_<workflow_name> (named "Action <workflow name>", after the workflow on GitHub)  
+**Description:** A problem sensor: **on** when the latest run of the workflow on the default branch ended with `failure`, `timed_out` or `startup_failure`; **off** otherwise, including while a run is in progress. The detailed state of the latest run is the `status` attribute (`success`, `in_progress`, `cancelled`…); it is empty when the workflow never ran on the default branch.  
 **Attributes:**
 
 ```json
 {
+  "status": "success",
   "workflow_path": ".github/workflows/test.yml",
   "workflow_state": "active",
   "run_number": 128,

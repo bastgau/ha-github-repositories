@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -65,6 +66,30 @@ class GitHubMainEntity(CoordinatorEntity[MainCoordinator]):
 
         """
         return self.coordinator.is_fresh()
+
+    @property
+    def gone(self) -> bool:
+        """Tell whether the item of the entity disappeared on GitHub (deleted, turned off) after a successful refresh.
+
+        Returns:
+            bool: ``False`` by default; the entities of an item that can disappear override it.
+
+        """
+        return False
+
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        """Write the state, or stop providing the entity when its item is gone.
+
+        The entity is removed from Home Assistant but kept in the entity registry: it shows as no longer provided,
+        with its history, and the user can delete it. Nothing is removed from the registry automatically.
+
+        """
+        if self.gone:
+            self.hass.async_create_task(self.async_remove(), f"{self.entity_id} no longer provided")
+            return
+        super()._handle_coordinator_update()
 
 
 class AccountEntity(GitHubMainEntity):
@@ -189,3 +214,27 @@ class InstallationsEntity(CoordinatorEntity[DailyCoordinator]):
 
         """
         return self.coordinator.is_fresh()
+
+    @property
+    def gone(self) -> bool:
+        """Tell whether the item of the entity disappeared on GitHub (deleted, turned off) after a successful refresh.
+
+        Returns:
+            bool: ``False`` by default; the entities of an item that can disappear override it.
+
+        """
+        return False
+
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        """Write the state, or stop providing the entity when its item is gone.
+
+        The entity is removed from Home Assistant but kept in the entity registry: it shows as no longer provided,
+        with its history, and the user can delete it. Nothing is removed from the registry automatically.
+
+        """
+        if self.gone:
+            self.hass.async_create_task(self.async_remove(), f"{self.entity_id} no longer provided")
+            return
+        super()._handle_coordinator_update()

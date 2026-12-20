@@ -18,8 +18,8 @@ from homeassistant.components.sensor import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 
-from .const import LOGGER, MAX_STATE_LENGTH
-from .coordinator import followed_repositories, hidden_workflows
+from .const import MAX_STATE_LENGTH
+from .coordinator import followed_repositories
 from .entity import AccountEntity, InstallationsEntity, RepositoryEntity
 
 if TYPE_CHECKING:
@@ -30,29 +30,10 @@ if TYPE_CHECKING:
     from homeassistant.helpers.typing import StateType
 
     from .coordinator import DailyCoordinator, GitHubRepositoriesConfigEntry, MainCoordinator
-    from .github_client import Repository, Viewer, Workflow, WorkflowRun
-    from .snapshot import ActionsState
+    from .github_client import Repository, Viewer
 
 PARALLEL_UPDATES = 0
 
-WORKFLOW_STATES = [
-    "queued",
-    "in_progress",
-    "waiting",
-    "requested",
-    "pending",
-    "success",
-    "failure",
-    "cancelled",
-    "skipped",
-    "timed_out",
-    "action_required",
-    "neutral",
-    "stale",
-    "startup_failure",
-]
-FAILURE_STATES = frozenset({"failure", "timed_out", "startup_failure"})
-RUNNING_STATES = frozenset({"queued", "in_progress", "waiting", "requested", "pending"})
 # State of a latest-item sensor when the item does not exist (no release, no open issue...): known to be empty,
 # not unknown. Free-text states are not translated by Home Assistant, hence a neutral sign rather than a word.
 NO_ITEM = "-"
@@ -101,26 +82,6 @@ def repository_type(repository: Repository) -> str:
     if repository.is_template:
         return "template"
     return "source"
-
-
-def workflow_state(run: WorkflowRun | None) -> str | None:
-    """Return the state of a workflow from its latest run.
-
-    Args:
-        run (WorkflowRun | None): The latest run on the default branch.
-
-    Returns:
-        str | None: The conclusion of a completed run, else its status; ``None`` without run or for a value
-        outside the enum options.
-
-    """
-    if run is None:
-        return None
-    value = run.conclusion if run.status == "completed" else run.status
-    if value not in WORKFLOW_STATES:
-        LOGGER.debug("Unknown GitHub Actions state %s", value)
-        return None
-    return value
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -429,6 +390,18 @@ class RepositorySensor(RepositoryEntity, SensorEntity):
 
     @property
     @override
+    def gone(self) -> bool:
+        """Tell whether the repository settings turned the feature off since the sensor was created.
+
+        Returns:
+            bool: ``True`` when Issues or Discussions were turned off for an Issues or Discussions sensor.
+
+        """
+        repository = self.repository
+        return repository is not None and not self.entity_description.exists_fn(repository)
+
+    @property
+    @override
     def available(self) -> bool:
         """Tell whether the sensor is shown.
 
@@ -451,138 +424,6 @@ class RepositorySensor(RepositoryEntity, SensorEntity):
         """
         repository = self.repository
         return self.entity_description.attributes_fn(repository) if repository is not None else None
-
-
-class _ActionsEntity(RepositoryEntity, SensorEntity):
-    """A GitHub Actions sensor of a repository."""
-
-    @property
-    def actions(self) -> ActionsState | None:
-        """The Actions state of the repository.
-
-        Returns:
-            ActionsState | None: The state, ``None`` until the Actions calls succeeded once.
-
-        """
-        state = self.repository_state
-        return state.actions if state is not None else None
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Tell whether the Actions data is shown.
-
-        Returns:
-            bool: ``True`` while the repository is available and its Actions state is known.
-
-        """
-        return super().available and self.actions is not None
-
-
-class WorkflowSensor(_ActionsEntity):
-    """The status of the latest run of a workflow on the default branch.
-
-    Attributes:
-        _attr_translation_key (str): The translation key (states and attributes; the name comes from GitHub).
-        _attr_device_class (SensorDeviceClass): The enum device class.
-        _attr_options (list[str]): The possible states.
-        workflow_id (int): The workflow id.
-        _attr_name (str): The workflow name, from GitHub.
-
-    """
-
-    _attr_translation_key = "workflow"
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = WORKFLOW_STATES
-
-    def __init__(self, coordinator: MainCoordinator, node_id: str, workflow: Workflow) -> None:
-        """Create the sensor.
-
-        Args:
-            coordinator (MainCoordinator): The main coordinator.
-            node_id (str): The repository node id.
-            workflow (Workflow): The workflow.
-
-        """
-        super().__init__(coordinator, node_id, f"workflow_{workflow.id}")
-        self.workflow_id = workflow.id
-        self._attr_name = workflow.name
-
-    @property
-    def workflow(self) -> Workflow | None:
-        """The workflow in the last successful list.
-
-        Returns:
-            Workflow | None: The workflow, or ``None`` when it is no longer listed.
-
-        """
-        actions = self.actions
-        if actions is None:
-            return None
-        return next((workflow for workflow in actions.workflows if workflow.id == self.workflow_id), None)
-
-    @property
-    def latest_run(self) -> WorkflowRun | None:
-        """The latest run of the workflow on the default branch.
-
-        Returns:
-            WorkflowRun | None: The run, or ``None``.
-
-        """
-        actions = self.actions
-        return actions.latest_runs.get(self.workflow_id) if actions is not None else None
-
-    @callback
-    @override
-    def _handle_coordinator_update(self) -> None:
-        """Follow a rename of the workflow, then write the state."""
-        if (workflow := self.workflow) is not None:
-            self._attr_name = workflow.name
-        super()._handle_coordinator_update()
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Tell whether the workflow is shown.
-
-        Returns:
-            bool: ``True`` while the Actions data is available and the workflow is listed.
-
-        """
-        return super().available and self.workflow is not None
-
-    @property
-    @override
-    def native_value(self) -> str | None:
-        """The state of the latest run.
-
-        Returns:
-            str | None: The state, or ``None``.
-
-        """
-        return workflow_state(self.latest_run)
-
-    @property
-    @override
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """The workflow and its latest run.
-
-        Returns:
-            dict[str, Any]: The attributes.
-
-        """
-        workflow = self.workflow
-        run = self.latest_run
-        return {
-            "workflow_path": workflow.path if workflow else None,
-            "workflow_state": workflow.state if workflow else None,
-            "run_number": run.run_number if run else None,
-            "run_url": run.url if run else None,
-            "event": run.event if run else None,
-            "head_sha": run.head_sha if run else None,
-            "run_started_at": run.run_started_at.isoformat() if run and run.run_started_at else None,
-            "run_updated_at": run.updated_at.isoformat() if run else None,
-        }
 
 
 class InstallationsSensor(InstallationsEntity, SensorEntity):
@@ -614,6 +455,20 @@ class InstallationsSensor(InstallationsEntity, SensorEntity):
         super().__init__(coordinator, main, node_id, f"installations_{domain}")
         self.domain = domain
         self._attr_translation_placeholders = {"domain": domain}
+
+    @property
+    @override
+    def gone(self) -> bool:
+        """Tell whether the domain left the repository's manifests or the analytics file, after successful reads.
+
+        Returns:
+            bool: ``True`` when the domain is no longer found.
+
+        """
+        data = self.coordinator.snapshot
+        if data is None or data.installations is None or self.node_id not in data.domains:
+            return False
+        return self.domain not in data.domains[self.node_id] or self.domain not in data.installations
 
     @property
     @override
@@ -719,11 +574,6 @@ async def async_setup_entry(
                 for description in REPOSITORY_SENSORS
                 if description.exists_fn(state.repository)
             )
-            if state.actions is None:
-                continue
-            hidden = hidden_workflows(entry, node_id)
-            workflows = [workflow for workflow in state.actions.workflows if workflow.id not in hidden]
-            entities.extend(WorkflowSensor(main, node_id, workflow) for workflow in workflows)
         _add(entities)
 
     @callback
