@@ -2,7 +2,7 @@
   "domain": "github_repositories",
   "name": "GitHub Repositories",
   "codeowners": ["@bastgau"],
-  "config_flow": false,
+  "config_flow": true,
   "documentation": "https://github.com/bastgau/ha-github-repositories",
   "integration_type": "service",
   "iot_class": "cloud_polling",
