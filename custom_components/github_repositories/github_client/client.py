@@ -180,6 +180,23 @@ def _runs_params(branch: str | None, per_page: str) -> dict[str, str]:
     return params
 
 
+def _labels(connection: Any) -> tuple[tuple[str, ...], ...]:
+    """Read the label names of each issue or pull request of a connection.
+
+    Args:
+        connection (Any): The connection object, or ``None``.
+
+    Returns:
+        tuple[tuple[str, ...], ...]: One tuple of label names per item.
+
+    """
+    return tuple(
+        tuple(str(_obj(label).get("name")) for label in _list(_obj(_obj(item).get("labels")).get("nodes")) if label)
+        for item in _list(_obj(connection).get("nodes"))
+        if item
+    )
+
+
 def _optional_datetime(value: Any) -> datetime | None:
     """Parse an optional ISO 8601 timestamp of an answer.
 
@@ -364,6 +381,8 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:  # pylint: disable
         has_issues_enabled=node.get("hasIssuesEnabled") is not False,
         has_discussions_enabled=node.get("hasDiscussionsEnabled") is not False,
         latest_activity=latest_activity,
+        open_issue_labels=_labels(node.get("openIssueLabels")),
+        open_pull_request_labels=_labels(node.get("openPullRequestLabels")),
         latest_commit=latest_commit,
         latest_issue=latest_issue,
         latest_pull_request=latest_pull_request,

@@ -65,4 +65,5 @@ export default [
   "Pull requests deschise: {n}",
   "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
   "Texte de eliminat din nume (de exemplu owner/)",
+  "Issues deschise: {n}",
 ];

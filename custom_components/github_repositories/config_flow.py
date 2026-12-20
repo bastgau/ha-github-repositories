@@ -35,11 +35,13 @@ from .const import (
     CONF_FOLLOW_NEW,
     CONF_HIDDEN_WORKFLOW_FILES,
     CONF_HIDDEN_WORKFLOWS,
+    CONF_IGNORED_LABELS,
     CONF_REPOSITORIES,
     CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
     CONF_SHOWN_WORKFLOWS,
     CONF_UPDATE_INTERVAL,
+    DEFAULT_IGNORED_LABELS,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     LOGGER,
@@ -460,8 +462,31 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
                 "hidden_workflows",
                 "branches",
                 "branches_repository_choice",
+                "ignored_labels",
                 "save",
             ],
+        )
+
+    async def async_step_ignored_labels(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Set the labels of the issues and pull requests that never make a repository need attention.
+
+        Args:
+            user_input (dict[str, Any] | None): The submitted form.
+
+        Returns:
+            ConfigFlowResult: The menu again, or the form.
+
+        """
+        if user_input is not None:
+            return await self._async_back_to_menu(
+                {CONF_IGNORED_LABELS: _clean_patterns(user_input.get(CONF_IGNORED_LABELS, []))}
+            )
+        current = list(self._options.get(CONF_IGNORED_LABELS, DEFAULT_IGNORED_LABELS))
+        return self.async_show_form(
+            step_id="ignored_labels",
+            data_schema=probatio.Schema(
+                {probatio.Optional(CONF_IGNORED_LABELS, default=current): _patterns_selector()}
+            ),
         )
 
     async def async_step_branches(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

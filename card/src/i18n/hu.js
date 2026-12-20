@@ -65,4 +65,5 @@ export default [
   "Nyitott pull requestek: {n}",
   "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
   "A nevekből eltávolítandó szövegek (például owner/)",
+  "Nyitott issue-k: {n}",
 ];

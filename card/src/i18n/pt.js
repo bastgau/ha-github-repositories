@@ -65,4 +65,5 @@ export default [
   "Pull requests abertos: {n}",
   "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
   "Textos a retirar dos nomes (por exemplo owner/)",
+  "Issues abertas: {n}",
 ];

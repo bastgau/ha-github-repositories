@@ -347,3 +347,29 @@ async def test_workflow_without_run_is_unknown(
     release = hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor"))
     assert release.state == "unknown"
     assert release.attributes["status"] is None
+
+
+async def test_ignored_labels(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Open issues and pull requests need attention unless they carry an ignored label (no-attention by default)."""
+    mock_client.async_get_overview.return_value = overview(
+        make_repository(
+            open_issues=2,
+            open_issue_labels=(("No-Attention", "bug"), ()),
+            open_pull_requests=1,
+            open_pull_request_labels=(("no-attention",),),
+        )
+    )
+    mock_client.async_get_branch_runs.return_value = Conditional(
+        value=BranchRuns(latest_by_workflow={1: make_run(1), 2: make_run(2)}, truncated=False),
+        etag='"r"',
+        modified=True,
+    )
+    await setup(hass, config_entry)
+    attention = hass.states.get(entity_id(hass, f"{REPO_ID}_needs_attention", "binary_sensor"))
+    # One issue without the label (case ignored) counts; the only pull request is ignored.
+    assert attention.state == "on"
+    assert attention.attributes["reasons"] == ["open_issues"]
+    assert attention.attributes["open_issues"] == 1
+    assert attention.attributes["open_pull_requests"] == 0

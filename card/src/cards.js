@@ -668,8 +668,20 @@ export class GitHubCard extends GitHubBase {
         .join(", ");
       lines.push(this._withLinks("attention_ci", { names: names || "?" }));
     }
+    if (reasons.includes("open_issues")) {
+      // Those needing attention (an ignored label leaves an issue out), else every open issue.
+      const n = s.attributes?.open_issues ?? this._num(r.s.issues_count);
+      lines.push(
+        this._withLinks("attention_issues", {
+          n: this._anchor(
+            n === null || n === undefined ? "?" : fmtFull(Number(n), this._loc()),
+            base ? `${base}/issues` : "",
+          ),
+        }),
+      );
+    }
     if (reasons.includes("open_pull_requests")) {
-      const n = this._num(r.s.pulls_count);
+      const n = s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
       lines.push(
         this._withLinks("attention_prs", {
           n: this._anchor(

@@ -21,7 +21,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 - Repository type (source, fork, template, mirror), archive status and visibility.
 - GitHub Actions: one problem binary sensor per workflow, "Action <workflow>", on when its latest run on the default branch failed (the detailed status is an attribute), and one per repository, on when a followed workflow failed. Workflows can be hidden per repository.
 - Latest activity: a timestamp sensor per repository, the most recent of the latest commit, release, tag, and created or updated (commented, closed, merged) issue, pull request and discussion.
-- Needs attention: a binary sensor per repository, on when a followed workflow failed, a pull request is open, or GitHub no longer returns the repository.
+- Needs attention: a binary sensor per repository, on when a followed workflow failed, an issue or a pull request is open (except those carrying an ignored label, `no-attention` by default), or GitHub no longer returns the repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
 - An account device: followers, following, public gists, public repositories, and a **Refresh now** button that refreshes every repository at once.
 - A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
@@ -101,6 +101,7 @@ Open **Configure** on the integration entry: each item of the menu brings you ba
 - **Update interval**: minutes between two refreshes of the repositories and GitHub Actions, from 15 to 1440 (24 h). Default: 120.
 - **Workflows to hide in every repository**: the workflow files found in several repositories (`.github/workflows/<file>`); a ticked file is hidden everywhere, including in the repositories followed later.
 - **Workflows to hide for one repository**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions problem sensor; a workflow hidden everywhere is ticked, untick it to show it again for this repository only.
+- **Labels to ignore**: an open issue or pull request carrying one of these labels (case ignored) never makes its repository need attention. Default: `no-attention`.
 - **Branches to watch**: the branches and tags whose GitHub Actions runs are watched, as exact names (`main`) or patterns (`release/*`, `v*` for version tags, `*` for everything); each workflow shows its latest run among them. Empty: the default branch of each repository.
 - **Branches to watch for one repository**: the same list for one repository, which replaces the previous one; empty to use it.
 
