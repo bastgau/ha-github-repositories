@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 240" width="819" height="240"><defs><linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14B8A6"/><stop offset="1" stop-color="#0F766E"/></linearGradient></defs>
+<g transform="scale(0.46875)"><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="80" y="80" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="206" y="80" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="332" y="80" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="80" y="206" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="206" y="206" width="100" height="100" rx="26" fill="#FBBF24"/>
+<rect x="332" y="206" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="80" y="332" width="100" height="100" rx="26" fill="#FFFFFF"/>
+<rect x="206" y="332" width="100" height="100" rx="26" fill="#115E59"/>
+<rect x="332" y="332" width="100" height="100" rx="26" fill="#FFFFFF"/></g>
+<g font-family="Inter" fill="#FFFFFF"><text x="284.5" y="104" font-size="92" font-weight="500" letter-spacing="-1.5">GitHub</text>
+<text x="280.5" y="206" font-size="92" font-weight="700" letter-spacing="-2" fill="#FFFFFF">Repositories</text></g>
+</svg>
