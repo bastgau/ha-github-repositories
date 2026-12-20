@@ -109,6 +109,14 @@
             "name": "Running workflows"
           }
         }
+      },
+      "needs_attention": {
+        "name": "Needs attention",
+        "state_attributes": {
+          "reasons": {
+            "name": "Reasons"
+          }
+        }
       }
     },
     "button": {
@@ -117,17 +125,54 @@
       }
     },
     "sensor": {
+      "archive_status": {
+        "name": "Archive status",
+        "state": {
+          "active": "Active",
+          "archived": "Archived"
+        }
+      },
+      "discussions": {
+        "name": "Discussions"
+      },
       "followers": {
         "name": "Followers"
       },
       "following": {
         "name": "Following"
       },
-      "public_gists": {
-        "name": "Public gists"
+      "forks": {
+        "name": "Forks"
       },
-      "public_repositories": {
-        "name": "Public repositories"
+      "installations": {
+        "name": "Installations {domain}",
+        "state_attributes": {
+          "domain": {
+            "name": "Domain"
+          },
+          "versions": {
+            "name": "Versions"
+          }
+        }
+      },
+      "latest_activity": {
+        "name": "Latest activity",
+        "state_attributes": {
+          "source": {
+            "name": "Source",
+            "state": {
+              "commit": "Commit",
+              "issue": "Issue",
+              "pull_request": "Pull request",
+              "discussion": "Discussion",
+              "release": "Release",
+              "tag": "Tag"
+            }
+          },
+          "url": {
+            "name": "URL"
+          }
+        }
       },
       "latest_commit": {
         "name": "Latest commit",
@@ -137,6 +182,9 @@
           },
           "url": {
             "name": "URL"
+          },
+          "committed_at": {
+            "name": "Committed at"
           }
         }
       },
@@ -148,6 +196,9 @@
           },
           "url": {
             "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
           }
         }
       },
@@ -159,6 +210,9 @@
           },
           "url": {
             "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
           }
         }
       },
@@ -170,6 +224,9 @@
           },
           "url": {
             "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
           }
         }
       },
@@ -181,25 +238,28 @@
           },
           "url": {
             "name": "URL"
+          },
+          "published_at": {
+            "name": "Published at"
           }
         }
+      },
+      "latest_release_downloads": {
+        "name": "Latest release downloads"
       },
       "latest_tag": {
         "name": "Latest tag",
         "state_attributes": {
           "url": {
             "name": "URL"
+          },
+          "committed_at": {
+            "name": "Committed at"
           }
         }
       },
-      "stars": {
-        "name": "Stars"
-      },
-      "forks": {
-        "name": "Forks"
-      },
-      "watchers": {
-        "name": "Watchers"
+      "merged_pull_requests": {
+        "name": "Merged pull requests"
       },
       "open_issues": {
         "name": "Open issues"
@@ -207,14 +267,11 @@
       "open_pull_requests": {
         "name": "Open pull requests"
       },
-      "merged_pull_requests": {
-        "name": "Merged pull requests"
+      "public_gists": {
+        "name": "Public gists"
       },
-      "discussions": {
-        "name": "Discussions"
-      },
-      "latest_release_downloads": {
-        "name": "Latest release downloads"
+      "public_repositories": {
+        "name": "Public repositories"
       },
       "repository_type": {
         "name": "Repository type",
@@ -225,12 +282,8 @@
           "mirror": "Mirror"
         }
       },
-      "archive_status": {
-        "name": "Archive status",
-        "state": {
-          "active": "Active",
-          "archived": "Archived"
-        }
+      "stars": {
+        "name": "Stars"
       },
       "visibility": {
         "name": "Visibility",
@@ -238,6 +291,9 @@
           "public": "Public",
           "private": "Private"
         }
+      },
+      "watchers": {
+        "name": "Watchers"
       },
       "workflow": {
         "name": "Workflow",
@@ -281,17 +337,6 @@
           },
           "run_updated_at": {
             "name": "Run updated at"
-          }
-        }
-      },
-      "installations": {
-        "name": "Installations {domain}",
-        "state_attributes": {
-          "domain": {
-            "name": "Domain"
-          },
-          "versions": {
-            "name": "Versions"
           }
         }
       }

@@ -57,6 +57,11 @@ export const ENTITY_KEYS = {
   public_repositories: "public_repos",
   public_gists: "public_gists",
   installations: "installations",
+  visibility: "visibility",
+  latest_activity: "latest_activity",
+  // binary sensors: the latest run of a followed workflow failed; the repository needs attention
+  actions_status: "actions_problem",
+  needs_attention: "needs_attention",
 };
 
 export const PLATFORM = "github_repositories";
@@ -82,12 +87,19 @@ export const discover = (hass) => {
   for (const e of Object.values(hass.entities || {})) {
     if (
       e.platform !== PLATFORM ||
-      !String(e.entity_id).startsWith("sensor.") ||
+      !/^(binary_)?sensor\./.test(String(e.entity_id)) ||
       e.hidden
     )
       continue;
     const key = keyOf(e);
-    if (!key) continue;
+    // The only binary sensors the card reads: the GitHub Actions problem and the need for attention.
+    if (
+      !key ||
+      (e.entity_id.startsWith("binary_") &&
+        key !== "actions_problem" &&
+        key !== "needs_attention")
+    )
+      continue;
     const map = USER_KEYS.has(key) ? groups.users : groups.repos;
     const id = e.device_id || PLATFORM;
     if (!map.has(id)) {

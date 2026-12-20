@@ -52,4 +52,13 @@ export default [
   "Den",
   "Noc",
   "Instalace",
+  "Veřejný",
+  "Soukromý",
+  "Repozitáře vyžadující pozornost",
+  "Ostatní repozitáře",
+  "Podle otevřených issues",
+  "Podle otevřených pull requestů",
+  "Podle poslední aktivity",
+  "V pořadí seznamu",
+  "doména: {name}",
 ];

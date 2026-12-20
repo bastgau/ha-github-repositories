@@ -20,6 +20,8 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 - One device per followed repository, with the sensors of the native integration: latest commit, discussion, issue, pull request, release and tag, and counters (stars, forks, watchers, open issues, open and merged pull requests, discussions, latest release downloads).
 - Repository type (source, fork, template, mirror), archive status and visibility.
 - GitHub Actions: one sensor per workflow (status of its latest run on the default branch) and a problem binary sensor per repository, on when a followed workflow failed. Workflows can be hidden per repository.
+- Latest activity: a timestamp sensor per repository, the most recent of the latest commit, release, tag, and created or updated (commented, closed, merged) issue, pull request and discussion.
+- Needs attention: a binary sensor per repository, on when a followed workflow failed, a pull request is open, or GitHub no longer returns the repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
 - An account device: followers, following, public gists, public repositories, and a **Refresh now** button that refreshes every repository at once.
 - A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
@@ -115,12 +117,12 @@ type: custom:github-repositories-card
 title: My GitHub
 repositories: # optional, every followed repository by default
   - octocat/hello-world
-sort: stars # name (default), stars or open
+sort: stars # name, stars, issues, pulls, open, activity or config (default: config with repositories, else name)
 show_latest: true
 show_account: true
 ```
 
-For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the installations of your integrations (total and most installed versions, from the Home Assistant analytics) and the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
+The repositories needing attention (a failed workflow, an open pull request, or a repository GitHub no longer returns) come first under their own title, then the others; each group has its own sort menu, and the choice is kept in the browser. A globe or a padlock before the name tells a public repository from a private one. For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the installations of your integrations, one line per integration domain ("Installations • domain: <domain>" and its total, the most installed versions under it, from the Home Assistant analytics) and the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
 
 The options are `title`, `repositories`, `sort`, `show_title`, `show_subtitle`, `show_latest`, `show_account`, `illustration` (`false` for a classic header), `illustration_theme` (`auto`, `day` or `night`) and `language`; the visual editor offers them all.
 

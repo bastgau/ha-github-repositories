@@ -1,7 +1,7 @@
 # Home Assistant declares the entity properties as cached_property; overriding them with a property is the
 # documented way of computing a state, which pyright reports as an incompatible override.
 # pyright: reportIncompatibleVariableOverride=false
-"""Binary sensors of the GitHub Repositories integration: the GitHub Actions problem of each repository."""
+"""Binary sensors of the GitHub Repositories integration: the GitHub Actions problem and the need for attention."""
 
 from __future__ import annotations
 
@@ -23,6 +23,11 @@ if TYPE_CHECKING:
 
 PARALLEL_UPDATES = 0
 
+# Translation keys of the binary sensors (the card reads both).
+ACTIONS_PROBLEM_KEY = "actions_status"
+NEEDS_ATTENTION_KEY = "needs_attention"
+BINARY_SENSOR_KEYS = (ACTIONS_PROBLEM_KEY, NEEDS_ATTENTION_KEY)
+
 
 class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
     """On when the latest run of a followed workflow of the repository failed.
@@ -36,7 +41,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
     """
 
-    _attr_translation_key = "actions_status"
+    _attr_translation_key = ACTIONS_PROBLEM_KEY
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, coordinator: MainCoordinator, node_id: str) -> None:
@@ -47,7 +52,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
             node_id (str): The repository node id.
 
         """
-        super().__init__(coordinator, node_id, "actions_status")
+        super().__init__(coordinator, node_id, ACTIONS_PROBLEM_KEY)
 
     @property
     def actions(self) -> ActionsState | None:
@@ -117,6 +122,90 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         }
 
 
+class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):
+    """On when a repository needs attention: a failed workflow, an open pull request, or the repository unreachable.
+
+    Unlike the other entities of a repository, it stays available while GitHub does not return the repository, so
+    that it can say so; it is unavailable only when the data itself is too old.
+
+    Attributes:
+        _attr_translation_key (str): The translation key.
+        _attr_device_class (BinarySensorDeviceClass): The problem device class.
+
+    """
+
+    _attr_translation_key = NEEDS_ATTENTION_KEY
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator: MainCoordinator, node_id: str) -> None:
+        """Create the binary sensor.
+
+        Args:
+            coordinator (MainCoordinator): The main coordinator.
+            node_id (str): The repository node id.
+
+        """
+        super().__init__(coordinator, node_id, NEEDS_ATTENTION_KEY)
+
+    def _reasons(self) -> list[str]:
+        """Return why the repository needs attention.
+
+        Returns:
+            list[str]: Among ``unreachable``, ``ci_failure`` and ``open_pull_requests``; empty when nothing is wrong.
+
+        """
+        state = self.repository_state
+        if state is None:
+            return []
+        if state.unreachable is not None:
+            return ["unreachable"]
+        reasons: list[str] = []
+        if state.actions is not None:
+            hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
+            if any(
+                workflow_state(state.actions.latest_runs.get(workflow.id)) in FAILURE_STATES
+                for workflow in state.actions.workflows
+                if workflow.id not in hidden
+            ):
+                reasons.append("ci_failure")
+        if state.repository is not None and state.repository.open_pull_requests > 0:
+            reasons.append("open_pull_requests")
+        return reasons
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Tell whether the state is shown: while the data is fresh, even when GitHub no longer returns the repository.
+
+        Returns:
+            bool: ``True`` while the main data is younger than its maximum age and the repository is in it.
+
+        """
+        return self.coordinator.is_fresh() and self.repository_state is not None
+
+    @property
+    @override
+    def is_on(self) -> bool:
+        """Whether the repository needs attention.
+
+        Returns:
+            bool: ``True`` when at least one reason applies.
+
+        """
+        return bool(self._reasons())
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Why the repository needs attention.
+
+        Returns:
+            dict[str, Any]: The ``reasons`` list.
+
+        """
+        return {"reasons": self._reasons()}
+
+
 async def async_setup_entry(
     hass: HomeAssistant,  # noqa: ARG001
     entry: GitHubRepositoriesConfigEntry,
@@ -137,19 +226,23 @@ async def async_setup_entry(
 
     @callback
     def _add_entities() -> None:
-        """Add a problem sensor for each followed repository with at least one followed workflow."""
+        """Add the needs-attention sensor of each followed repository, and its Actions problem when it has a workflow."""
         snapshot = main.snapshot
         if snapshot is None:
             return
-        new: list[ActionsProblemBinarySensor] = []
+        candidates: list[BinarySensorEntity] = []
         for node_id in followed_repositories(entry):
             state = snapshot.repositories.get(node_id)
-            if state is None or state.repository is None or state.actions is None:
+            if state is None or state.repository is None:
+                continue
+            candidates.append(NeedsAttentionBinarySensor(main, node_id))
+            if state.actions is None:
                 continue
             hidden = hidden_workflows(entry, node_id)
-            if not any(workflow.id not in hidden for workflow in state.actions.workflows):
-                continue
-            entity = ActionsProblemBinarySensor(main, node_id)
+            if any(workflow.id not in hidden for workflow in state.actions.workflows):
+                candidates.append(ActionsProblemBinarySensor(main, node_id))
+        new: list[BinarySensorEntity] = []
+        for entity in candidates:
             unique_id = entity.unique_id
             if unique_id is None or unique_id in added:
                 continue

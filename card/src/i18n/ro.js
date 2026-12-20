@@ -52,4 +52,13 @@ export default [
   "Zi",
   "Noapte",
   "Instalări",
+  "Public",
+  "Privat",
+  "Depozite care necesită atenție",
+  "Alte depozite",
+  "După issues deschise",
+  "După pull requests deschise",
+  "După ultima activitate",
+  "În ordinea listei",
+  "domeniu: {name}",
 ];

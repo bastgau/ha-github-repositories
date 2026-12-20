@@ -40,10 +40,16 @@ test("every sensor of the integration that the card shows is mapped, the others 
     keyOf({ translation_key: "public_repositories" }),
     "public_repos",
   );
-  assert.equal(keyOf({ translation_key: "visibility" }), null);
+  assert.equal(keyOf({ translation_key: "visibility" }), "visibility");
+  assert.equal(keyOf({ translation_key: "actions_status" }), "actions_problem");
+  assert.equal(
+    keyOf({ translation_key: "needs_attention" }),
+    "needs_attention",
+  );
+  assert.equal(keyOf({ translation_key: "repository_type" }), null);
   assert.equal(keyOf({ translation_key: "workflow" }), null);
   assert.equal(keyOf({ entity_id: "sensor.x_stars" }), null);
-  assert.equal(Object.keys(ENTITY_KEYS).length, 19);
+  assert.equal(Object.keys(ENTITY_KEYS).length, 23);
 });
 
 test("the installations sensors of a repository are listed, one per integration domain", () => {

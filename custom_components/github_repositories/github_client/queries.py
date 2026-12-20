@@ -49,7 +49,7 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
       {REPOSITORY_FIELDS}
       defaultBranchRef {{
         name
-        target {{ ... on Commit {{ messageHeadline oid url }} }}
+        target {{ ... on Commit {{ messageHeadline oid url committedDate }} }}
       }}
       hasIssuesEnabled
       hasDiscussionsEnabled
@@ -58,29 +58,39 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
       watchers {{ totalCount }}
       discussionsCount: discussions {{ totalCount }}
       latestDiscussion: discussions(first: 1, orderBy: {{ field: CREATED_AT, direction: DESC }}) {{
-        nodes {{ title number url }}
+        nodes {{ title number url createdAt }}
       }}
       openIssues: issues(first: 1, states: OPEN, orderBy: {{ field: CREATED_AT, direction: DESC }}) {{
         totalCount
-        nodes {{ title number url }}
+        nodes {{ title number url createdAt }}
       }}
       openPullRequests: pullRequests(first: 1, states: OPEN, orderBy: {{ field: CREATED_AT, direction: DESC }}) {{
         totalCount
-        nodes {{ title number url }}
+        nodes {{ title number url createdAt }}
+      }}
+      # Latest activity: the most recently updated issue, pull request and discussion, open or closed. Their
+      # updatedAt moves with a comment, a close or a merge.
+      updatedIssue: issues(first: 1, orderBy: {{ field: UPDATED_AT, direction: DESC }}) {{ nodes {{ updatedAt url }} }}
+      updatedPullRequest: pullRequests(first: 1, orderBy: {{ field: UPDATED_AT, direction: DESC }}) {{
+        nodes {{ updatedAt url }}
+      }}
+      updatedDiscussion: discussions(first: 1, orderBy: {{ field: UPDATED_AT, direction: DESC }}) {{
+        nodes {{ updatedAt url }}
       }}
       mergedPullRequests: pullRequests(states: MERGED) {{ totalCount }}
       latestRelease {{
         name
         tagName
         url
+        publishedAt
         releaseAssets(first: 100) {{ nodes {{ downloadCount }} }}
       }}
       latestTag: refs(first: 1, refPrefix: "refs/tags/", orderBy: {{ field: TAG_COMMIT_DATE, direction: DESC }}) {{
         nodes {{
           name
           target {{
-            ... on Commit {{ url }}
-            ... on Tag {{ target {{ ... on Commit {{ url }} }} }}
+            ... on Commit {{ url committedDate }}
+            ... on Tag {{ target {{ ... on Commit {{ url committedDate }} }} }}
           }}
         }}
       }}
