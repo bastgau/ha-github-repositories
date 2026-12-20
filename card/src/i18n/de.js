@@ -52,4 +52,13 @@ export default [
   "Tag",
   "Nacht",
   "Installationen",
+  "Öffentlich",
+  "Privat",
+  "Repositorys, die Aufmerksamkeit erfordern",
+  "Weitere Repositorys",
+  "Nach offenen Issues",
+  "Nach offenen Pull Requests",
+  "Nach letzter Aktivität",
+  "In der Reihenfolge der Liste",
+  "Domain: {name}",
 ];

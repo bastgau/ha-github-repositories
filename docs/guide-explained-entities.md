@@ -57,7 +57,7 @@ When Issues or Discussions are turned off in the repository settings on GitHub, 
 #### - Latest commit
 
 **Name:** sensor.<owner>\_<repository>\_latest_commit  
-**Description:** First line of the message of the latest commit on the default branch.  
+**Description:** First line of the message of the latest commit on the default branch. Its date is the `committed_at` attribute.  
 **Attributes:**
 
 ```json
@@ -202,6 +202,42 @@ When Issues or Discussions are turned off in the repository settings on GitHub, 
 **Name:** sensor.<owner>\_<repository>\_visibility  
 **Description:** Whether the repository is public or private.  
 **States:** `public`, `private`
+
+</details>
+
+### Repository: latest activity and attention
+
+<details>
+  <summary>Display the latest activity and needs attention sensors</summary>
+
+#### - Latest activity
+
+**Name:** sensor.<owner>\_<repository>\_latest_activity  
+**Description:** Date of the most recent activity of the repository (shown as "3 hours ago"): the most recent of the latest commit on the default branch, the latest release, the latest tag, and the issues, pull requests and discussions created or updated (a comment, a close or a merge updates them). Pushes on other branches are not counted. `unknown` when none has a date.  
+**Attributes:**
+
+```json
+{
+  "source": "issue",
+  "url": "https://github.com/octocat/hello-world/issues/12"
+}
+```
+
+`source` is one of `commit`, `issue`, `pull_request`, `discussion`, `release`, `tag`.
+
+#### - Needs attention
+
+**Name:** binary_sensor.<owner>\_<repository>\_needs_attention  
+**Description:** A problem sensor, **on** when the repository needs attention: the latest run of a followed workflow failed, a pull request is open, or GitHub no longer returns the repository. Unlike the other entities of the repository, it stays available when GitHub no longer returns it, to say so; it is unavailable only when the data itself is too old.  
+**Attributes:**
+
+```json
+{
+  "reasons": ["ci_failure", "open_pull_requests"]
+}
+```
+
+`reasons` lists `unreachable`, `ci_failure` and `open_pull_requests`.
 
 </details>
 

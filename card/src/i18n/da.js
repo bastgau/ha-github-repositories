@@ -52,4 +52,13 @@ export default [
   "Dag",
   "Nat",
   "Installationer",
+  "Offentlig",
+  "Privat",
+  "Repositories, der kræver opmærksomhed",
+  "Andre repositories",
+  "Efter åbne issues",
+  "Efter åbne pull requests",
+  "Efter seneste aktivitet",
+  "I listens rækkefølge",
+  "domæne: {name}",
 ];

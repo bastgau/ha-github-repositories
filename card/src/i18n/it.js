@@ -52,4 +52,13 @@ export default [
   "Giorno",
   "Notte",
   "Installazioni",
+  "Pubblico",
+  "Privato",
+  "Repository che richiedono attenzione",
+  "Altri repository",
+  "Per issue aperte",
+  "Per pull request aperte",
+  "Per ultima attività",
+  "Nell'ordine dell'elenco",
+  "dominio: {name}",
 ];

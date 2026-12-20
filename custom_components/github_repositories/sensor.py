@@ -24,6 +24,7 @@ from .entity import AccountEntity, InstallationsEntity, RepositoryEntity
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from datetime import datetime
 
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
     from homeassistant.helpers.typing import StateType
@@ -55,6 +56,19 @@ RUNNING_STATES = frozenset({"queued", "in_progress", "waiting", "requested", "pe
 # State of a latest-item sensor when the item does not exist (no release, no open issue...): known to be empty,
 # not unknown. Free-text states are not translated by Home Assistant, hence a neutral sign rather than a word.
 NO_ITEM = "-"
+
+
+def _iso(value: datetime | None) -> str | None:
+    """Format an optional date as an attribute.
+
+    Args:
+        value (datetime | None): The date.
+
+    Returns:
+        str | None: Its ISO 8601 form, or ``None``.
+
+    """
+    return value.isoformat() if value else None
 
 
 def _truncate(value: str | None) -> str | None:
@@ -126,7 +140,7 @@ class RepositorySensorDescription(SensorEntityDescription):
     """Describe a repository sensor.
 
     Attributes:
-        value_fn (Callable[[Repository], StateType]): Reads the state from the repository.
+        value_fn (Callable[[Repository], StateType | datetime]): Reads the state from the repository.
         attributes_fn (Callable[[Repository], dict[str, Any] | None]): Reads the attributes from the repository.
         exists_fn (Callable[[Repository], bool]): Whether the repository settings enable the feature (no sensor
         when Issues or Discussions are turned off).
@@ -134,7 +148,7 @@ class RepositorySensorDescription(SensorEntityDescription):
 
     """
 
-    value_fn: Callable[[Repository], StateType]
+    value_fn: Callable[[Repository], StateType | datetime]
     attributes_fn: Callable[[Repository], dict[str, Any] | None] = lambda _: None
     exists_fn: Callable[[Repository], bool] = lambda _: True
     empty_value: StateType = None
@@ -203,7 +217,13 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_commit.message_headline) if repo.latest_commit else None,
         attributes_fn=lambda repo: (
-            {"sha": repo.latest_commit.sha, "url": repo.latest_commit.url} if repo.latest_commit else None
+            {
+                "sha": repo.latest_commit.sha,
+                "url": repo.latest_commit.url,
+                "committed_at": _iso(repo.latest_commit.committed_at),
+            }
+            if repo.latest_commit
+            else None
         ),
     ),
     RepositorySensorDescription(
@@ -213,7 +233,11 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         exists_fn=lambda repo: repo.has_discussions_enabled,
         value_fn=lambda repo: _truncate(repo.latest_discussion.title) if repo.latest_discussion else None,
         attributes_fn=lambda repo: (
-            {"number": repo.latest_discussion.number, "url": repo.latest_discussion.url}
+            {
+                "number": repo.latest_discussion.number,
+                "url": repo.latest_discussion.url,
+                "created_at": _iso(repo.latest_discussion.created_at),
+            }
             if repo.latest_discussion
             else None
         ),
@@ -225,7 +249,13 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         exists_fn=lambda repo: repo.has_issues_enabled,
         value_fn=lambda repo: _truncate(repo.latest_issue.title) if repo.latest_issue else None,
         attributes_fn=lambda repo: (
-            {"number": repo.latest_issue.number, "url": repo.latest_issue.url} if repo.latest_issue else None
+            {
+                "number": repo.latest_issue.number,
+                "url": repo.latest_issue.url,
+                "created_at": _iso(repo.latest_issue.created_at),
+            }
+            if repo.latest_issue
+            else None
         ),
     ),
     RepositorySensorDescription(
@@ -234,7 +264,11 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_pull_request.title) if repo.latest_pull_request else None,
         attributes_fn=lambda repo: (
-            {"number": repo.latest_pull_request.number, "url": repo.latest_pull_request.url}
+            {
+                "number": repo.latest_pull_request.number,
+                "url": repo.latest_pull_request.url,
+                "created_at": _iso(repo.latest_pull_request.created_at),
+            }
             if repo.latest_pull_request
             else None
         ),
@@ -247,7 +281,13 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
             _truncate(repo.latest_release.name or repo.latest_release.tag) if repo.latest_release else None
         ),
         attributes_fn=lambda repo: (
-            {"tag": repo.latest_release.tag, "url": repo.latest_release.url} if repo.latest_release else None
+            {
+                "tag": repo.latest_release.tag,
+                "url": repo.latest_release.url,
+                "published_at": _iso(repo.latest_release.published_at),
+            }
+            if repo.latest_release
+            else None
         ),
     ),
     RepositorySensorDescription(
@@ -255,7 +295,20 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         translation_key="latest_tag",
         empty_value=NO_ITEM,
         value_fn=lambda repo: _truncate(repo.latest_tag.name) if repo.latest_tag else None,
-        attributes_fn=lambda repo: {"url": repo.latest_tag.url} if repo.latest_tag else None,
+        attributes_fn=lambda repo: (
+            {"url": repo.latest_tag.url, "committed_at": _iso(repo.latest_tag.committed_at)}
+            if repo.latest_tag
+            else None
+        ),
+    ),
+    RepositorySensorDescription(
+        key="latest_activity",
+        translation_key="latest_activity",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda repo: repo.latest_activity.at if repo.latest_activity else None,
+        attributes_fn=lambda repo: (
+            {"source": repo.latest_activity.source, "url": repo.latest_activity.url} if repo.latest_activity else None
+        ),
     ),
     _counter("stars", lambda repo: repo.stars, SensorStateClass.MEASUREMENT),
     _counter("forks", lambda repo: repo.forks, SensorStateClass.MEASUREMENT),
@@ -360,11 +413,11 @@ class RepositorySensor(RepositoryEntity, SensorEntity):
 
     @property
     @override
-    def native_value(self) -> StateType:
+    def native_value(self) -> StateType | datetime:
         """The state, read from the repository.
 
         Returns:
-            StateType: The value; the description's ``empty_value`` (``-`` for a latest item) when the item does not
+            StateType | datetime: The value; the description's ``empty_value`` (``-`` for a latest item) when the item does not
             exist.
 
         """

@@ -133,6 +133,11 @@ const ICONS = {
   trend:
     "M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z",
   chevron: "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",
+  earth:
+    "M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+  lock: "M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z",
+  alert:
+    "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z",
 };
 
 // ---------------------------------------------------------------------------
@@ -197,6 +202,16 @@ const KEYS = [
   "theme_night",
   // Installations
   "installations",
+  // Visibility, groups and sorts of the repositories
+  "visibility_public",
+  "visibility_private",
+  "group_attention",
+  "group_other",
+  "sort_issues",
+  "sort_pulls",
+  "sort_activity",
+  "sort_config",
+  "install_domain",
 ];
 
 const TRANSLATIONS = {
@@ -253,6 +268,15 @@ const TRANSLATIONS = {
     "Day",
     "Night",
     "Installations",
+    "Public",
+    "Private",
+    "Repositories needing attention",
+    "Other repositories",
+    "By open issues",
+    "By open pull requests",
+    "By latest activity",
+    "In the list order",
+    "domain: {name}",
   ],
   fr: [
     "Étoiles",
@@ -307,6 +331,15 @@ const TRANSLATIONS = {
     "Jour",
     "Nuit",
     "Installations",
+    "Public",
+    "Privé",
+    "Dépôts demandant votre attention",
+    "Autres dépôts",
+    "Par issues ouvertes",
+    "Par pull requests ouvertes",
+    "Par dernière activité",
+    "Dans l'ordre de la liste",
+    "domaine : {name}",
   ],
   de: [
     "Sterne",
@@ -361,6 +394,15 @@ const TRANSLATIONS = {
     "Tag",
     "Nacht",
     "Installationen",
+    "Öffentlich",
+    "Privat",
+    "Repositorys, die Aufmerksamkeit erfordern",
+    "Weitere Repositorys",
+    "Nach offenen Issues",
+    "Nach offenen Pull Requests",
+    "Nach letzter Aktivität",
+    "In der Reihenfolge der Liste",
+    "Domain: {name}",
   ],
   es: [
     "Estrellas",
@@ -415,6 +457,15 @@ const TRANSLATIONS = {
     "Día",
     "Noche",
     "Instalaciones",
+    "Público",
+    "Privado",
+    "Repositorios que requieren atención",
+    "Otros repositorios",
+    "Por issues abiertas",
+    "Por pull requests abiertas",
+    "Por última actividad",
+    "En el orden de la lista",
+    "dominio: {name}",
   ],
   sr: [
     "Звездице",
@@ -469,6 +520,15 @@ const TRANSLATIONS = {
     "Дан",
     "Ноћ",
     "Инсталације",
+    "Јавни",
+    "Приватни",
+    "Репозиторијуми којима је потребна пажња",
+    "Остали репозиторијуми",
+    "По отвореним проблемима",
+    "По отвореним захтевима за спајање",
+    "По последњој активности",
+    "Редоследом са листе",
+    "домен: {name}",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -523,6 +583,15 @@ const TRANSLATIONS = {
     "Dan",
     "Noć",
     "Instalacije",
+    "Javni",
+    "Privatni",
+    "Repozitorijumi kojima je potrebna pažnja",
+    "Ostali repozitorijumi",
+    "Po otvorenim problemima",
+    "Po otvorenim zahtevima za spajanje",
+    "Po poslednjoj aktivnosti",
+    "Redosledom sa liste",
+    "domen: {name}",
   ],
   it: [
     "Stelle",
@@ -577,6 +646,15 @@ const TRANSLATIONS = {
     "Giorno",
     "Notte",
     "Installazioni",
+    "Pubblico",
+    "Privato",
+    "Repository che richiedono attenzione",
+    "Altri repository",
+    "Per issue aperte",
+    "Per pull request aperte",
+    "Per ultima attività",
+    "Nell'ordine dell'elenco",
+    "dominio: {name}",
   ],
   nl: [
     "Sterren",
@@ -631,6 +709,15 @@ const TRANSLATIONS = {
     "Dag",
     "Nacht",
     "Installaties",
+    "Openbaar",
+    "Privé",
+    "Repositories die aandacht vragen",
+    "Overige repositories",
+    "Op open issues",
+    "Op open pull requests",
+    "Op laatste activiteit",
+    "In de volgorde van de lijst",
+    "domein: {name}",
   ],
   pt: [
     "Estrelas",
@@ -685,6 +772,15 @@ const TRANSLATIONS = {
     "Dia",
     "Noite",
     "Instalações",
+    "Público",
+    "Privado",
+    "Repositórios que precisam de atenção",
+    "Outros repositórios",
+    "Por issues abertas",
+    "Por pull requests abertos",
+    "Por atividade mais recente",
+    "Pela ordem da lista",
+    "domínio: {name}",
   ],
   pl: [
     "Gwiazdki",
@@ -739,6 +835,15 @@ const TRANSLATIONS = {
     "Dzień",
     "Noc",
     "Instalacje",
+    "Publiczne",
+    "Prywatne",
+    "Repozytoria wymagające uwagi",
+    "Pozostałe repozytoria",
+    "Według otwartych zgłoszeń",
+    "Według otwartych pull requestów",
+    "Według ostatniej aktywności",
+    "W kolejności listy",
+    "domena: {name}",
   ],
   ro: [
     "Stele",
@@ -793,6 +898,15 @@ const TRANSLATIONS = {
     "Zi",
     "Noapte",
     "Instalări",
+    "Public",
+    "Privat",
+    "Depozite care necesită atenție",
+    "Alte depozite",
+    "După issues deschise",
+    "După pull requests deschise",
+    "După ultima activitate",
+    "În ordinea listei",
+    "domeniu: {name}",
   ],
   da: [
     "Stjerner",
@@ -847,6 +961,15 @@ const TRANSLATIONS = {
     "Dag",
     "Nat",
     "Installationer",
+    "Offentlig",
+    "Privat",
+    "Repositories, der kræver opmærksomhed",
+    "Andre repositories",
+    "Efter åbne issues",
+    "Efter åbne pull requests",
+    "Efter seneste aktivitet",
+    "I listens rækkefølge",
+    "domæne: {name}",
   ],
   sv: [
     "Stjärnor",
@@ -901,6 +1024,15 @@ const TRANSLATIONS = {
     "Dag",
     "Natt",
     "Installationer",
+    "Offentligt",
+    "Privat",
+    "Repon som behöver uppmärksamhet",
+    "Övriga repon",
+    "Efter öppna ärenden",
+    "Efter öppna pull requests",
+    "Efter senaste aktivitet",
+    "I listans ordning",
+    "domän: {name}",
   ],
   bg: [
     "Звезди",
@@ -955,6 +1087,15 @@ const TRANSLATIONS = {
     "Ден",
     "Нощ",
     "Инсталации",
+    "Публично",
+    "Частно",
+    "Хранилища, изискващи внимание",
+    "Други хранилища",
+    "По отворени проблеми",
+    "По отворени заявки за изтегляне",
+    "По последна активност",
+    "В реда на списъка",
+    "домейн: {name}",
   ],
   ru: [
     "Звёзды",
@@ -1009,6 +1150,15 @@ const TRANSLATIONS = {
     "День",
     "Ночь",
     "Установки",
+    "Публичный",
+    "Приватный",
+    "Репозитории, требующие внимания",
+    "Другие репозитории",
+    "По открытым задачам",
+    "По открытым пул-реквестам",
+    "По последней активности",
+    "В порядке списка",
+    "домен: {name}",
   ],
   uk: [
     "Зірки",
@@ -1063,6 +1213,15 @@ const TRANSLATIONS = {
     "День",
     "Ніч",
     "Встановлення",
+    "Публічний",
+    "Приватний",
+    "Репозиторії, що потребують уваги",
+    "Інші репозиторії",
+    "За відкритими задачами",
+    "За відкритими пул-реквестами",
+    "За останньою активністю",
+    "У порядку списку",
+    "домен: {name}",
   ],
   hu: [
     "Csillagok",
@@ -1117,6 +1276,15 @@ const TRANSLATIONS = {
     "Nappal",
     "Éjszaka",
     "Telepítések",
+    "Nyilvános",
+    "Privát",
+    "Figyelmet igénylő tárolók",
+    "Egyéb tárolók",
+    "Nyitott issue-k szerint",
+    "Nyitott pull requestek szerint",
+    "Legutóbbi aktivitás szerint",
+    "A lista sorrendjében",
+    "domain: {name}",
   ],
   sk: [
     "Hviezdičky",
@@ -1171,6 +1339,15 @@ const TRANSLATIONS = {
     "Deň",
     "Noc",
     "Inštalácie",
+    "Verejný",
+    "Súkromný",
+    "Repozitáre vyžadujúce pozornosť",
+    "Ostatné repozitáre",
+    "Podľa otvorených issues",
+    "Podľa otvorených pull requestov",
+    "Podľa poslednej aktivity",
+    "V poradí zoznamu",
+    "doména: {name}",
   ],
   cs: [
     "Hvězdičky",
@@ -1225,6 +1402,15 @@ const TRANSLATIONS = {
     "Den",
     "Noc",
     "Instalace",
+    "Veřejný",
+    "Soukromý",
+    "Repozitáře vyžadující pozornost",
+    "Ostatní repozitáře",
+    "Podle otevřených issues",
+    "Podle otevřených pull requestů",
+    "Podle poslední aktivity",
+    "V pořadí seznamu",
+    "doména: {name}",
   ],
   sl: [
     "Zvezdice",
@@ -1279,6 +1465,15 @@ const TRANSLATIONS = {
     "Dan",
     "Noč",
     "Namestitve",
+    "Javno",
+    "Zasebno",
+    "Repozitoriji, ki zahtevajo pozornost",
+    "Drugi repozitoriji",
+    "Po odprtih zadevah",
+    "Po odprtih zahtevah za združitev",
+    "Po zadnji dejavnosti",
+    "V vrstnem redu seznama",
+    "domena: {name}",
   ],
   lv: [
     "Zvaigznes",
@@ -1333,6 +1528,15 @@ const TRANSLATIONS = {
     "Diena",
     "Nakts",
     "Instalācijas",
+    "Publisks",
+    "Privāts",
+    "Krātuves, kurām nepieciešama uzmanība",
+    "Citas krātuves",
+    "Pēc atvērtajām problēmām",
+    "Pēc atvērtajiem pull pieprasījumiem",
+    "Pēc pēdējās aktivitātes",
+    "Saraksta secībā",
+    "domēns: {name}",
   ],
   el: [
     "Αστέρια",
@@ -1387,6 +1591,15 @@ const TRANSLATIONS = {
     "Ημέρα",
     "Νύχτα",
     "Εγκαταστάσεις",
+    "Δημόσιο",
+    "Ιδιωτικό",
+    "Αποθετήρια που χρειάζονται προσοχή",
+    "Άλλα αποθετήρια",
+    "Κατά ανοιχτά issues",
+    "Κατά ανοιχτά pull requests",
+    "Κατά πιο πρόσφατη δραστηριότητα",
+    "Με τη σειρά της λίστας",
+    "τομέας: {name}",
   ],
 };
 
@@ -1734,6 +1947,11 @@ const ENTITY_KEYS = {
   public_repositories: "public_repos",
   public_gists: "public_gists",
   installations: "installations",
+  visibility: "visibility",
+  latest_activity: "latest_activity",
+  // binary sensors: the latest run of a followed workflow failed; the repository needs attention
+  actions_status: "actions_problem",
+  needs_attention: "needs_attention",
 };
 
 const PLATFORM = "github_repositories";
@@ -1759,12 +1977,19 @@ const discover = (hass) => {
   for (const e of Object.values(hass.entities || {})) {
     if (
       e.platform !== PLATFORM ||
-      !String(e.entity_id).startsWith("sensor.") ||
+      !/^(binary_)?sensor\./.test(String(e.entity_id)) ||
       e.hidden
     )
       continue;
     const key = keyOf(e);
-    if (!key) continue;
+    // The only binary sensors the card reads: the GitHub Actions problem and the need for attention.
+    if (
+      !key ||
+      (e.entity_id.startsWith("binary_") &&
+        key !== "actions_problem" &&
+        key !== "needs_attention")
+    )
+      continue;
     const map = USER_KEYS.has(key) ? groups.users : groups.repos;
     const id = e.device_id || PLATFORM;
     if (!map.has(id)) {
@@ -1923,6 +2148,15 @@ const FULL_STYLE = `
   .section-title .icon { width: 16px; height: 16px; }
   .section-title .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; }
   .content.embed { padding: 0; }
+  .group-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--secondary-text-color);
+                margin: 6px 0 0; min-height: 28px; }
+  .group-head.attention { color: var(--error-color, #db4437); }
+  .group-head .icon { width: 16px; height: 16px; flex: none; }
+  .group-head .label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .group-head .sort { flex: none; max-width: 60%; font: inherit; color: var(--primary-text-color); background: var(--card-background-color, transparent);
+                      border: 1px solid var(--divider-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 2px 6px; cursor: pointer; }
+  .repo-head .visibility { display: inline-flex; flex: none; }
+  .repo-head .visibility.private .icon { color: var(--warning-color, #ffa600); }
   .repo { border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); overflow: hidden; }
   .repo-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; min-height: 24px; }
   .repo-head.toggle { cursor: pointer; user-select: none; }
@@ -2105,6 +2339,19 @@ let ghUid = 0;
 // Versions listed under the installations of an integration (the most installed first).
 const MAX_VERSIONS = 5;
 
+// Sorts of a group of repositories; `config` (the order of the `repositories` option) only when that option is set.
+const SORTS = [
+  "name",
+  "stars",
+  "issues",
+  "pulls",
+  "open",
+  "activity",
+  "config",
+];
+// Where the sort chosen in a group is kept, per browser.
+const SORT_STORAGE = "github-repositories-card:sort";
+
 class GitHubBase extends HTMLElement {
   constructor() {
     super();
@@ -2158,6 +2405,24 @@ class GitHubBase extends HTMLElement {
         ev.preventDefault();
         ev.target.click();
       }
+    });
+    // The sort menu of a group: kept in the browser, then redrawn.
+    this.shadowRoot.addEventListener("change", (ev) => {
+      const group = ev.target?.dataset?.sortGroup;
+      if (!group) return;
+      try {
+        globalThis.localStorage.setItem(
+          this._sortStorageKey(group),
+          ev.target.value,
+        );
+      } catch {
+        // Storage refused (private mode): the choice lasts until the next redraw only.
+      }
+      this._sortChoice = {
+        ...(this._sortChoice || {}),
+        [group]: ev.target.value,
+      };
+      this._update();
     });
     // A tap elsewhere folds the unfolded repository (as in ha-carburants-france).
     this._outside = watchOutside(
@@ -2325,37 +2590,109 @@ class GitHubBase extends HTMLElement {
     return a === null && b === null ? null : (a || 0) + (b || 0);
   }
 
-  /**
-   * The repositories shown: those with a state, restricted to `repositories` (owner/repo, any case) when set, in its
-   * order, else sorted by name; `sort: stars` or `sort: open` puts the most starred or the busiest first.
-   */
+  /** The repositories shown: those with a state, restricted to `repositories` (owner/repo, any case) when set. */
   _repos() {
     const gh = discover(this._hass);
-    const c = this._config;
     let list = gh.repos.filter((r) =>
       Object.values(r.s).some((id) => this._hass.states[id]),
     );
-    const want = (c.repositories || [])
+    const want = this._wanted();
+    if (want.length) list = list.filter((r) => this._rank(r) !== Infinity);
+    return list;
+  }
+
+  /** The `repositories` option, lower-cased. */
+  _wanted() {
+    return (this._config.repositories || [])
       .map((x) => String(x).trim().toLowerCase())
       .filter(Boolean);
-    const rank = (r) => {
-      const i = want.findIndex(
-        (w) => w === r.name.toLowerCase() || w === r.label.toLowerCase(),
-      );
-      return i < 0 ? Infinity : i;
-    };
-    if (want.length) list = list.filter((r) => rank(r) !== Infinity);
+  }
+
+  /** Position of a repository in the `repositories` option (Infinity when absent). */
+  _rank(r) {
+    const i = this._wanted().findIndex(
+      (w) => w === r.name.toLowerCase() || w === r.label.toLowerCase(),
+    );
+    return i < 0 ? Infinity : i;
+  }
+
+  /** The sorts offered: `config` only with the `repositories` option. */
+  _sorts() {
+    return this._wanted().length ? SORTS : SORTS.filter((s) => s !== "config");
+  }
+
+  _sortStorageKey(group) {
+    const c = this._config;
+    return `${SORT_STORAGE}:${group}:${c.title || ""}:${this._wanted().join(",")}`;
+  }
+
+  /**
+   * The sort of a group: the one chosen in its menu (kept in the browser), else the `sort` option, else the order of
+   * `repositories` when set, else by name.
+   */
+  _groupSort(group) {
+    const sorts = this._sorts();
+    let chosen = this._sortChoice?.[group];
+    if (chosen === undefined) {
+      try {
+        chosen = globalThis.localStorage.getItem(this._sortStorageKey(group));
+      } catch {
+        chosen = null;
+      }
+    }
+    if (sorts.includes(chosen)) return chosen;
+    if (sorts.includes(this._config.sort)) return this._config.sort;
+    return this._wanted().length ? "config" : "name";
+  }
+
+  /** Date of the latest activity of a repository, in milliseconds (null when unknown). */
+  _activity(r) {
+    const s = this._s(r.s.latest_activity);
+    if (isUnknown(s)) return null;
+    const t = Date.parse(s.state);
+    return Number.isNaN(t) ? null : t;
+  }
+
+  /** The repositories sorted: by name, the `repositories` order, or the most first (unknown last, ties by name). */
+  _sorted(list, sort) {
     const byName = (a, b) => a.label.localeCompare(b.label);
-    const sort = c.sort || (want.length ? "config" : "name");
-    const value = (r) =>
-      (sort === "stars"
-        ? this._num(r.s.stargazers_count)
-        : this._openCount(r)) ?? -1;
-    if (sort === "config") list.sort((a, b) => rank(a) - rank(b));
-    else if (sort === "stars" || sort === "open")
-      list.sort((a, b) => value(b) - value(a) || byName(a, b));
-    else list.sort(byName);
-    return list;
+    const out = [...list];
+    if (sort === "config")
+      return out.sort((a, b) => this._rank(a) - this._rank(b));
+    if (sort === "name") return out.sort(byName);
+    const value = (r) => {
+      if (sort === "stars") return this._num(r.s.stargazers_count);
+      if (sort === "issues") return this._num(r.s.issues_count);
+      if (sort === "pulls") return this._num(r.s.pulls_count);
+      if (sort === "activity") return this._activity(r);
+      return this._openCount(r);
+    };
+    return out.sort(
+      (a, b) => (value(b) ?? -1) - (value(a) ?? -1) || byName(a, b),
+    );
+  }
+
+  /**
+   * A repository needs attention when its "Needs attention" sensor of the integration is on (a followed workflow
+   * failed, a pull request is open, or GitHub no longer returns it).
+   */
+  _needsAttention(r) {
+    return this._s(r.s.needs_attention)?.state === "on";
+  }
+
+  /** Title of a group (none for the only group) and its sort menu, on the right. */
+  _groupHead(group, title) {
+    const sort = this._groupSort(group);
+    const options = this._sorts()
+      .map(
+        (v) =>
+          `<option value="${v}"${v === sort ? " selected" : ""}>${esc(this._t(`sort_${v}`))}</option>`,
+      )
+      .join("");
+    const label = esc(this._t("sort"));
+    const icon = group === "attention" ? svgIcon(ICONS.alert) : "";
+    return `<div class="group-head ${group}">${icon}<span class="label">${title ? esc(title) : ""}</span>
+        <select class="sort" data-sort-group="${group}" title="${label}" aria-label="${label}">${options}</select></div>`;
   }
 
   _users() {
@@ -2537,7 +2874,7 @@ class GitHubCard extends GitHubBase {
     // and the account section, without the card's frame, header or foldable sections.
     if (this._config.embed) {
       // The repositories listed in `repositories` (none without it), then the account unless `show_account: false`.
-      const shown = (this._config.repositories || []).length ? repos : [];
+      const shown = this._wanted().length ? this._sorted(repos, "config") : [];
       const body = shown.map(
         (r) =>
           `${this._tiles(REPO_STATS, r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
@@ -2551,9 +2888,29 @@ class GitHubCard extends GitHubBase {
     if (!repos.length && !users.length) return this._noGh();
     // A single repository is always unfolded; otherwise one at a time, folded on a click elsewhere.
     const single = repos.length === 1;
-    const sections = repos.length
-      ? repos.map((r) => this._repoSection(r, single))
-      : [this._empty()];
+    const sections = [];
+    if (!repos.length) sections.push(this._empty());
+    else {
+      // Repositories needing attention first, then the others; each group with its own sort menu. Without any
+      // repository needing attention, a single group without title.
+      const attention = repos.filter((r) => this._needsAttention(r));
+      const others = repos.filter((r) => !this._needsAttention(r));
+      if (attention.length) {
+        sections.push(this._groupHead("attention", this._t("group_attention")));
+        for (const r of this._sorted(attention, this._groupSort("attention")))
+          sections.push(this._repoSection(r, single));
+      }
+      if (others.length) {
+        sections.push(
+          this._groupHead(
+            "other",
+            attention.length ? this._t("group_other") : "",
+          ),
+        );
+        for (const r of this._sorted(others, this._groupSort("other")))
+          sections.push(this._repoSection(r, single));
+      }
+    }
     for (const u of users) sections.push(this._accountSection(u));
     return `<style>${BASE_STYLE}${FULL_STYLE}${this._bannerStyle()}</style>
       <ha-card>
@@ -2573,13 +2930,21 @@ class GitHubCard extends GitHubBase {
       ? ""
       : ` toggle${open ? "" : " closed"}" data-action="repo" data-target="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}`;
     const head = `<div class="repo-head${toggle}">
-        ${svgIcon(ICONS.code)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
+        ${this._visibilityIcon(r)}<span class="repo-name" title="${esc(r.label)}">${esc(r.label)}</span>
         <span class="counts">${count("stargazers_count", ICONS.star, "star")}${count("issues_count", ICONS.issue, "issue")}${count("pulls_count", ICONS.pr, "pr")}</span>
         ${this._link(r.url)}${single ? "" : svgIcon(ICONS.chevron, "chevron")}
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
     return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+  }
+
+  /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
+  _visibilityIcon(r) {
+    const state = this._s(r.s.visibility)?.state;
+    if (state !== "public" && state !== "private") return svgIcon(ICONS.code);
+    const label = esc(this._t(`visibility_${state}`));
+    return `<span class="visibility ${state}" title="${label}" aria-label="${label}" role="img">${svgIcon(state === "public" ? ICONS.earth : ICONS.lock)}</span>`;
   }
 
   /** Latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. */
@@ -2605,7 +2970,7 @@ class GitHubCard extends GitHubBase {
 
   /**
    * Installations of the integrations found in the repository (Home Assistant analytics): one line per integration
-   * domain with its total, and under it the most installed versions.
+   * domain ("Installations • domain: <domain>" and its total), and under it the most installed versions.
    */
   _installs(r) {
     const loc = this._loc();
@@ -2627,15 +2992,13 @@ class GitHubCard extends GitHubBase {
           );
         const title = `${name}: ${fmtFull(this._num(id), loc)}`;
         return `<div class="install clickable" data-entity="${esc(id)}" role="button" tabindex="0" title="${esc(title)}">
-          <div class="row">${svgIcon(ICONS.group)}<span class="k">${esc(name)}</span><span class="v">${fmtCount(this._num(id), loc)}</span></div>
+          <div class="row">${svgIcon(ICONS.group)}<span class="k">${esc(this._t("installations"))} • ${esc(this._t("install_domain").replace("{name}", name))}</span><span class="v">${fmtCount(this._num(id), loc)}</span></div>
           ${shown.length ? `<div class="vers">${shown.join("")}</div>` : ""}
         </div>`;
       });
     if (!rows.length) return "";
-    return `<div class="installs">
-        <div class="section-title">${svgIcon(ICONS.group)}<span class="label">${esc(this._t("installations"))}</span></div>
-        ${rows.join("")}
-      </div>`;
+    // One line per integration domain, "Installations • domain: <domain>  <total>", its versions under it.
+    return `<div class="installs">${rows.join("")}</div>`;
   }
 
   _accountSection(u) {
@@ -2652,13 +3015,17 @@ class GitHubCard extends GitHubBase {
 // Visual editors (ha-form)
 // ---------------------------------------------------------------------------
 
+/** The sort of the card without the `sort` option: the order of `repositories` when set, else by name. */
+const implicitSort = (config) =>
+  (config.repositories || []).some((r) => String(r).trim()) ? "config" : "name";
+
 class GitHubEditorBase extends HTMLElement {
   static get toggles() {
     return [];
   }
 
   static get defaults() {
-    return { sort: "name", illustration_theme: "auto" };
+    return { illustration_theme: "auto" };
   }
 
   setConfig(config) {
@@ -2698,7 +3065,7 @@ class GitHubEditorBase extends HTMLElement {
         selector: {
           select: {
             mode: "dropdown",
-            options: ["name", "stars", "open"].map((v) => ({
+            options: SORTS.map((v) => ({
               value: v,
               label: tr(`sort_${v}`),
             })),
@@ -2757,6 +3124,8 @@ class GitHubEditorBase extends HTMLElement {
       )
         delete out[k];
     }
+    // The sort in effect without the option (the order of `repositories` when set, else by name) is not written.
+    if (out.sort === implicitSort(out)) delete out.sort;
     return out;
   }
 
@@ -2789,6 +3158,8 @@ class GitHubEditorBase extends HTMLElement {
     if (this._formConfig !== this._config) {
       this._formConfig = this._config;
       const data = { ...this.constructor.defaults, ...this._config };
+      // The menu shows the sort the card applies, also when the option is not set.
+      if (data.sort === undefined) data.sort = implicitSort(data);
       for (const name of this.constructor.toggles)
         if (data[name] === undefined) data[name] = true;
       this._form.data = data;

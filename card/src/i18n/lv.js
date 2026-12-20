@@ -52,4 +52,13 @@ export default [
   "Diena",
   "Nakts",
   "Instalācijas",
+  "Publisks",
+  "Privāts",
+  "Krātuves, kurām nepieciešama uzmanība",
+  "Citas krātuves",
+  "Pēc atvērtajām problēmām",
+  "Pēc atvērtajiem pull pieprasījumiem",
+  "Pēc pēdējās aktivitātes",
+  "Saraksta secībā",
+  "domēns: {name}",
 ];

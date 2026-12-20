@@ -52,4 +52,13 @@ export default [
   "Dag",
   "Natt",
   "Installationer",
+  "Offentligt",
+  "Privat",
+  "Repon som behöver uppmärksamhet",
+  "Övriga repon",
+  "Efter öppna ärenden",
+  "Efter öppna pull requests",
+  "Efter senaste aktivitet",
+  "I listans ordning",
+  "domän: {name}",
 ];
