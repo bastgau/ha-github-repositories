@@ -332,3 +332,17 @@ async def test_feature_turned_off_is_no_longer_provided(
     state = hass.states.get(discussions)
     assert state.state == STATE_UNAVAILABLE
     assert state.attributes.get("restored") is True
+
+
+async def test_workflow_without_run_is_unknown(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A workflow without any run on the watched branches is unknown, not off (no false success)."""
+    mock_client.async_get_branch_runs.return_value = Conditional(
+        value=BranchRuns(latest_by_workflow={1: make_run(1)}, truncated=False), etag='"r"', modified=True
+    )
+    await setup(hass, config_entry)
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1", "binary_sensor")).state == "off"
+    release = hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor"))
+    assert release.state == "unknown"
+    assert release.attributes["status"] is None

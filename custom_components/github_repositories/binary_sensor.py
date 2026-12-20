@@ -251,14 +251,18 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
     @property
     @override
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Whether the latest run on the watched branches failed.
 
         Returns:
-            bool: ``True`` for ``failure``, ``timed_out`` or ``startup_failure``.
+            bool | None: ``True`` for ``failure``, ``timed_out`` or ``startup_failure``; ``None`` (unknown) when the
+            workflow has no run on the watched branches, so that a wrong branch name does not look like a success.
 
         """
-        return workflow_state(self.latest_run) in FAILURE_STATES
+        run = self.latest_run
+        if run is None:
+            return None
+        return workflow_state(run) in FAILURE_STATES
 
     @property
     @override
