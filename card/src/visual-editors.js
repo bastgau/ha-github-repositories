@@ -52,6 +52,12 @@ export class GitHubEditorBase extends HTMLElement {
         },
       },
       {
+        name: "name_strip",
+        selector: {
+          select: { multiple: true, custom_value: true, mode: "dropdown", options: [] },
+        },
+      },
+      {
         name: "sort",
         selector: {
           select: {

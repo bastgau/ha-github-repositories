@@ -96,7 +96,7 @@ Use **Reconfigure** from the menu (⋮) of the integration entry. Unticking a re
 
 ### Options
 
-Open **Configure** on the integration entry:
+Open **Configure** on the integration entry: each item of the menu brings you back to the menu, and **Save and close** stores every change at once (the integration reloads once).
 
 - **Update interval**: minutes between two refreshes of the repositories and GitHub Actions, from 15 to 1440 (24 h). Default: 120.
 - **Workflows to hide**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions problem sensor.
@@ -124,9 +124,9 @@ show_latest: true
 show_account: true
 ```
 
-The repositories needing attention (a failed workflow, an open pull request, or a repository GitHub no longer returns) come first under their own title, then the others; each group has its own sort menu, and the choice is kept in the browser. Unfolding a repository that needs attention says what to check, with links: each failed workflow opens its failed run, the number of open pull requests opens their list, and an unreachable repository's name opens its page. A globe or a padlock before the name tells a public repository from a private one. For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the installations of your integrations, one line per integration domain ("Installations • domain: <domain>" and its total, the most installed versions under it, from the Home Assistant analytics) and the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
+The repositories needing attention (a failed workflow, an open pull request, or a repository GitHub no longer returns) come first under their own title, then the others; each group has its own sort menu, and the choice is kept in the browser. Unfolding a repository that needs attention says what to check, with links: each failed workflow opens its failed run, the number of open pull requests opens their list, and an unreachable repository's name opens its page. A globe or a padlock before the name tells a public repository from a private one, and opens the repository on GitHub. The header shows the number of open issues and open pull requests of the repositories shown. For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the installations of your integrations, one line per integration domain ("Installations • domain: <domain>" and its total, the most installed versions under it, from the Home Assistant analytics) and the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
 
-The options are `title`, `repositories`, `sort`, `show_title`, `show_subtitle`, `show_latest`, `show_account`, `illustration` (`false` for a classic header), `illustration_theme` (`auto`, `day` or `night`) and `language`; the visual editor offers them all.
+The options are `title`, `repositories`, `name_strip` (texts removed from the names shown, for example `bastgau/` and `ha-`), `sort`, `show_title`, `show_subtitle`, `show_latest`, `show_account`, `illustration` (`false` for a classic header), `illustration_theme` (`auto`, `day` or `night`) and `language`; the visual editor offers them all.
 
 The card is extracted from [ha-github](https://github.com/juju35/ha-github) by juju35 (MIT) and reads the sensors of this integration instead of those of the native one.
 

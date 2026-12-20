@@ -64,4 +64,5 @@ export default [
   "Neuspešen potek dela: {names}",
   "Odprte zahteve za združitev: {n}",
   "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
+  "Besedila, odstranjena iz imen (na primer owner/)",
 ];

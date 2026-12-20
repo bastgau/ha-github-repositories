@@ -64,4 +64,5 @@ export default [
   "Mislykket workflow: {names}",
   "Åbne pull requests: {n}",
   "GitHub returnerer ikke længere repositoriet {repository} (slettet, eller tokenet har mistet adgangen)",
+  "Tekster, der fjernes fra navnene (for eksempel owner/)",
 ];

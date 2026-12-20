@@ -64,4 +64,5 @@ export default [
   "Misslyckat arbetsflöde: {names}",
   "Öppna pull requests: {n}",
   "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
+  "Texter som tas bort från namnen (till exempel owner/)",
 ];

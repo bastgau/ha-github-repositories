@@ -90,8 +90,10 @@
           "interval": "Update interval",
           "hidden_workflows": "Workflows to hide",
           "branches": "Branches to watch",
-          "branches_repository_choice": "Branches to watch for one repository"
-        }
+          "branches_repository_choice": "Branches to watch for one repository",
+          "save": "Save and close"
+        },
+        "description": "Change the options below, then choose \"Save and close\" to store them all at once."
       },
       "interval": {
         "title": "Update interval",

@@ -64,4 +64,5 @@ export default [
   "Workflow en échec : {names}",
   "Pull requests ouvertes : {n}",
   "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
+  "Textes à retirer des noms (par exemple owner/)",
 ];

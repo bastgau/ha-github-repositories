@@ -64,4 +64,5 @@ export default [
   "Neizdevusies darbplūsma: {names}",
   "Atvērtie pull pieprasījumi: {n}",
   "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
+  "No nosaukumiem noņemamie teksti (piemēram, owner/)",
 ];
