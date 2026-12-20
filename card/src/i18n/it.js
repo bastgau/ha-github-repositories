@@ -73,4 +73,6 @@ export default [
   "{n} issue",
   "{n} pull request",
   "Repository privati",
+  "Actions",
+  "({n} ignorate)",
 ];

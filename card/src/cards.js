@@ -522,6 +522,38 @@ export class GitHubBase extends HTMLElement {
         <div class="k">${esc(label)}</div><div class="v">${fmtCount(v, this._loc())}</div></div></div>`;
   }
 
+  /** The counters of a repository, then its GitHub Actions tile. */
+  _repoTiles(r) {
+    const tiles = this._tiles(REPO_STATS, r);
+    const actions = this._actionsTile(r);
+    if (!actions) return tiles;
+    return tiles
+      ? tiles.replace(/<\/div>$/, `${actions}</div>`)
+      : `<div class="tiles">${actions}</div>`;
+  }
+
+  /**
+   * "Actions 4/5 (1 ignored)": the followed workflows whose latest run succeeded, out of the followed ones, and the
+   * hidden ones in a lighter weight; from the GitHub Actions problem sensor.
+   */
+  _actionsTile(r) {
+    const id = r.s.actions_problem;
+    const st = this._s(id);
+    const a = st?.attributes || {};
+    if (!st || isUnknown(st) || a.workflows_followed === undefined) return "";
+    const ok = Number(a.workflows_succeeded) || 0;
+    const total = Number(a.workflows_followed) || 0;
+    const ignored = Number(a.workflows_ignored) || 0;
+    const label = this._t("actions");
+    const extra = ignored
+      ? ` <span class="ignored">${esc(this._t("ignored_n").replace("{n}", fmtFull(ignored, this._loc())))}</span>`
+      : "";
+    const title = `${label}: ${ok}/${total}${ignored ? ` ${this._t("ignored_n").replace("{n}", ignored)}` : ""}`;
+    const cls = st.state === "on" ? "actions-bad" : "actions-ok";
+    return `<div class="tile clickable ${cls}" data-entity="${esc(id)}" role="button" tabindex="0" title="${esc(title)}" aria-label="${esc(title)}">${svgIcon(ICONS.play)}<div>
+        <div class="k">${esc(label)}</div><div class="v">${ok}/${total}${extra}</div></div></div>`;
+  }
+
   _tiles(stats, group) {
     const tiles = stats
       .filter(([k]) => group.s[k])
@@ -593,7 +625,7 @@ export class GitHubCard extends GitHubBase {
       const shown = this._wanted().length ? this._sorted(repos, "config") : [];
       const body = shown.map(
         (r) =>
-          `${this._tiles(REPO_STATS, r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
+          `${this._repoTiles(r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
       );
       body.push(...this._users().map((u) => this._accountSection(u)));
       return body.some(Boolean)
@@ -649,7 +681,7 @@ export class GitHubCard extends GitHubBase {
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
-    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._repoTiles(r)}${latest}${this._installs(r)}</div></div>`;
   }
 
   /**

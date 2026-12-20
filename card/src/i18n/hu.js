@@ -73,4 +73,6 @@ export default [
   "{n} issue",
   "{n} pull request",
   "Privát tárolók",
+  "Actions",
+  "({n} figyelmen kívül)",
 ];

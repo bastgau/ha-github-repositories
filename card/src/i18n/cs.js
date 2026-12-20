@@ -73,4 +73,6 @@ export default [
   "{n}",
   "{n}",
   "Soukromé repozitáře",
+  "Actions",
+  "(ignorované: {n})",
 ];

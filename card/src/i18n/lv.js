@@ -73,4 +73,6 @@ export default [
   "{n}",
   "{n}",
   "Privātās krātuves",
+  "Actions",
+  "(ignorētas: {n})",
 ];

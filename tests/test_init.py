@@ -80,6 +80,8 @@ async def test_setup_creates_sensors(
     assert status.attributes["device_class"] == "problem"
     assert status.attributes["failing_workflows"] == ["Release"]
     assert status.attributes["failing_runs"] == [{"name": "Release", "url": "https://github.com/r"}]
+    assert (status.attributes["workflows_succeeded"], status.attributes["workflows_followed"]) == (1, 2)
+    assert status.attributes["workflows_ignored"] == 0
 
     installations = hass.states.get(entity_id(hass, f"{REPO_ID}_installations_alpha"))
     assert installations.state == "12"

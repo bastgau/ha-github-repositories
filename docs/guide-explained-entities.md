@@ -296,7 +296,10 @@ Workflows can be hidden per repository in the options of the integration (**Conf
   "failing_runs": [
     {
       "name": "Test",
-      "url": "https://github.com/octocat/hello-world/actions/runs/1234567890"
+      "url": "https://github.com/octocat/hello-world/actions/runs/1234567890",
+      "workflows_followed": 5,
+      "workflows_succeeded": 4,
+      "workflows_ignored": 1
     }
   ]
 }

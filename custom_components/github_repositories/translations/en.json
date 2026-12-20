@@ -152,6 +152,15 @@
           },
           "running_workflows": {
             "name": "Running workflows"
+          },
+          "workflows_followed": {
+            "name": "Followed workflows"
+          },
+          "workflows_ignored": {
+            "name": "Ignored workflows"
+          },
+          "workflows_succeeded": {
+            "name": "Succeeded workflows"
           }
         }
       },

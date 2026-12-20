@@ -73,4 +73,6 @@ export default [
   "{n}",
   "{n}",
   "Zasebni repozitoriji",
+  "Actions",
+  "(prezrto: {n})",
 ];
