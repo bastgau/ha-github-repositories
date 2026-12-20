@@ -68,6 +68,7 @@ async def test_setup_creates_sensors(
     assert ci.state == "off"
     assert ci.attributes["status"] == "success"
     assert ci.entity_id.endswith("_action_ci")
+    assert ci.attributes["workflow_url"] == "https://github.com/octocat/alpha/actions/workflows/ci.yml"
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor")).state == "on"
     status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
     assert status.state == "on"

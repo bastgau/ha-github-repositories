@@ -200,6 +200,25 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         actions = self.actions
         return actions.latest_runs.get(self.workflow_id) if actions is not None else None
 
+    def _workflow_page(self, workflow: Workflow | None) -> str | None:
+        """Return the page of the workflow on GitHub (its runs), not its YAML file.
+
+        Args:
+            workflow (Workflow | None): The workflow.
+
+        Returns:
+            str | None: ``<repository>/actions/workflows/<file>`` for a workflow of ``.github/workflows/``; the URL
+            GitHub gives for the others (Dependabot, CodeQL... already their Actions page); ``None`` without workflow.
+
+        """
+        if workflow is None:
+            return None
+        repository = self.repository
+        prefix = ".github/workflows/"
+        if repository is not None and workflow.path.startswith(prefix):
+            return f"{repository.url}/actions/workflows/{workflow.path.removeprefix(prefix)}"
+        return workflow.url
+
     @property
     @override
     def gone(self) -> bool:
@@ -254,6 +273,7 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         run = self.latest_run
         return {
             "status": workflow_state(run),
+            "workflow_url": self._workflow_page(workflow),
             "workflow_path": workflow.path if workflow else None,
             "workflow_state": workflow.state if workflow else None,
             "run_number": run.run_number if run else None,
