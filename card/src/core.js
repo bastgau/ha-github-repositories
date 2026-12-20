@@ -139,4 +139,9 @@ export const KEYS = [
   // Editor: texts removed from the repository names shown
   "name_strip",
   "attention_issues",
+  // Singular forms of the counts of the attention note; the header pill (repositories needing attention)
+  "attention_issue_one",
+  "attention_pr_one",
+  "attention_n",
+  "attention_none",
 ];

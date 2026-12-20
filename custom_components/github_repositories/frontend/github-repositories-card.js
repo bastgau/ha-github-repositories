@@ -219,6 +219,11 @@ const KEYS = [
   // Editor: texts removed from the repository names shown
   "name_strip",
   "attention_issues",
+  // Singular forms of the counts of the attention note; the header pill (repositories needing attention)
+  "attention_issue_one",
+  "attention_pr_one",
+  "attention_n",
+  "attention_none",
 ];
 
 const TRANSLATIONS = {
@@ -285,10 +290,14 @@ const TRANSLATIONS = {
     "In the list order",
     "domain: {name}",
     "Failed workflow: {names}",
-    "Open pull requests: {n}",
+    "{n} open pull requests",
     "GitHub no longer returns the repository {repository} (deleted, or the token lost access to it)",
     "Texts to remove from the names (for example owner/)",
-    "Open issues: {n}",
+    "{n} open issues",
+    "{n} open issue",
+    "{n} open pull request",
+    "To watch: {n}",
+    "All good",
   ],
   fr: [
     "Étoiles",
@@ -353,10 +362,14 @@ const TRANSLATIONS = {
     "Dans l'ordre de la liste",
     "domaine : {name}",
     "Workflow en échec : {names}",
-    "Pull requests ouvertes : {n}",
+    "{n} pull requests ouvertes",
     "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
     "Textes à retirer des noms (par exemple owner/)",
-    "Issues ouvertes : {n}",
+    "{n} issues ouvertes",
+    "{n} issue ouverte",
+    "{n} pull request ouverte",
+    "À surveiller : {n}",
+    "Tout va bien",
   ],
   de: [
     "Sterne",
@@ -421,10 +434,14 @@ const TRANSLATIONS = {
     "In der Reihenfolge der Liste",
     "Domain: {name}",
     "Fehlgeschlagener Workflow: {names}",
-    "Offene Pull Requests: {n}",
+    "{n} offene Pull Requests",
     "GitHub liefert das Repository {repository} nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
     "Aus den Namen zu entfernende Texte (zum Beispiel owner/)",
-    "Offene Issues: {n}",
+    "{n} offene Issues",
+    "{n} offenes Issue",
+    "{n} offener Pull Request",
+    "Zu prüfen: {n}",
+    "Alles in Ordnung",
   ],
   es: [
     "Estrellas",
@@ -489,10 +506,14 @@ const TRANSLATIONS = {
     "En el orden de la lista",
     "dominio: {name}",
     "Workflow fallido: {names}",
-    "Pull requests abiertas: {n}",
+    "{n} pull requests abiertas",
     "GitHub ya no devuelve el repositorio {repository} (eliminado, o el token perdió el acceso)",
     "Textos que quitar de los nombres (por ejemplo owner/)",
-    "Issues abiertas: {n}",
+    "{n} issues abiertas",
+    "{n} issue abierta",
+    "{n} pull request abierta",
+    "Por revisar: {n}",
+    "Todo bien",
   ],
   sr: [
     "Звездице",
@@ -561,6 +582,10 @@ const TRANSLATIONS = {
     "GitHub више не враћа репозиторијум {repository} (обрисан, или је токен изгубио приступ)",
     "Текстови који се уклањају из имена (на пример owner/)",
     "Отворени проблеми: {n}",
+    "Отворени проблеми: {n}",
+    "Отворени захтеви за спајање: {n}",
+    "За проверу: {n}",
+    "Све је у реду",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -629,6 +654,10 @@ const TRANSLATIONS = {
     "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
     "Tekstovi koji se uklanjaju iz imena (na primer owner/)",
     "Otvoreni problemi: {n}",
+    "Otvoreni problemi: {n}",
+    "Otvoreni zahtevi za spajanje: {n}",
+    "Za proveru: {n}",
+    "Sve je u redu",
   ],
   it: [
     "Stelle",
@@ -693,10 +722,14 @@ const TRANSLATIONS = {
     "Nell'ordine dell'elenco",
     "dominio: {name}",
     "Workflow non riuscito: {names}",
-    "Pull request aperte: {n}",
+    "{n} pull request aperte",
     "GitHub non restituisce più il repository {repository} (eliminato, o il token non vi ha più accesso)",
     "Testi da togliere dai nomi (per esempio owner/)",
-    "Issue aperte: {n}",
+    "{n} issue aperte",
+    "{n} issue aperta",
+    "{n} pull request aperta",
+    "Da controllare: {n}",
+    "Tutto a posto",
   ],
   nl: [
     "Sterren",
@@ -761,10 +794,14 @@ const TRANSLATIONS = {
     "In de volgorde van de lijst",
     "domein: {name}",
     "Mislukte workflow: {names}",
-    "Open pull requests: {n}",
+    "{n} open pull requests",
     "GitHub geeft de repository {repository} niet meer terug (verwijderd, of het token heeft geen toegang meer)",
     "Teksten die uit de namen worden verwijderd (bijvoorbeeld owner/)",
-    "Open issues: {n}",
+    "{n} open issues",
+    "{n} open issue",
+    "{n} open pull request",
+    "Te controleren: {n}",
+    "Alles in orde",
   ],
   pt: [
     "Estrelas",
@@ -829,10 +866,14 @@ const TRANSLATIONS = {
     "Pela ordem da lista",
     "domínio: {name}",
     "Workflow com falha: {names}",
-    "Pull requests abertos: {n}",
+    "{n} pull requests abertos",
     "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
     "Textos a retirar dos nomes (por exemplo owner/)",
-    "Issues abertas: {n}",
+    "{n} issues abertas",
+    "{n} issue aberta",
+    "{n} pull request aberto",
+    "A verificar: {n}",
+    "Tudo bem",
   ],
   pl: [
     "Gwiazdki",
@@ -901,6 +942,10 @@ const TRANSLATIONS = {
     "GitHub nie zwraca już repozytorium {repository} (usunięte lub token stracił dostęp)",
     "Teksty do usunięcia z nazw (na przykład owner/)",
     "Otwarte zgłoszenia: {n}",
+    "Otwarte zgłoszenia: {n}",
+    "Otwarte pull requesty: {n}",
+    "Do sprawdzenia: {n}",
+    "Wszystko w porządku",
   ],
   ro: [
     "Stele",
@@ -965,10 +1010,14 @@ const TRANSLATIONS = {
     "În ordinea listei",
     "domeniu: {name}",
     "Workflow eșuat: {names}",
-    "Pull requests deschise: {n}",
+    "{n} pull requests deschise",
     "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
     "Texte de eliminat din nume (de exemplu owner/)",
-    "Issues deschise: {n}",
+    "{n} issues deschise",
+    "{n} issue deschis",
+    "{n} pull request deschis",
+    "De verificat: {n}",
+    "Totul e în regulă",
   ],
   da: [
     "Stjerner",
@@ -1033,10 +1082,14 @@ const TRANSLATIONS = {
     "I listens rækkefølge",
     "domæne: {name}",
     "Mislykket workflow: {names}",
-    "Åbne pull requests: {n}",
+    "{n} åbne pull requests",
     "GitHub returnerer ikke længere repositoriet {repository} (slettet, eller tokenet har mistet adgangen)",
     "Tekster, der fjernes fra navnene (for eksempel owner/)",
-    "Åbne issues: {n}",
+    "{n} åbne issues",
+    "{n} åben issue",
+    "{n} åben pull request",
+    "Skal tjekkes: {n}",
+    "Alt er i orden",
   ],
   sv: [
     "Stjärnor",
@@ -1101,10 +1154,14 @@ const TRANSLATIONS = {
     "I listans ordning",
     "domän: {name}",
     "Misslyckat arbetsflöde: {names}",
-    "Öppna pull requests: {n}",
+    "{n} öppna pull requests",
     "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
     "Texter som tas bort från namnen (till exempel owner/)",
-    "Öppna ärenden: {n}",
+    "{n} öppna ärenden",
+    "{n} öppet ärende",
+    "{n} öppen pull request",
+    "Att kontrollera: {n}",
+    "Allt är bra",
   ],
   bg: [
     "Звезди",
@@ -1173,6 +1230,10 @@ const TRANSLATIONS = {
     "GitHub вече не връща хранилището {repository} (изтрито или токенът е загубил достъп)",
     "Текстове за премахване от имената (например owner/)",
     "Отворени проблеми: {n}",
+    "Отворени проблеми: {n}",
+    "Отворени заявки за изтегляне: {n}",
+    "За проверка: {n}",
+    "Всичко е наред",
   ],
   ru: [
     "Звёзды",
@@ -1241,6 +1302,10 @@ const TRANSLATIONS = {
     "GitHub больше не возвращает репозиторий {repository} (удалён, или токен потерял доступ)",
     "Текст, удаляемый из названий (например owner/)",
     "Открытые задачи: {n}",
+    "Открытые задачи: {n}",
+    "Открытые пул-реквесты: {n}",
+    "Требуют внимания: {n}",
+    "Всё в порядке",
   ],
   uk: [
     "Зірки",
@@ -1309,6 +1374,10 @@ const TRANSLATIONS = {
     "GitHub більше не повертає репозиторій {repository} (видалено, або токен втратив доступ)",
     "Текст, що видаляється з назв (наприклад owner/)",
     "Відкриті задачі: {n}",
+    "Відкриті задачі: {n}",
+    "Відкриті пул-реквести: {n}",
+    "Потребують уваги: {n}",
+    "Усе гаразд",
   ],
   hu: [
     "Csillagok",
@@ -1373,10 +1442,14 @@ const TRANSLATIONS = {
     "A lista sorrendjében",
     "domain: {name}",
     "Sikertelen munkafolyamat: {names}",
-    "Nyitott pull requestek: {n}",
+    "{n} nyitott pull request",
     "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
     "A nevekből eltávolítandó szövegek (például owner/)",
-    "Nyitott issue-k: {n}",
+    "{n} nyitott issue",
+    "{n} nyitott issue",
+    "{n} nyitott pull request",
+    "Ellenőrizendő: {n}",
+    "Minden rendben",
   ],
   sk: [
     "Hviezdičky",
@@ -1445,6 +1518,10 @@ const TRANSLATIONS = {
     "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
     "Texty na odstránenie z názvov (napríklad owner/)",
     "Otvorené issues: {n}",
+    "Otvorené issues: {n}",
+    "Otvorené pull requesty: {n}",
+    "Na kontrolu: {n}",
+    "Všetko v poriadku",
   ],
   cs: [
     "Hvězdičky",
@@ -1513,6 +1590,10 @@ const TRANSLATIONS = {
     "GitHub už nevrací repozitář {repository} (smazán, nebo token ztratil přístup)",
     "Texty k odstranění z názvů (například owner/)",
     "Otevřené issues: {n}",
+    "Otevřené issues: {n}",
+    "Otevřené pull requesty: {n}",
+    "Ke kontrole: {n}",
+    "Vše v pořádku",
   ],
   sl: [
     "Zvezdice",
@@ -1581,6 +1662,10 @@ const TRANSLATIONS = {
     "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
     "Besedila, odstranjena iz imen (na primer owner/)",
     "Odprte zadeve: {n}",
+    "Odprte zadeve: {n}",
+    "Odprte zahteve za združitev: {n}",
+    "Za pregled: {n}",
+    "Vse je v redu",
   ],
   lv: [
     "Zvaigznes",
@@ -1649,6 +1734,10 @@ const TRANSLATIONS = {
     "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
     "No nosaukumiem noņemamie teksti (piemēram, owner/)",
     "Atvērtās problēmas: {n}",
+    "Atvērtās problēmas: {n}",
+    "Atvērtie pull pieprasījumi: {n}",
+    "Jāpārbauda: {n}",
+    "Viss kārtībā",
   ],
   el: [
     "Αστέρια",
@@ -1713,10 +1802,14 @@ const TRANSLATIONS = {
     "Με τη σειρά της λίστας",
     "τομέας: {name}",
     "Αποτυχημένη ροή εργασιών: {names}",
-    "Ανοιχτά pull requests: {n}",
+    "{n} ανοιχτά pull requests",
     "Το GitHub δεν επιστρέφει πλέον το αποθετήριο {repository} (διαγράφηκε ή το token έχασε την πρόσβαση)",
     "Κείμενα προς αφαίρεση από τα ονόματα (για παράδειγμα owner/)",
-    "Ανοιχτά issues: {n}",
+    "{n} ανοιχτά issues",
+    "{n} ανοιχτό issue",
+    "{n} ανοιχτό pull request",
+    "Για έλεγχο: {n}",
+    "Όλα καλά",
   ],
 };
 
@@ -2211,7 +2304,7 @@ const BASE_STYLE = `
   .logo { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; align-self: flex-start;
           background: color-mix(in srgb, var(--gh-accent) 16%, transparent); color: var(--gh-accent); }
   .logo .icon { width: 24px; height: 24px; }
-  .title-row > .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+  .title-row > .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; position: relative; top: -3px; }
   .title-row > .chip > .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @container gh-header (max-width: 180px) {
     .title-row > .chip { padding: 4px; }
@@ -2841,17 +2934,26 @@ class GitHubBase extends HTMLElement {
   /** Overall status: the open issues and pull requests of the repositories shown. */
   _status(repos) {
     if (!repos.length) return { cls: "muted", text: this._t("no_repos") };
-    const counts = repos
-      .map((r) => this._openCount(r))
-      .filter((v) => v !== null);
-    if (!counts.length) return { cls: "muted", text: this._t("unknown") };
-    const n = counts.reduce((a, b) => a + b, 0);
+    const n = this._attentionCount(repos);
+    if (n === null) return { cls: "muted", text: this._t("unknown") };
     return n
       ? {
           cls: "open",
-          text: this._t("open_n").replace("{n}", fmtFull(n, this._loc())),
+          text: this._t("attention_n").replace("{n}", fmtFull(n, this._loc())),
         }
-      : { cls: "good", text: this._t("open_none") };
+      : { cls: "good", text: this._t("attention_none") };
+  }
+
+  /**
+   * How many of the repositories shown need attention (their "Needs attention" sensor is on); null when none of
+   * them has a known state.
+   */
+  _attentionCount(repos) {
+    const states = repos
+      .map((r) => this._s(r.s.needs_attention))
+      .filter((st) => st && !isUnknown(st));
+    if (!states.length) return null;
+    return states.filter((st) => st.state === "on").length;
   }
 
   _header(repos) {
@@ -2913,7 +3015,9 @@ class GitHubBase extends HTMLElement {
       return { state: unavailable ? "error" : "unknown" };
     }
     if (this._merging(repos)) return { state: "merge" };
-    const n = counts.reduce((a, b) => a + b, 0);
+    // The bubble shows the repositories needing attention, as the header pill; the open count without that sensor.
+    const attention = this._attentionCount(repos);
+    const n = attention ?? counts.reduce((a, b) => a + b, 0);
     return n
       ? { state: "issues", label: n > 99 ? "99+" : String(n) }
       : { state: "ok" };
@@ -3112,25 +3216,19 @@ class GitHubCard extends GitHubBase {
       // Those needing attention (an ignored label leaves an issue out), else every open issue.
       const n = s.attributes?.open_issues ?? this._num(r.s.issues_count);
       lines.push(
-        this._withLinks("attention_issues", {
-          n: this._anchor(
-            n === null || n === undefined
-              ? "?"
-              : fmtFull(Number(n), this._loc()),
-            base ? `${base}/issues` : "",
-          ),
-        }),
+        this._anchor(
+          this._countPhrase(n, "attention_issue_one", "attention_issues"),
+          base ? `${base}/issues` : "",
+        ),
       );
     }
     if (reasons.includes("open_pull_requests")) {
       const n = s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
       lines.push(
-        this._withLinks("attention_prs", {
-          n: this._anchor(
-            n === null ? "?" : fmtFull(n, this._loc()),
-            base ? `${base}/pulls` : "",
-          ),
-        }),
+        this._anchor(
+          this._countPhrase(n, "attention_pr_one", "attention_prs"),
+          base ? `${base}/pulls` : "",
+        ),
       );
     }
     if (!lines.length) return "";
@@ -3140,6 +3238,25 @@ class GitHubCard extends GitHubBase {
           `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${html}</span></div>`,
       )
       .join("")}</div>`;
+  }
+
+  /** "3 open issues" / "1 open issue": the count in the singular or plural sentence of the language. */
+  _countPhrase(n, one, other) {
+    const value = n === null || n === undefined ? null : Number(n);
+    let key = other;
+    try {
+      if (
+        value !== null &&
+        new Intl.PluralRules(this._loc()).select(value) === "one"
+      )
+        key = one;
+    } catch {
+      if (value === 1) key = one;
+    }
+    return this._t(key).replace(
+      "{n}",
+      value === null ? "?" : fmtFull(value, this._loc()),
+    );
   }
 
   /** A link to GitHub (new tab) around an escaped text; the text alone without a safe URL. */

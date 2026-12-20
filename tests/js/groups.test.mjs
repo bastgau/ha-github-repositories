@@ -199,7 +199,7 @@ test("an unfolded repository needing attention says what to check, with links", 
   );
   assert.match(
     html,
-    /Open pull requests: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"[^>]*>1<\/a>/,
+    /<a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"[^>]*>1 open pull request<\/a>/,
   );
   assert.doesNotMatch(html, /no longer returns/);
 });
@@ -276,7 +276,30 @@ test("open issues needing attention are listed and link to the issues", () => {
   const html = card.shadowRoot.innerHTML;
   assert.match(
     html,
-    /Open issues: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/issues"[^>]*>2<\/a>/,
+    /<a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/issues"[^>]*>2 open issues<\/a>/,
   );
-  assert.doesNotMatch(html, /Open pull requests:/);
+  assert.doesNotMatch(html, /\/pulls"[^>]*>\d+ open pull request/);
+});
+
+test("the header pill counts the repositories needing attention", () => {
+  store.clear();
+  const on = (device, state) => [
+    device,
+    "needs_attention",
+    state,
+    { reasons: [] },
+  ];
+  let h = withEntities({
+    "binary_sensor.octocat_ha_parcel_needs_attention": on("dev_parcel", "on"),
+    "binary_sensor.home_assistant_core_needs_attention": on("dev_core", "on"),
+    "binary_sensor.octocat_ha_weather_card_needs_attention": on(
+      "dev_weather",
+      "off",
+    ),
+  });
+  assert.match(render({}, h).html, /class="chip open"[^>]*>.*To watch: 2/s);
+  h = withEntities({
+    "binary_sensor.octocat_ha_parcel_needs_attention": on("dev_parcel", "off"),
+  });
+  assert.match(render({}, h).html, /class="chip good"[^>]*>.*All good/s);
 });

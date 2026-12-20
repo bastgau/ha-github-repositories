@@ -66,4 +66,8 @@ export default [
   "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
   "No nosaukumiem noņemamie teksti (piemēram, owner/)",
   "Atvērtās problēmas: {n}",
+  "Atvērtās problēmas: {n}",
+  "Atvērtie pull pieprasījumi: {n}",
+  "Jāpārbauda: {n}",
+  "Viss kārtībā",
 ];

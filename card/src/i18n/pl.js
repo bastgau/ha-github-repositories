@@ -66,4 +66,8 @@ export default [
   "GitHub nie zwraca już repozytorium {repository} (usunięte lub token stracił dostęp)",
   "Teksty do usunięcia z nazw (na przykład owner/)",
   "Otwarte zgłoszenia: {n}",
+  "Otwarte zgłoszenia: {n}",
+  "Otwarte pull requesty: {n}",
+  "Do sprawdzenia: {n}",
+  "Wszystko w porządku",
 ];
