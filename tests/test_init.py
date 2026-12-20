@@ -379,3 +379,28 @@ async def test_ignored_labels(
     assert attention.attributes["reasons"] == ["open_issues"]
     assert attention.attributes["open_issues"] == 1
     assert attention.attributes["open_pull_requests"] == 0
+
+
+async def test_actions_counts_ok_unless_failed(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Skipped, cancelled or running workflows are OK in the Actions counts; only a failure is not."""
+    mock_client.async_list_workflows.return_value = Conditional(
+        value=tuple(make_workflow(i, f"W{i}") for i in range(1, 5)), etag='"w"', modified=True
+    )
+    mock_client.async_get_branch_runs.return_value = Conditional(
+        value=BranchRuns(
+            latest_by_workflow={
+                1: make_run(1, "skipped"),
+                2: make_run(2, "cancelled"),
+                3: make_run(3, None),
+                4: make_run(4, "failure"),
+            },
+            truncated=False,
+        ),
+        etag='"r"',
+        modified=True,
+    )
+    await setup(hass, config_entry)
+    actions = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
+    assert (actions.attributes["workflows_succeeded"], actions.attributes["workflows_followed"]) == (3, 4)
