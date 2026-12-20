@@ -89,6 +89,9 @@ class AnalyticsClient:  # pylint: disable=too-few-public-methods
         except aiohttp.ClientError as err:
             msg = f"Error downloading the analytics file: {err}"
             raise AnalyticsError(msg) from err
+        except UnicodeDecodeError as err:
+            msg = "Analytics file is not valid text"
+            raise AnalyticsError(msg) from err
         try:
             body = json.loads(text)
         except ValueError as err:

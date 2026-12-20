@@ -189,7 +189,8 @@ def async_sync_issues(hass: HomeAssistant, entry: GitHubRepositoriesConfigEntry)
         if state.unreachable is not None:
             if state.unreachable.reason is UnreachableReason.FORBIDDEN:
                 forbidden.append(name)
-            else:
+            elif state.unreachable.reason is UnreachableReason.NOT_FOUND:
+                # A transient ERROR only makes the entities unavailable: no "repository deleted?" issue.
                 unreachable[repository_unreachable_issue_id(entry.entry_id, node_id)] = (node_id, name)
         if state.actions_error == ACTIONS_ERROR_PERMISSION:
             actions_denied.append(name)

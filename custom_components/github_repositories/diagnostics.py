@@ -90,12 +90,7 @@ async def async_get_config_entry_diagnostics(
             "installations_fetched_at": (
                 daily.installations_fetched_at.isoformat() if daily.installations_fetched_at else None
             ),
-            "domains": {node_id: sorted(domains) for node_id, domains in daily.domains.items()},
-            "installation_totals": {
-                domain: daily.installations[domain].total
-                for domains in daily.domains.values()
-                for domain in domains
-                if daily.installations is not None and domain in daily.installations
-            },
+            # Counts only: a domain usually reveals the name of a private project.
+            "domain_counts": {node_id: len(domains) for node_id, domains in daily.domains.items()},
         }
     return cast("dict[str, Any]", async_redact_data(data, TO_REDACT))

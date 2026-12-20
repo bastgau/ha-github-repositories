@@ -256,7 +256,13 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
         """
         self.configured_interval = timedelta(minutes=entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL))
         super().__init__(
-            hass, entry, name=f"{DOMAIN} main", update_interval=self.configured_interval, max_age=MAIN_MAX_AGE
+            hass,
+            entry,
+            name=f"{DOMAIN} main",
+            update_interval=self.configured_interval,
+            # Shown until one interval plus MAIN_MAX_AGE: with an interval longer than MAIN_MAX_AGE, a fixed
+            # limit would make every entity unavailable between two successful refreshes.
+            max_age=self.configured_interval + MAIN_MAX_AGE,
         )
         self.client = client
         self._store = store
@@ -284,7 +290,7 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
         try:
             await self.async_config_entry_first_refresh()
         except ConfigEntryNotReady:
-            if snapshot is not None and now - snapshot.fetched_at < MAIN_MAX_AGE:
+            if snapshot is not None and now - snapshot.fetched_at < self.max_age:
                 LOGGER.debug("First refresh failed, serving the cached data")
                 self.async_set_updated_data(snapshot)
                 return
@@ -380,9 +386,16 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
             return ids, {}
         LOGGER.debug("Following %s new repositories", len(new))
         extra = await self.client.async_get_overview(new)
-        ids = [*ids, *(node_id for node_id in new if node_id not in ids)]
+        # Rebuilt from the entry as it is now, not as it was before the awaits: a reconfigure submitted
+        # meanwhile (a repository unticked) must not be overwritten with the list read at the start.
+        current = followed_repositories(entry)
+        current_seen: list[str] = list(entry.data.get(CONF_SEEN_REPOSITORIES, []))
+        new = [node_id for node_id in new if node_id not in set(current_seen)]
+        if not new:
+            return current, {}
+        ids = [*current, *(node_id for node_id in new if node_id not in current)]
         self.hass.config_entries.async_update_entry(
-            entry, data={**entry.data, CONF_REPOSITORIES: ids, CONF_SEEN_REPOSITORIES: [*seen, *new]}
+            entry, data={**entry.data, CONF_REPOSITORIES: ids, CONF_SEEN_REPOSITORIES: [*current_seen, *new]}
         )
         runtime: RuntimeData | None = getattr(entry, "runtime_data", None)
         if runtime is not None:
