@@ -199,7 +199,7 @@ test("an unfolded repository needing attention says what to check, with links", 
   );
   assert.match(
     html,
-    /<a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"[^>]*>1 open pull request<\/a>/,
+    /Open pull requests: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"[^>]*>1 pull request<\/a>/,
   );
   assert.doesNotMatch(html, /no longer returns/);
 });
@@ -276,9 +276,9 @@ test("open issues needing attention are listed and link to the issues", () => {
   const html = card.shadowRoot.innerHTML;
   assert.match(
     html,
-    /<a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/issues"[^>]*>2 open issues<\/a>/,
+    /Open issues: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/issues"[^>]*>2 issues<\/a>/,
   );
-  assert.doesNotMatch(html, /\/pulls"[^>]*>\d+ open pull request/);
+  assert.doesNotMatch(html, /Open pull requests:/);
 });
 
 test("the header pill counts the repositories needing attention", () => {

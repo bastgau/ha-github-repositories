@@ -144,4 +144,6 @@ export const KEYS = [
   "attention_pr_one",
   "attention_n",
   "attention_none",
+  "attention_issue_other",
+  "attention_pr_other",
 ];

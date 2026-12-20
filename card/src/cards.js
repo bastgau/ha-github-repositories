@@ -683,20 +683,24 @@ export class GitHubCard extends GitHubBase {
       // Those needing attention (an ignored label leaves an issue out), else every open issue.
       const n = s.attributes?.open_issues ?? this._num(r.s.issues_count);
       lines.push(
-        this._anchor(
-          this._countPhrase(n, "attention_issue_one", "attention_issues"),
-          base ? `${base}/issues` : "",
-        ),
+        this._withLinks("attention_issues", {
+          n: this._anchor(
+            this._countPhrase(n, "attention_issue_one", "attention_issue_other"),
+            base ? `${base}/issues` : "",
+          ),
+        }),
       );
     }
     if (reasons.includes("open_pull_requests")) {
       const n =
         s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
       lines.push(
-        this._anchor(
-          this._countPhrase(n, "attention_pr_one", "attention_prs"),
-          base ? `${base}/pulls` : "",
-        ),
+        this._withLinks("attention_prs", {
+          n: this._anchor(
+            this._countPhrase(n, "attention_pr_one", "attention_pr_other"),
+            base ? `${base}/pulls` : "",
+          ),
+        }),
       );
     }
     if (!lines.length) return "";
@@ -708,7 +712,7 @@ export class GitHubCard extends GitHubBase {
       .join("")}</div>`;
   }
 
-  /** "3 open issues" / "1 open issue": the count in the singular or plural sentence of the language. */
+  /** "3 issues" / "1 issue": the count in the singular or plural phrase of the language. */
   _countPhrase(n, one, other) {
     const value = n === null || n === undefined ? null : Number(n);
     let key = other;
