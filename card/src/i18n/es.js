@@ -61,4 +61,7 @@ export default [
   "Por última actividad",
   "En el orden de la lista",
   "dominio: {name}",
+  "Workflow fallido: {names}",
+  "Pull requests abiertas: {n}",
+  "GitHub ya no devuelve este repositorio (eliminado, o el token perdió el acceso)",
 ];

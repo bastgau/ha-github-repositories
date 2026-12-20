@@ -61,4 +61,7 @@ export default [
   "Po zadnji dejavnosti",
   "V vrstnem redu seznama",
   "domena: {name}",
+  "Neuspešen potek dela: {names}",
+  "Odprte zahteve za združitev: {n}",
+  "GitHub tega repozitorija ne vrača več (izbrisan ali je žeton izgubil dostop)",
 ];

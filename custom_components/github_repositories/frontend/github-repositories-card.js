@@ -212,6 +212,10 @@ const KEYS = [
   "sort_activity",
   "sort_config",
   "install_domain",
+  // What to check on a repository needing attention
+  "attention_ci",
+  "attention_prs",
+  "attention_unreachable",
 ];
 
 const TRANSLATIONS = {
@@ -277,6 +281,9 @@ const TRANSLATIONS = {
     "By latest activity",
     "In the list order",
     "domain: {name}",
+    "Failed workflow: {names}",
+    "Open pull requests: {n}",
+    "GitHub no longer returns this repository (deleted, or the token lost access to it)",
   ],
   fr: [
     "Étoiles",
@@ -340,6 +347,9 @@ const TRANSLATIONS = {
     "Par dernière activité",
     "Dans l'ordre de la liste",
     "domaine : {name}",
+    "Workflow en échec : {names}",
+    "Pull requests ouvertes : {n}",
+    "GitHub ne renvoie plus ce dépôt (supprimé, ou le token n'y a plus accès)",
   ],
   de: [
     "Sterne",
@@ -403,6 +413,9 @@ const TRANSLATIONS = {
     "Nach letzter Aktivität",
     "In der Reihenfolge der Liste",
     "Domain: {name}",
+    "Fehlgeschlagener Workflow: {names}",
+    "Offene Pull Requests: {n}",
+    "GitHub liefert dieses Repository nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
   ],
   es: [
     "Estrellas",
@@ -466,6 +479,9 @@ const TRANSLATIONS = {
     "Por última actividad",
     "En el orden de la lista",
     "dominio: {name}",
+    "Workflow fallido: {names}",
+    "Pull requests abiertas: {n}",
+    "GitHub ya no devuelve este repositorio (eliminado, o el token perdió el acceso)",
   ],
   sr: [
     "Звездице",
@@ -529,6 +545,9 @@ const TRANSLATIONS = {
     "По последњој активности",
     "Редоследом са листе",
     "домен: {name}",
+    "Неуспешан радни ток: {names}",
+    "Отворени захтеви за спајање: {n}",
+    "GitHub више не враћа овај репозиторијум (обрисан, или је токен изгубио приступ)",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -592,6 +611,9 @@ const TRANSLATIONS = {
     "Po poslednjoj aktivnosti",
     "Redosledom sa liste",
     "domen: {name}",
+    "Neuspešan radni tok: {names}",
+    "Otvoreni zahtevi za spajanje: {n}",
+    "GitHub više ne vraća ovaj repozitorijum (obrisan, ili je token izgubio pristup)",
   ],
   it: [
     "Stelle",
@@ -655,6 +677,9 @@ const TRANSLATIONS = {
     "Per ultima attività",
     "Nell'ordine dell'elenco",
     "dominio: {name}",
+    "Workflow non riuscito: {names}",
+    "Pull request aperte: {n}",
+    "GitHub non restituisce più questo repository (eliminato, o il token non vi ha più accesso)",
   ],
   nl: [
     "Sterren",
@@ -718,6 +743,9 @@ const TRANSLATIONS = {
     "Op laatste activiteit",
     "In de volgorde van de lijst",
     "domein: {name}",
+    "Mislukte workflow: {names}",
+    "Open pull requests: {n}",
+    "GitHub geeft deze repository niet meer terug (verwijderd, of het token heeft geen toegang meer)",
   ],
   pt: [
     "Estrelas",
@@ -781,6 +809,9 @@ const TRANSLATIONS = {
     "Por atividade mais recente",
     "Pela ordem da lista",
     "domínio: {name}",
+    "Workflow com falha: {names}",
+    "Pull requests abertos: {n}",
+    "O GitHub já não devolve este repositório (eliminado, ou o token perdeu o acesso)",
   ],
   pl: [
     "Gwiazdki",
@@ -844,6 +875,9 @@ const TRANSLATIONS = {
     "Według ostatniej aktywności",
     "W kolejności listy",
     "domena: {name}",
+    "Nieudany workflow: {names}",
+    "Otwarte pull requesty: {n}",
+    "GitHub nie zwraca już tego repozytorium (usunięte lub token stracił dostęp)",
   ],
   ro: [
     "Stele",
@@ -907,6 +941,9 @@ const TRANSLATIONS = {
     "După ultima activitate",
     "În ordinea listei",
     "domeniu: {name}",
+    "Workflow eșuat: {names}",
+    "Pull requests deschise: {n}",
+    "GitHub nu mai returnează acest depozit (șters, sau tokenul nu mai are acces)",
   ],
   da: [
     "Stjerner",
@@ -970,6 +1007,9 @@ const TRANSLATIONS = {
     "Efter seneste aktivitet",
     "I listens rækkefølge",
     "domæne: {name}",
+    "Mislykket workflow: {names}",
+    "Åbne pull requests: {n}",
+    "GitHub returnerer ikke længere dette repository (slettet, eller tokenet har mistet adgangen)",
   ],
   sv: [
     "Stjärnor",
@@ -1033,6 +1073,9 @@ const TRANSLATIONS = {
     "Efter senaste aktivitet",
     "I listans ordning",
     "domän: {name}",
+    "Misslyckat arbetsflöde: {names}",
+    "Öppna pull requests: {n}",
+    "GitHub returnerar inte längre detta repo (borttaget, eller så har token förlorat åtkomsten)",
   ],
   bg: [
     "Звезди",
@@ -1096,6 +1139,9 @@ const TRANSLATIONS = {
     "По последна активност",
     "В реда на списъка",
     "домейн: {name}",
+    "Неуспешен работен поток: {names}",
+    "Отворени заявки за изтегляне: {n}",
+    "GitHub вече не връща това хранилище (изтрито или токенът е загубил достъп)",
   ],
   ru: [
     "Звёзды",
@@ -1159,6 +1205,9 @@ const TRANSLATIONS = {
     "По последней активности",
     "В порядке списка",
     "домен: {name}",
+    "Неудачный рабочий процесс: {names}",
+    "Открытые пул-реквесты: {n}",
+    "GitHub больше не возвращает этот репозиторий (удалён, или токен потерял доступ)",
   ],
   uk: [
     "Зірки",
@@ -1222,6 +1271,9 @@ const TRANSLATIONS = {
     "За останньою активністю",
     "У порядку списку",
     "домен: {name}",
+    "Невдалий робочий процес: {names}",
+    "Відкриті пул-реквести: {n}",
+    "GitHub більше не повертає цей репозиторій (видалено, або токен втратив доступ)",
   ],
   hu: [
     "Csillagok",
@@ -1285,6 +1337,9 @@ const TRANSLATIONS = {
     "Legutóbbi aktivitás szerint",
     "A lista sorrendjében",
     "domain: {name}",
+    "Sikertelen munkafolyamat: {names}",
+    "Nyitott pull requestek: {n}",
+    "A GitHub már nem adja vissza ezt a tárolót (törölve, vagy a token elvesztette a hozzáférést)",
   ],
   sk: [
     "Hviezdičky",
@@ -1348,6 +1403,9 @@ const TRANSLATIONS = {
     "Podľa poslednej aktivity",
     "V poradí zoznamu",
     "doména: {name}",
+    "Neúspešný workflow: {names}",
+    "Otvorené pull requesty: {n}",
+    "GitHub už nevracia tento repozitár (odstránený, alebo token stratil prístup)",
   ],
   cs: [
     "Hvězdičky",
@@ -1411,6 +1469,9 @@ const TRANSLATIONS = {
     "Podle poslední aktivity",
     "V pořadí seznamu",
     "doména: {name}",
+    "Neúspěšný workflow: {names}",
+    "Otevřené pull requesty: {n}",
+    "GitHub už tento repozitář nevrací (smazán, nebo token ztratil přístup)",
   ],
   sl: [
     "Zvezdice",
@@ -1474,6 +1535,9 @@ const TRANSLATIONS = {
     "Po zadnji dejavnosti",
     "V vrstnem redu seznama",
     "domena: {name}",
+    "Neuspešen potek dela: {names}",
+    "Odprte zahteve za združitev: {n}",
+    "GitHub tega repozitorija ne vrača več (izbrisan ali je žeton izgubil dostop)",
   ],
   lv: [
     "Zvaigznes",
@@ -1537,6 +1601,9 @@ const TRANSLATIONS = {
     "Pēc pēdējās aktivitātes",
     "Saraksta secībā",
     "domēns: {name}",
+    "Neizdevusies darbplūsma: {names}",
+    "Atvērtie pull pieprasījumi: {n}",
+    "GitHub vairs neatgriež šo krātuvi (dzēsta, vai marķieris zaudējis piekļuvi)",
   ],
   el: [
     "Αστέρια",
@@ -1600,6 +1667,9 @@ const TRANSLATIONS = {
     "Κατά πιο πρόσφατη δραστηριότητα",
     "Με τη σειρά της λίστας",
     "τομέας: {name}",
+    "Αποτυχημένη ροή εργασιών: {names}",
+    "Ανοιχτά pull requests: {n}",
+    "Το GitHub δεν επιστρέφει πλέον αυτό το αποθετήριο (διαγράφηκε ή το token έχασε την πρόσβαση)",
   ],
 };
 
@@ -2156,6 +2226,11 @@ const FULL_STYLE = `
   .group-head .sort { flex: none; max-width: 60%; font: inherit; color: var(--primary-text-color); background: var(--card-background-color, transparent);
                       border: 1px solid var(--divider-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 2px 6px; cursor: pointer; }
   .repo-head .visibility { display: inline-flex; flex: none; }
+  .attention-note { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px;
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), .1); color: var(--primary-text-color); font-size: 13px; }
+  .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .attention-note .row > .icon { width: 16px; height: 16px; flex: none; color: var(--error-color, #db4437); }
+  .attention-note .t { flex: 1 1 0; min-width: 0; }
   .repo-head .visibility.private .icon { color: var(--warning-color, #ffa600); }
   .repo { border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); overflow: hidden; }
   .repo-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; min-height: 24px; }
@@ -2363,7 +2438,10 @@ class GitHubBase extends HTMLElement {
     // and a rewrite under the pointer replaces the element pressed, so that the click lands on the card itself and
     // does nothing. The update held back is drawn once released: by the click (registered before the card's own
     // handler, which renders at once), else right after the release.
-    this._onPress = () => {
+    this._onPress = (ev) => {
+      // A native menu (the sort of a group) is released in the browser's own list, outside the page: the release
+      // would never come back here and the card would stay held. It is redrawn by its change event instead.
+      if (ev?.composedPath?.()[0]?.localName === "select") return;
       this._byPointer = true;
       this._pressing = true;
       window.addEventListener("pointerup", this._onPressEnd, true);
@@ -2409,20 +2487,7 @@ class GitHubBase extends HTMLElement {
     // The sort menu of a group: kept in the browser, then redrawn.
     this.shadowRoot.addEventListener("change", (ev) => {
       const group = ev.target?.dataset?.sortGroup;
-      if (!group) return;
-      try {
-        globalThis.localStorage.setItem(
-          this._sortStorageKey(group),
-          ev.target.value,
-        );
-      } catch {
-        // Storage refused (private mode): the choice lasts until the next redraw only.
-      }
-      this._sortChoice = {
-        ...(this._sortChoice || {}),
-        [group]: ev.target.value,
-      };
-      this._update();
+      if (group) this._onSortChange(group, ev.target.value);
     });
     // A tap elsewhere folds the unfolded repository (as in ha-carburants-france).
     this._outside = watchOutside(
@@ -2619,6 +2684,19 @@ class GitHubBase extends HTMLElement {
   /** The sorts offered: `config` only with the `repositories` option. */
   _sorts() {
     return this._wanted().length ? SORTS : SORTS.filter((s) => s !== "config");
+  }
+
+  /** A sort chosen in the menu of a group: kept in the browser, then drawn at once. */
+  _onSortChange(group, value) {
+    try {
+      globalThis.localStorage.setItem(this._sortStorageKey(group), value);
+    } catch {
+      // Storage refused (private mode): the choice lasts while the card is shown.
+    }
+    this._sortChoice = { ...(this._sortChoice || {}), [group]: value };
+    // Not held by a press: the menu's own release happens outside the page.
+    this._pressing = false;
+    this._update();
   }
 
   _sortStorageKey(group) {
@@ -2936,7 +3014,47 @@ class GitHubCard extends GitHubBase {
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
-    return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+  }
+
+  /**
+   * What to check on a repository needing attention, from the `reasons` of its "Needs attention" sensor: the failed
+   * workflows (from the GitHub Actions problem sensor), the open pull requests, or a repository GitHub no longer
+   * returns; each line opens the page to look at on GitHub.
+   */
+  _attentionNote(r) {
+    const s = this._s(r.s.needs_attention);
+    if (s?.state !== "on") return "";
+    const reasons = s.attributes?.reasons || [];
+    const base = safeUrl(r.url);
+    const lines = [];
+    if (reasons.includes("unreachable"))
+      lines.push([this._t("attention_unreachable"), base]);
+    if (reasons.includes("ci_failure")) {
+      const failing =
+        this._s(r.s.actions_problem)?.attributes?.failing_workflows || [];
+      lines.push([
+        this._t("attention_ci").replace("{names}", failing.join(", ") || "?"),
+        base ? `${base}/actions` : "",
+      ]);
+    }
+    if (reasons.includes("open_pull_requests")) {
+      const n = this._num(r.s.pulls_count);
+      lines.push([
+        this._t("attention_prs").replace(
+          "{n}",
+          n === null ? "?" : fmtFull(n, this._loc()),
+        ),
+        base ? `${base}/pulls` : "",
+      ]);
+    }
+    if (!lines.length) return "";
+    return `<div class="attention-note" role="note">${lines
+      .map(
+        ([text, url]) =>
+          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${esc(text)}</span>${url ? this._link(url) : ""}</div>`,
+      )
+      .join("")}</div>`;
   }
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */
