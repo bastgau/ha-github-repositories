@@ -2351,7 +2351,7 @@ const BASE_STYLE = `
           background: color-mix(in srgb, var(--gh-accent) 16%, transparent); color: var(--gh-accent); }
   .logo .icon { width: 24px; height: 24px; }
   .title-row > .chip { flex: 0 1 auto; min-width: 0; white-space: nowrap; position: relative; top: -3px; }
-  .title-row > .chip > .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .title-row > .chip > .chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; position: relative; top: 1px; }
   @container gh-header (max-width: 180px) {
     .title-row > .chip { padding: 4px; }
     .title-row > .chip > .chip-text { display: none; }
@@ -2419,7 +2419,8 @@ const FULL_STYLE = `
   .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .attention-note .row > .icon { width: 16px; height: 16px; flex: none; color: var(--error-color, #db4437); }
   .attention-note .t { flex: 1 1 0; min-width: 0; }
-  .attention-note a.inline { color: var(--primary-color); text-decoration: underline; }
+  .attention-note a.inline { color: var(--primary-color); text-decoration: none; font-weight: 500; }
+  .attention-note a.inline:hover, .attention-note a.inline:focus-visible { text-decoration: underline; }
   .repo-head .visibility.private .icon { color: var(--warning-color, #ffa600); }
   .repo { border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); overflow: hidden; }
   .repo-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; min-height: 24px; }
