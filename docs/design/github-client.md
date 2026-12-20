@@ -322,7 +322,7 @@ A repository without workflows answers `200` with `total_count: 0`. A `404` or `
 
 ## 6. Analytics
 
-`GET https://analytics.home-assistant.io/custom_integrations.json`, no authentication. A single JSON object (about 780 KB in December 2026) mapping integration domain → `{"total": int, "versions": {version: int}}` **(verified shape)**. Parsed with the standard `json` module (a few milliseconds; no executor needed). Any failure → `AnalyticsError`. No conditional request: the server's `etag` support is unknown and the file is fetched once a day. The integration keeps the whole parsed file in a Store (architecture §3).
+`GET https://analytics.home-assistant.io/custom_integrations.json`, no authentication. A single JSON object (about 780 KB in December 2026) mapping integration domain → `{"total": int, "versions": {version: int}}` **(verified shape)**. Parsed with the standard `json` module (a few milliseconds; no executor needed). Any failure → `AnalyticsError`. Conditional request: the server sends a weak `etag` and answers `304` to `If-None-Match` (checked in December 2026); `async_get_installations(etag=...)` returns a `Conditional`, `value=None` on a `304`. The integration keeps the whole parsed file in a Store (architecture §3).
 
 ## 7. Public interface
 
@@ -491,5 +491,5 @@ Checked from the Claude Code session, without a personal token (December 2026):
 
 - REST Actions (`/actions/workflows`, `/actions/runs`): weak ETags `W/"..."`, stable between calls; `If-None-Match` answers `304`, with the weak or the plain form of the ETag; a `304` does not decrease `X-Ratelimit-Remaining`.
 - `X-GitHub-Api-Version: 2026-03-10` is accepted (`X-Github-Api-Version-Selected: 2026-03-10`; supported versions: 2026-03-10 and 2022-11-28).
-- Analytics file: about 780 KB, 7,977 entries with `total` and `versions`; the server sends a weak ETag and answers `304` to `If-None-Match`.
+- Analytics file: about 780 KB, 7,977 entries with `total` and `versions`; the server sends a weak ETag and answers `304` to `If-None-Match`; the client now uses it.
 - GraphQL could not be checked: the session's proxy refuses GraphQL calls. The GraphQL assumptions stay open until the collection is run with a personal token.

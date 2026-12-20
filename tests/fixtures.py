@@ -165,7 +165,9 @@ def mock_analytics_fixture() -> Iterator[MagicMock]:
     """Patch the analytics client."""
     analytics = MagicMock()
     analytics.async_get_installations = AsyncMock(
-        return_value={"alpha": Installations(total=12, versions={"1.0.0": 2, "1.1.0": 10})}
+        return_value=Conditional(
+            value={"alpha": Installations(total=12, versions={"1.0.0": 2, "1.1.0": 10})}, etag='W/"a"', modified=True
+        )
     )
     with patch("custom_components.github_repositories.AnalyticsClient", return_value=analytics):
         yield analytics

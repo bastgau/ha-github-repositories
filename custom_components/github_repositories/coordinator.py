@@ -50,7 +50,7 @@ from .github_client import (
     WorkflowRun,
 )
 from .snapshot import ActionsState, DailySnapshot, MainSnapshot, RepositoryState
-from .storage import AnalyticsStore, CacheStore
+from .storage import AnalyticsCache, AnalyticsStore, CacheStore
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -489,7 +489,7 @@ class DailyCoordinator(_CachedCoordinator[DailySnapshot]):
         analytics (AnalyticsClient): The analytics client.
         _store (CacheStore): The cache of the snapshots.
         _analytics_store (AnalyticsStore): The cache of the analytics file.
-        _analytics_cache (tuple[datetime, dict[str, Installations]] | None): The analytics file loaded at setup.
+        _analytics_cache (AnalyticsCache | None): The cached analytics file and its ETag.
 
     """
 
@@ -516,7 +516,7 @@ class DailyCoordinator(_CachedCoordinator[DailySnapshot]):
         self.analytics = analytics
         self._store = store
         self._analytics_store = AnalyticsStore(hass, entry.entry_id)
-        self._analytics_cache: tuple[datetime, dict[str, Installations]] | None = None
+        self._analytics_cache: AnalyticsCache | None = None
 
     async def async_restore(self, snapshot: DailySnapshot | None) -> bool:
         """Serve the cached snapshot at setup; never call the network here.
@@ -533,8 +533,11 @@ class DailyCoordinator(_CachedCoordinator[DailySnapshot]):
         if snapshot is None:
             return True
         if self._analytics_cache is not None:
-            fetched_at, installations = self._analytics_cache
-            snapshot = replace(snapshot, installations=installations, installations_fetched_at=fetched_at)
+            snapshot = replace(
+                snapshot,
+                installations=self._analytics_cache.integrations,
+                installations_fetched_at=self._analytics_cache.fetched_at,
+            )
         else:
             snapshot = replace(snapshot, installations=None, installations_fetched_at=None)
         age = dt_util.utcnow() - snapshot.fetched_at
@@ -585,7 +588,10 @@ class DailyCoordinator(_CachedCoordinator[DailySnapshot]):
         if previous is not None and previous.installations is not None:
             installations, installations_fetched_at = previous.installations, previous.installations_fetched_at
         elif self._analytics_cache is not None:
-            installations_fetched_at, installations = self._analytics_cache
+            installations, installations_fetched_at = (
+                self._analytics_cache.integrations,
+                self._analytics_cache.fetched_at,
+            )
 
         now = dt_util.utcnow()
         if (
@@ -593,14 +599,20 @@ class DailyCoordinator(_CachedCoordinator[DailySnapshot]):
             or installations_fetched_at is None
             or now - installations_fetched_at >= ANALYTICS_MAX_CACHE_AGE
         ):
+            # Conditional only when the cached copy is the one in use: a 304 then keeps it.
+            cache = self._analytics_cache
+            etag = cache.etag if cache is not None and installations is cache.integrations else None
             try:
-                downloaded = await self.analytics.async_get_installations()
+                answer = await self.analytics.async_get_installations(etag=etag)
             except AnalyticsError as err:
                 LOGGER.debug("Analytics file not refreshed: %s", err)
             else:
-                installations, installations_fetched_at = downloaded, now
-                self._analytics_cache = (now, downloaded)
-                await self._analytics_store.async_save(now, downloaded)
+                if answer.modified and answer.value is not None:
+                    installations = answer.value
+                installations_fetched_at = now
+                if installations is not None:
+                    self._analytics_cache = AnalyticsCache(fetched_at=now, integrations=installations, etag=answer.etag)
+                    await self._analytics_store.async_save(self._analytics_cache)
 
         return DailySnapshot(
             fetched_at=now,

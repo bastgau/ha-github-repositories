@@ -207,3 +207,23 @@ async def test_long_interval_keeps_entities_available(
 
     await refresh(hass, freezer, timedelta(hours=11))
     assert hass.states.get(stars).state == STATE_UNAVAILABLE
+
+
+async def test_daily_analytics_not_modified(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+) -> None:
+    """The daily download sends the cached ETag, and a 304 keeps the cached installations."""
+    await setup(hass, config_entry)
+    installations = entity_id(hass, f"{REPO_ID}_installations_alpha")
+    assert hass.states.get(installations).state == "12"
+    mock_analytics.async_get_installations.assert_called_with(etag=None)
+
+    mock_analytics.async_get_installations.return_value = Conditional(value=None, etag='W/"a"', modified=False)
+    await refresh(hass, freezer, timedelta(hours=24, minutes=1))
+
+    mock_analytics.async_get_installations.assert_called_with(etag='W/"a"')
+    assert hass.states.get(installations).state == "12"

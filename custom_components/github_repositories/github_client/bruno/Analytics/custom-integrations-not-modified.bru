@@ -21,8 +21,7 @@ tests {
 }
 
 docs {
-  The client downloads the file without a conditional request (the server's ETag support
-  was unknown when it was designed). Verified with this collection (December 2026): the server
-  sends a weak ETag and answers 304 to If-None-Match, so a conditional daily download is
-  possible later.
+  Client: `AnalyticsClient.async_get_installations(etag=...)`, the daily download sends the
+  ETag of the cached copy. Verified with this collection (December 2026): the server sends a
+  weak ETag and answers 304 to If-None-Match, and the cached copy is kept.
 }

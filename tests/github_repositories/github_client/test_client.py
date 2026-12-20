@@ -380,7 +380,10 @@ async def test_analytics(fake: FakeGitHub, analytics: AnalyticsClient) -> None:
         "/custom_integrations.json",
         {"alpha": {"total": 12, "versions": {"1.0.0": 10, "0.9.0": 2}}, "broken": {"total": "x"}},
     )
-    installations = await analytics.async_get_installations()
+    answer = await analytics.async_get_installations()
+    assert answer.modified
+    installations = answer.value
+    assert installations is not None
     assert installations["alpha"].total == 12
     assert installations["alpha"].versions == {"1.0.0": 10, "0.9.0": 2}
     assert "broken" not in installations
@@ -392,6 +395,25 @@ async def test_analytics(fake: FakeGitHub, analytics: AnalyticsClient) -> None:
     fake.json("GET", "/custom_integrations.json", {}, status=500)
     with pytest.raises(AnalyticsError):
         await analytics.async_get_installations()
+
+
+async def test_analytics_not_modified(fake: FakeGitHub, analytics: AnalyticsClient) -> None:
+    """The ETag is returned, sent back as If-None-Match, and a 304 keeps the cached copy."""
+
+    async def handler(request: web.Request) -> web.StreamResponse:
+        if request.headers.get("If-None-Match") == 'W/"a"':
+            return web.Response(status=304, headers={"ETag": 'W/"a"'})
+        return web.json_response({"alpha": {"total": 1, "versions": {}}}, headers={"ETag": 'W/"a"'})
+
+    fake.add("GET", "/custom_integrations.json", handler)
+    downloaded = await analytics.async_get_installations()
+    assert downloaded.etag == 'W/"a"'
+    assert downloaded.modified
+
+    not_modified = await analytics.async_get_installations(etag='W/"a"')
+    assert not not_modified.modified
+    assert not_modified.value is None
+    assert not_modified.etag == 'W/"a"'
 
 
 def test_client_never_imports_homeassistant() -> None:
