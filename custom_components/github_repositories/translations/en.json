@@ -119,6 +119,11 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    },
     "sensor": {
       "archive_status": {
         "name": "Archive status",

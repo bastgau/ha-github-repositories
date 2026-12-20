@@ -43,6 +43,11 @@ Entities marked **Diagnostic** are shown in the "Diagnostic" section of the devi
 **Name:** sensor.<login>\_public_repositories  
 **Description:** Number of public repositories of the account.
 
+#### - Refresh now (button)
+
+**Name:** button.<login>\_refresh_now  
+**Description:** Refreshes every followed repository at once (counters, latest items, GitHub Actions) without waiting for the update interval; the next scheduled refresh then comes one interval later. The installations, read from the Home Assistant analytics file once a day, are not refreshed. Always available, also when the data is too old.
+
 </details>
 
 ### Repository: latest items

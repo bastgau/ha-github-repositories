@@ -16,6 +16,11 @@
         }
       }
     },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
     "sensor": {
       "archive_status": {
         "default": "mdi:archive-off-outline",
