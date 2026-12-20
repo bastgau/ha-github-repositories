@@ -26,6 +26,12 @@ script:post-response {
   bru.setEnvVar("workflowRunsEtag", res.headers["etag"]);
 }
 
+script:pre-request {
+  if (!bru.getEnvVar("workflowId")) {
+    throw new Error("workflowId is empty: run Actions/Workflows first, on a repository (variable repo) that has GitHub Actions workflows");
+  }
+}
+
 tests {
   test("HTTP 200 with an ETag", function () {
     expect(res.status).to.equal(200);
