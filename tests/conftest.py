@@ -14,6 +14,5 @@ if find_spec("pytest_homeassistant") is not None:
     from .fixtures import (  # noqa: F401  # pylint: disable=unused-import
         config_entry_fixture,
         mock_analytics_fixture,
-        mock_card_fixture,
         mock_client_fixture,
     )

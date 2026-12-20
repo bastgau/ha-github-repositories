@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./setup.mjs";
-import { KEYS } from "../../custom_components/github_repositories/frontend/core.js";
-import { lang } from "../../custom_components/github_repositories/frontend/helpers.js";
-import {
-  LANGUAGES,
-  STRINGS,
-} from "../../custom_components/github_repositories/frontend/strings.js";
-import { TRANSLATIONS } from "../../custom_components/github_repositories/frontend/i18n/translations.js";
+import { KEYS } from "../../card/src/core.js";
+import { lang } from "../../card/src/helpers.js";
+import { LANGUAGES, STRINGS } from "../../card/src/strings.js";
+import { TRANSLATIONS } from "../../card/src/i18n/translations.js";
 
 const placeholders = (s) => (String(s).match(/\{\w+\}/g) || []).sort();
 const LANGS = [

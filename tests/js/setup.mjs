@@ -27,9 +27,7 @@ globalThis.document = {
 globalThis.addEventListener = () => {};
 globalThis.removeEventListener = () => {};
 
-const { GitHubCard } = await import(
-  "../../custom_components/github_repositories/frontend/cards.js"
-);
+const { GitHubCard } = await import("../../card/src/cards.js");
 
 export { GitHubCard };
 

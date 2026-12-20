@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from . import lifecycle
+from . import card, lifecycle
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import (
     DailyCoordinator,
@@ -18,7 +18,6 @@ from .coordinator import (
     RuntimeData,
     followed_repositories,
 )
-from .frontend_card import async_register_card
 from .github_client import AnalyticsClient, GitHubClient
 from .storage import AnalyticsStore, CacheStore
 
@@ -74,7 +73,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
         bool: ``True``.
 
     """
-    await async_register_card(hass)
+    await card.async_register_card(hass)
     return True
 
 

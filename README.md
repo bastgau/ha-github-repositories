@@ -160,7 +160,7 @@ The repository comes with a devcontainer: open it in VS Code and choose "Reopen 
 ```bash
 scripts/lint     # ruff, pylint, pyright, docstring-linter, Prettier
 scripts/test     # pytest with the coverage gate
-node --test tests/frontend/*.test.mjs   # the card
+node card/build.mjs   # builds the card from card/src (its JavaScript tests run with scripts/test)
 scripts/develop  # Home Assistant on http://localhost:8123, configuration in ./config
 ```
 
@@ -168,4 +168,4 @@ The scripts are described in [scripts/README.md](scripts/README.md). The develop
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The card in `custom_components/github_repositories/frontend/` comes from [ha-github](https://github.com/juju35/ha-github) by juju35, MIT, see its [LICENSE](custom_components/github_repositories/frontend/LICENSE).
+MIT, see [LICENSE](LICENSE). The card in `card/src/` comes from [ha-github](https://github.com/juju35/ha-github) by juju35, MIT, see its [LICENSE](custom_components/github_repositories/frontend/LICENSE).

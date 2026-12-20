@@ -2,12 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import "./setup.mjs";
 import { devices, entities, states } from "./mock-states.mjs";
-import {
-  ENTITY_KEYS,
-  discover,
-  keyOf,
-} from "../../custom_components/github_repositories/frontend/discovery.js";
-import { safeUrl } from "../../custom_components/github_repositories/frontend/helpers.js";
+import { ENTITY_KEYS, discover, keyOf } from "../../card/src/discovery.js";
+import { safeUrl } from "../../card/src/helpers.js";
 
 test("repositories and accounts are grouped by device, sensors by translation key", () => {
   const gh = discover({ states, entities, devices });
