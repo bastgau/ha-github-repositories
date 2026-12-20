@@ -531,6 +531,18 @@ class ActionsStatusSensor(_ActionsEntity):
 
     @property
     @override
+    def available(self) -> bool:
+        """Tell whether the global status is shown.
+
+        Returns:
+            bool: ``True`` while the Actions data is available and at least one followed workflow is still listed;
+            ``False`` once every workflow was deleted on GitHub (the entity is kept, never removed).
+
+        """
+        return super().available and bool(self._states())
+
+    @property
+    @override
     def native_value(self) -> str | None:
         """The global status: ``failure`` before ``in_progress`` before ``success``.
 

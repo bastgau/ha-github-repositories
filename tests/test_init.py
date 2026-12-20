@@ -108,6 +108,13 @@ async def test_removal_guard(
     assert hass.states.get(entity_id(hass, release)).state == STATE_UNAVAILABLE
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
 
+    # Every workflow deleted on GitHub: the global status is kept, unavailable.
+    mock_client.async_list_workflows.return_value = Conditional(value=(), etag='"w3"', modified=True)
+    await refresh(hass, freezer, timedelta(minutes=121))
+    status = entity_id(hass, f"{REPO_ID}_actions_status")
+    assert status is not None
+    assert hass.states.get(status).state == STATE_UNAVAILABLE
+
 
 async def test_unreachable_repository(
     hass: HomeAssistant,
