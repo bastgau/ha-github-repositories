@@ -24,6 +24,8 @@ class ActionsState:
         workflows_etag (str | None): ETag of the workflows list.
         runs_etag (str | None): ETag of the branch runs page.
         workflow_run_etags (dict[int, str]): ETag of the per-workflow fallback calls, by workflow id.
+        branches (tuple[str, ...]): The watched branches the runs were read for (empty: the default branch), so that
+        a change of the option reads them again.
 
     """
 
@@ -33,6 +35,7 @@ class ActionsState:
     workflows_etag: str | None
     runs_etag: str | None
     workflow_run_etags: dict[int, str]
+    branches: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -104,6 +107,7 @@ def _actions_to_json(actions: ActionsState) -> dict[str, Any]:
         "workflows_etag": actions.workflows_etag,
         "runs_etag": actions.runs_etag,
         "workflow_run_etags": {str(key): etag for key, etag in actions.workflow_run_etags.items()},
+        "branches": list(actions.branches),
     }
 
 
@@ -124,6 +128,7 @@ def _actions_from_json(data: Mapping[str, Any]) -> ActionsState:
         workflows_etag=data.get("workflows_etag"),
         runs_etag=data.get("runs_etag"),
         workflow_run_etags={int(key): value for key, value in data.get("workflow_run_etags", {}).items()},
+        branches=tuple(data.get("branches", ())),
     )
 
 

@@ -12,6 +12,9 @@ CONF_SEEN_REPOSITORIES: Final = "seen_repositories"
 CONF_FOLLOW_NEW: Final = "follow_new_repositories"
 CONF_UPDATE_INTERVAL: Final = "update_interval"
 CONF_HIDDEN_WORKFLOWS: Final = "hidden_workflows"
+# Watched branches: a list of patterns for every repository, and per repository a list that replaces it.
+CONF_BRANCHES: Final = "branches"
+CONF_REPOSITORY_BRANCHES: Final = "repository_branches"
 
 DEFAULT_UPDATE_INTERVAL: Final = 120
 MIN_UPDATE_INTERVAL: Final = 15

@@ -31,9 +31,11 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
+    CONF_BRANCHES,
     CONF_FOLLOW_NEW,
     CONF_HIDDEN_WORKFLOWS,
     CONF_REPOSITORIES,
+    CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
     CONF_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
@@ -407,7 +409,107 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
             ConfigFlowResult: The menu.
 
         """
-        return self.async_show_menu(step_id="init", menu_options=["interval", "hidden_workflows"])
+        return self.async_show_menu(
+            step_id="init", menu_options=["interval", "hidden_workflows", "branches", "branches_repository_choice"]
+        )
+
+    async def async_step_branches(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Set the branches watched for the GitHub Actions of every repository.
+
+        Args:
+            user_input (dict[str, Any] | None): The submitted form.
+
+        Returns:
+            ConfigFlowResult: The saved options, or the form.
+
+        """
+        options = self.config_entry.options
+        if user_input is not None:
+            return self.async_create_entry(
+                data={**options, CONF_BRANCHES: _clean_patterns(user_input.get(CONF_BRANCHES, []))}
+            )
+        return self.async_show_form(
+            step_id="branches",
+            data_schema=probatio.Schema(
+                {probatio.Optional(CONF_BRANCHES, default=list(options.get(CONF_BRANCHES, []))): _patterns_selector()}
+            ),
+        )
+
+    async def async_step_branches_repository_choice(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose the repository whose watched branches replace the global ones.
+
+        Args:
+            user_input (dict[str, Any] | None): The submitted form.
+
+        Returns:
+            ConfigFlowResult: The next step, an abort, or the form.
+
+        """
+        repositories = self._followed_names()
+        if repositories is None:
+            return self.async_abort(reason="not_loaded")
+        if user_input is not None:
+            self._repository = user_input[CONF_REPOSITORY]
+            return await self.async_step_branches_repository()
+        options = [SelectOptionDict(value=node_id, label=name) for node_id, name in repositories.items()]
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_REPOSITORY): SelectSelector(
+                    SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN, sort=True)
+                )
+            }
+        )
+        return self.async_show_form(step_id="branches_repository_choice", data_schema=schema)
+
+    async def async_step_branches_repository(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Set the watched branches of one repository; empty to use the global ones.
+
+        Args:
+            user_input (dict[str, Any] | None): The submitted form.
+
+        Returns:
+            ConfigFlowResult: The saved options, an abort, or the form.
+
+        """
+        repositories = self._followed_names()
+        if repositories is None:
+            return self.async_abort(reason="not_loaded")
+        node_id = self._repository
+        if node_id is None or node_id not in repositories:
+            return self.async_abort(reason="not_loaded")
+        own: dict[str, list[str]] = dict(self.config_entry.options.get(CONF_REPOSITORY_BRANCHES, {}))
+        if user_input is not None:
+            patterns = _clean_patterns(user_input.get(CONF_BRANCHES, []))
+            if patterns:
+                own[node_id] = patterns
+            else:
+                own.pop(node_id, None)
+            return self.async_create_entry(data={**self.config_entry.options, CONF_REPOSITORY_BRANCHES: own})
+        return self.async_show_form(
+            step_id="branches_repository",
+            data_schema=probatio.Schema(
+                {probatio.Optional(CONF_BRANCHES, default=list(own.get(node_id, []))): _patterns_selector()}
+            ),
+            description_placeholders={"repository": repositories.get(node_id, node_id)},
+        )
+
+    def _followed_names(self) -> dict[str, str] | None:
+        """Return the followed repositories by node id, with their ``owner/name``.
+
+        Returns:
+            dict[str, str] | None: The names; ``None`` when the entry is not loaded.
+
+        """
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return None
+        runtime: RuntimeData = entry.runtime_data
+        snapshot = runtime.main.snapshot
+        names: dict[str, str] = {}
+        for node_id in entry.data.get(CONF_REPOSITORIES, []):
+            state = snapshot.repositories.get(node_id) if snapshot is not None else None
+            names[node_id] = state.repository.name_with_owner if state and state.repository else node_id
+        return names
 
     async def async_step_interval(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change the update interval of the main coordinator.
@@ -538,3 +640,28 @@ class GitHubRepositoriesOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="hidden_workflows_repository", data_schema=schema, description_placeholders={"repository": name}
         )
+
+
+def _patterns_selector() -> Any:  # pyright: ignore[reportUnknownParameterType]
+    """Return the selector of a list of branch patterns (free values: ``main``, ``release/*``, ``v*``, ``*``).
+
+    Returns:
+        Any: The selector (Home Assistant's ``SelectSelector`` is generic and untyped).
+
+    """
+    return SelectSelector(  # pyright: ignore[reportUnknownVariableType]
+        SelectSelectorConfig(options=[], multiple=True, custom_value=True)
+    )
+
+
+def _clean_patterns(values: list[str]) -> list[str]:
+    """Return the patterns without blanks or duplicates, in their order.
+
+    Args:
+        values (list[str]): The submitted values.
+
+    Returns:
+        list[str]: The patterns.
+
+    """
+    return list(dict.fromkeys(value.strip() for value in values if str(value).strip()))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from fnmatch import fnmatchcase
 import json
 import re
 from typing import TYPE_CHECKING, Any, cast
@@ -47,6 +48,8 @@ if TYPE_CHECKING:
 
 DEFAULT_API_URL = "https://api.github.com"
 MAIN_CHUNK_SIZE = 50
+# Runs read by the fallback call of one workflow when the watched branches are patterns.
+WATCHED_RUNS_PAGE = 30
 DOMAIN_PATTERN = re.compile(r"^[a-z0-9_]+$")
 HTTP_NOT_MODIFIED = 304
 
@@ -144,6 +147,37 @@ def _first_item(connection: Any) -> Item | None:
         url=node["url"],
         created_at=_optional_datetime(node.get("createdAt")),
     )
+
+
+def branch_matches(name: str | None, patterns: Sequence[str]) -> bool:
+    """Tell whether a branch or tag name matches one of the watched patterns.
+
+    Args:
+        name (str | None): The ``head_branch`` of a run.
+        patterns (Sequence[str]): ``fnmatch`` patterns, case-sensitive (``main``, ``release/*``, ``v*``, ``*``).
+
+    Returns:
+        bool: ``True`` on a match; a run without branch never matches.
+
+    """
+    return name is not None and any(fnmatchcase(name, pattern) for pattern in patterns)
+
+
+def _runs_params(branch: str | None, per_page: str) -> dict[str, str]:
+    """Return the query of a runs request.
+
+    Args:
+        branch (str | None): The branch GitHub filters on, or ``None`` for every branch and tag.
+        per_page (str): The page size.
+
+    Returns:
+        dict[str, str]: The parameters.
+
+    """
+    params = {"per_page": per_page, "exclude_pull_requests": "true"}
+    if branch is not None:
+        params["branch"] = branch
+    return params
 
 
 def _optional_datetime(value: Any) -> datetime | None:
@@ -400,6 +434,7 @@ def _parse_run(data: Mapping[str, Any]) -> WorkflowRun:
         conclusion=data.get("conclusion"),
         event=data["event"],
         head_sha=data["head_sha"],
+        head_branch=data.get("head_branch"),
         url=data["html_url"],
         created_at=parse_datetime(data["created_at"]),
         updated_at=parse_datetime(data["updated_at"]),
@@ -772,13 +807,20 @@ class GitHubClient:
         )
 
     async def async_get_branch_runs(
-        self, full_name: str, branch: str, *, etag: str | None = None
+        self,
+        full_name: str,
+        branch: str | None,
+        *,
+        patterns: Sequence[str] | None = None,
+        etag: str | None = None,
     ) -> Conditional[BranchRuns]:
-        """Return the latest run per workflow among the 100 most recent runs on a branch.
+        """Return the latest run per workflow among the 100 most recent runs of a branch, or of the watched branches.
 
         Args:
             full_name (str): ``owner/name`` of the repository.
-            branch (str): The default branch.
+            branch (str | None): One branch, filtered by GitHub; ``None`` for every branch and tag.
+            patterns (Sequence[str] | None): Branch or tag patterns (``fnmatch``: ``main``, ``release/*``, ``v*``,
+            ``*``) the runs must match, filtered here; ``None`` keeps every run of the page.
             etag (str | None): The ``ETag`` of the previous answer, for a conditional request.
 
         Returns:
@@ -791,7 +833,7 @@ class GitHubClient:
         response = await self._http.request(
             "GET",
             f"{self._repository_path(full_name)}/actions/runs",
-            params={"branch": branch, "per_page": "100", "exclude_pull_requests": "true"},
+            params=_runs_params(branch, "100"),
             etag=etag,
         )
         if response.status == HTTP_NOT_MODIFIED:
@@ -804,6 +846,8 @@ class GitHubClient:
             raise GitHubResponseError(msg) from err
         latest: dict[int, WorkflowRun] = {}
         for run in runs:
+            if patterns is not None and not branch_matches(run.head_branch, patterns):
+                continue
             current = latest.get(run.workflow_id)
             if current is None or (run.created_at, run.id) > (current.created_at, current.id):
                 latest[run.workflow_id] = run
@@ -811,15 +855,23 @@ class GitHubClient:
             value=BranchRuns(latest_by_workflow=latest, truncated=total > len(runs)), etag=response.etag, modified=True
         )
 
-    async def async_get_latest_workflow_run(
-        self, full_name: str, workflow_id: int, branch: str, *, etag: str | None = None
+    async def async_get_latest_workflow_run(  # pylint: disable=too-many-arguments
+        self,
+        full_name: str,
+        workflow_id: int,
+        branch: str | None,
+        *,
+        patterns: Sequence[str] | None = None,
+        etag: str | None = None,
     ) -> Conditional[WorkflowRun | None]:
-        """Return the latest run of one workflow on a branch.
+        """Return the latest run of one workflow on a branch, or on the watched branches.
 
         Args:
             full_name (str): ``owner/name`` of the repository.
             workflow_id (int): The workflow id.
-            branch (str): The default branch.
+            branch (str | None): One branch, filtered by GitHub; ``None`` for every branch and tag.
+            patterns (Sequence[str] | None): Branch or tag patterns the run must match, among its
+            ``WATCHED_RUNS_PAGE`` latest runs; ``None`` takes the latest run.
             etag (str | None): The ``ETag`` of the previous answer, for a conditional request.
 
         Returns:
@@ -833,14 +885,16 @@ class GitHubClient:
         response = await self._http.request(
             "GET",
             f"{self._repository_path(full_name)}/actions/workflows/{workflow_id}/runs",
-            params={"branch": branch, "per_page": "1", "exclude_pull_requests": "true"},
+            params=_runs_params(branch, "1" if patterns is None else str(WATCHED_RUNS_PAGE)),
             etag=etag,
         )
         if response.status == HTTP_NOT_MODIFIED:
             return Conditional(value=None, etag=response.etag, modified=False)
         try:
-            items = response.body["workflow_runs"]
-            run = _parse_run(items[0]) if items else None
+            runs = [_parse_run(item) for item in response.body["workflow_runs"]]
+            if patterns is not None:
+                runs = [run for run in runs if branch_matches(run.head_branch, patterns)]
+            run = runs[0] if runs else None
         except (KeyError, TypeError, ValueError, IndexError) as err:
             msg = "Malformed workflow runs answer"
             raise GitHubResponseError(msg) from err
