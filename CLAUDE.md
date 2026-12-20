@@ -43,10 +43,10 @@ Monitors the repositories of the GitHub account that owns a personal access toke
   | Repository unticked                      | its device and entities are removed                    |
   | Workflow hidden                          | its entity is removed                                  |
   | Repository no longer reachable on GitHub | entities unavailable and a Home Assistant repair issue |
-  | Workflow deleted on GitHub               | its entity is removed                                  |
-  | Domain or `manifest.json` gone           | its entity is removed                                  |
+  | Workflow deleted on GitHub               | entity unavailable, never removed: the user deletes it |
+  | Domain or `manifest.json` gone           | entity unavailable, never removed: the user deletes it |
 
-- **Removal guard**: a workflow or a domain is removed only when the API call **succeeded** and the item is absent from the answer. A network or rate-limit error never removes anything.
+- **Removal rule**: only a choice of the user removes something (repository unticked, workflow hidden). Nothing gone or failing on GitHub removes anything (errors, rate limits, deleted workflows, vanished domains, unreachable repositories): the entities become unavailable and the user deletes them if they want to.
 - **Answers to the architecture open questions** (details in `docs/architecture.md` §14): update interval 120 min by default, 15 min minimum, 24 h maximum; the whole analytics file is cached in its own Store, so a newly followed repository is resolved without a download; cached data shown up to 6 h (repositories, Actions) and 7 days (installations); `cancelled` and `action_required` are not failures in the global Actions status; nothing ticked and "follow new" off at creation; archived and forked repositories listed with a label, plus three sensors `repository_type` (source / fork / template / mirror), `archive_status` (active / archived) and `visibility` (public / private); repository device named `owner/name`; account sensors enabled by default; repair fix flow "stop following" for an unreachable repository.
 - **Translations**: English only in v1, but no user-facing string in Python: everything goes through `translations/en.json`, so a new language is a new file.
 - Domain `github_repositories`, repository `ha-github-repositories`. API client in `custom_components/github_repositories/github_client/`.
@@ -69,6 +69,6 @@ Not designed yet.
 
 ## Review points
 
-- No removal on an API error (removal guard above).
+- No removal for anything that happens on GitHub (removal rule above).
 - Rate-limit cost of a refresh with many repositories.
 - Entities keyed by node id, not repository name.

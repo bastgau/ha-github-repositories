@@ -82,7 +82,7 @@ async def test_removal_guard(
     config_entry: MockConfigEntry,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """A workflow is removed only after a successful list without it; an error never removes anything."""
+    """Nothing is removed on an error or when a workflow is deleted on GitHub: the entity becomes unavailable."""
     await setup(hass, config_entry)
     release = f"{REPO_ID}_workflow_2"
     assert entity_id(hass, release) is not None
@@ -98,14 +98,15 @@ async def test_removal_guard(
     await refresh(hass, freezer, timedelta(minutes=121))
     assert entity_id(hass, release) is not None
 
-    # A successful list without the workflow removes it.
+    # A workflow deleted on GitHub is not removed: its entity becomes unavailable, the user deletes it.
     mock_client.async_list_workflows.side_effect = None
     mock_client.async_list_workflows.return_value = Conditional(
         value=(make_workflow(1, "CI"),), etag='"w2"', modified=True
     )
     await refresh(hass, freezer, timedelta(minutes=121))
-    assert entity_id(hass, release) is None
-    assert entity_id(hass, f"{REPO_ID}_workflow_1") is not None
+    assert entity_id(hass, release) is not None
+    assert hass.states.get(entity_id(hass, release)).state == STATE_UNAVAILABLE
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
 
 
 async def test_unreachable_repository(

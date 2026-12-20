@@ -438,8 +438,8 @@ Because each per-repository part of the snapshot is replaced only by a successfu
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
 | Repository unticked                            | reconfigure → reload → `async_sync_registries` removes the device       |
 | Workflow hidden                                | options → reload → removes the entity                                   |
-| Workflow deleted on GitHub                     | successful workflows list without it → removed after the refresh        |
-| Domain or `manifest.json` gone                 | successful domains answer without it → removed after the daily refresh  |
+| Workflow deleted on GitHub                     | entity unavailable, never removed (user decision, §15.14)               |
+| Domain or `manifest.json` gone                 | entity unavailable, never removed (user decision, §15.14)               |
 | Domain no longer in `custom_integrations.json` | successful download without it → removed (rule "created only if a key") |
 | Repository unreachable                         | entities unavailable, repair issue; nothing removed                     |
 
@@ -513,7 +513,7 @@ Coverage floor 95 % in each scope (`scripts/test`).
 - Staleness: entities available with a failed refresh before the max age, unavailable after it (timer fires without another refresh).
 - Main refresh: partial unreachable repository (issue created, entities unavailable, nothing removed; issue removed on recovery); `FORBIDDEN` → `missing_permission`; Actions failure for one repository keeps its entities; `304` keeps previous Actions state; rate limit → `UpdateFailed` with `retry_after` and snapshot unchanged; rename updates the device name and URL.
 - Follow new repositories: new repository added to data and seen, entities added dynamically, daily refresh requested; an unticked (seen) repository never comes back; option off → no listing call.
-- Removal guard: workflow absent after a successful list → removed; after a failed list → kept; `ActionsState is None` → nothing removed; domain absent after successful daily refresh → removed; manifest parse failure or analytics failure → kept.
+- Removal rule: a workflow deleted on GitHub, a failed list, a rate limit → entity kept (unavailable when its item is gone); a hidden workflow → removed.
 - Daily coordinator: fresh cache → no call; whole analytics file saved in its Store and reused for a newly followed repository without a download; analytics failure keeps the cached file; installations sensor only for domains that are analytics keys.
 - Entities: states, attributes, 255-character truncation, enum mapping including unknown values → `None`, global status precedence, `versions` unrecorded.
 - Diagnostics: snapshot test with redaction.
@@ -567,3 +567,4 @@ Small fixes made by ha-developer against the design above, each the smallest cha
 11. **Repair issue `repository_unreachable` (§8.3)**: raised only when GitHub answers `NOT_FOUND`. A transient `ERROR` on one repository only makes its entities unavailable.
 12. **Diagnostics (§10)**: the integration domains found in each repository are replaced by their count, and the installation totals per domain are dropped: a domain usually reveals the name of a private project.
 13. **Follow new repositories (§5.2)**: the followed and seen lists are re-read from the entry just before writing, so a reconfigure submitted during the refresh is never overwritten.
+14. **No removal for what happens on GitHub (user decision, after review)**: a workflow deleted on GitHub and a domain gone from the manifests or from the analytics file no longer remove their entity. The entity stays in the registry and becomes unavailable (after a restart it is no longer provided by the integration); the user deletes it from Home Assistant, whose `config/entity_registry/remove` command accepts any registry entry (checked in 2026.11.2). Only the user's choices remove something: an unticked repository (device and entities) and a hidden workflow (its entity, and the global status when every workflow is hidden).
