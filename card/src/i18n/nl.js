@@ -63,5 +63,5 @@ export default [
   "domein: {name}",
   "Mislukte workflow: {names}",
   "Open pull requests: {n}",
-  "GitHub geeft deze repository niet meer terug (verwijderd, of het token heeft geen toegang meer)",
+  "GitHub geeft de repository {repository} niet meer terug (verwijderd, of het token heeft geen toegang meer)",
 ];

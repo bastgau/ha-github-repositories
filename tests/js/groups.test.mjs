@@ -173,19 +173,51 @@ test("an unfolded repository needing attention says what to check, with links", 
       "dev_parcel",
       "actions_status",
       "on",
-      { failing_workflows: ["Test", "Release"] },
+      {
+        failing_workflows: ["Test", "Release"],
+        failing_runs: [
+          {
+            name: "Test",
+            url: "https://github.com/octocat/ha-parcel/actions/runs/11",
+          },
+          {
+            name: "Release",
+            url: "https://github.com/octocat/ha-parcel/actions/runs/12",
+          },
+        ],
+      },
     ],
   });
   const { card } = render({}, h);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /class="attention-note"/);
   card._action("repo", "dev_parcel");
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /Failed workflow: Test, Release/);
-  assert.match(html, /Open pull requests: 1/);
+  // Each failed workflow opens its failed run; the number of pull requests opens their list.
   assert.match(
     html,
-    /href="https:\/\/github\.com\/octocat\/ha-parcel\/actions"/,
+    /Failed workflow: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/actions\/runs\/11"[^>]*>Test<\/a>, <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/actions\/runs\/12"[^>]*>Release<\/a>/,
   );
-  assert.match(html, /href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"/);
+  assert.match(
+    html,
+    /Open pull requests: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/pulls"[^>]*>1<\/a>/,
+  );
   assert.doesNotMatch(html, /no longer returns/);
+});
+
+test("an unreachable repository links its name in the note", () => {
+  store.clear();
+  const h = withEntities({
+    "binary_sensor.octocat_ha_parcel_needs_attention": [
+      "dev_parcel",
+      "needs_attention",
+      "on",
+      { reasons: ["unreachable"] },
+    ],
+  });
+  const { card } = render({}, h);
+  card._action("repo", "dev_parcel");
+  assert.match(
+    card.shadowRoot.innerHTML,
+    /GitHub no longer returns the repository <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel"[^>]*>octocat\/ha-parcel<\/a> \(deleted/,
+  );
 });

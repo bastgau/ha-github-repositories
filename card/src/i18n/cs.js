@@ -63,5 +63,5 @@ export default [
   "doména: {name}",
   "Neúspěšný workflow: {names}",
   "Otevřené pull requesty: {n}",
-  "GitHub už tento repozitář nevrací (smazán, nebo token ztratil přístup)",
+  "GitHub už nevrací repozitář {repository} (smazán, nebo token ztratil přístup)",
 ];

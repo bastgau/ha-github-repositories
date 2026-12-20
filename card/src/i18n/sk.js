@@ -63,5 +63,5 @@ export default [
   "doména: {name}",
   "Neúspešný workflow: {names}",
   "Otvorené pull requesty: {n}",
-  "GitHub už nevracia tento repozitár (odstránený, alebo token stratil prístup)",
+  "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
 ];

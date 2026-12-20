@@ -78,6 +78,7 @@ async def test_setup_creates_sensors(
     assert attention.attributes["reasons"] == ["ci_failure"]
     assert status.attributes["device_class"] == "problem"
     assert status.attributes["failing_workflows"] == ["Release"]
+    assert status.attributes["failing_runs"] == [{"name": "Release", "url": "https://github.com/r"}]
 
     installations = hass.states.get(entity_id(hass, f"{REPO_ID}_installations_alpha"))
     assert installations.state == "12"
