@@ -218,6 +218,7 @@ const KEYS = [
   "attention_unreachable",
   // Editor: texts removed from the repository names shown
   "name_strip",
+  "attention_issues",
 ];
 
 const TRANSLATIONS = {
@@ -287,6 +288,7 @@ const TRANSLATIONS = {
     "Open pull requests: {n}",
     "GitHub no longer returns the repository {repository} (deleted, or the token lost access to it)",
     "Texts to remove from the names (for example owner/)",
+    "Open issues: {n}",
   ],
   fr: [
     "Étoiles",
@@ -354,6 +356,7 @@ const TRANSLATIONS = {
     "Pull requests ouvertes : {n}",
     "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
     "Textes à retirer des noms (par exemple owner/)",
+    "Issues ouvertes : {n}",
   ],
   de: [
     "Sterne",
@@ -421,6 +424,7 @@ const TRANSLATIONS = {
     "Offene Pull Requests: {n}",
     "GitHub liefert das Repository {repository} nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
     "Aus den Namen zu entfernende Texte (zum Beispiel owner/)",
+    "Offene Issues: {n}",
   ],
   es: [
     "Estrellas",
@@ -488,6 +492,7 @@ const TRANSLATIONS = {
     "Pull requests abiertas: {n}",
     "GitHub ya no devuelve el repositorio {repository} (eliminado, o el token perdió el acceso)",
     "Textos que quitar de los nombres (por ejemplo owner/)",
+    "Issues abiertas: {n}",
   ],
   sr: [
     "Звездице",
@@ -555,6 +560,7 @@ const TRANSLATIONS = {
     "Отворени захтеви за спајање: {n}",
     "GitHub више не враћа репозиторијум {repository} (обрисан, или је токен изгубио приступ)",
     "Текстови који се уклањају из имена (на пример owner/)",
+    "Отворени проблеми: {n}",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -622,6 +628,7 @@ const TRANSLATIONS = {
     "Otvoreni zahtevi za spajanje: {n}",
     "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
     "Tekstovi koji se uklanjaju iz imena (na primer owner/)",
+    "Otvoreni problemi: {n}",
   ],
   it: [
     "Stelle",
@@ -689,6 +696,7 @@ const TRANSLATIONS = {
     "Pull request aperte: {n}",
     "GitHub non restituisce più il repository {repository} (eliminato, o il token non vi ha più accesso)",
     "Testi da togliere dai nomi (per esempio owner/)",
+    "Issue aperte: {n}",
   ],
   nl: [
     "Sterren",
@@ -756,6 +764,7 @@ const TRANSLATIONS = {
     "Open pull requests: {n}",
     "GitHub geeft de repository {repository} niet meer terug (verwijderd, of het token heeft geen toegang meer)",
     "Teksten die uit de namen worden verwijderd (bijvoorbeeld owner/)",
+    "Open issues: {n}",
   ],
   pt: [
     "Estrelas",
@@ -823,6 +832,7 @@ const TRANSLATIONS = {
     "Pull requests abertos: {n}",
     "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
     "Textos a retirar dos nomes (por exemplo owner/)",
+    "Issues abertas: {n}",
   ],
   pl: [
     "Gwiazdki",
@@ -890,6 +900,7 @@ const TRANSLATIONS = {
     "Otwarte pull requesty: {n}",
     "GitHub nie zwraca już repozytorium {repository} (usunięte lub token stracił dostęp)",
     "Teksty do usunięcia z nazw (na przykład owner/)",
+    "Otwarte zgłoszenia: {n}",
   ],
   ro: [
     "Stele",
@@ -957,6 +968,7 @@ const TRANSLATIONS = {
     "Pull requests deschise: {n}",
     "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
     "Texte de eliminat din nume (de exemplu owner/)",
+    "Issues deschise: {n}",
   ],
   da: [
     "Stjerner",
@@ -1024,6 +1036,7 @@ const TRANSLATIONS = {
     "Åbne pull requests: {n}",
     "GitHub returnerer ikke længere repositoriet {repository} (slettet, eller tokenet har mistet adgangen)",
     "Tekster, der fjernes fra navnene (for eksempel owner/)",
+    "Åbne issues: {n}",
   ],
   sv: [
     "Stjärnor",
@@ -1091,6 +1104,7 @@ const TRANSLATIONS = {
     "Öppna pull requests: {n}",
     "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
     "Texter som tas bort från namnen (till exempel owner/)",
+    "Öppna ärenden: {n}",
   ],
   bg: [
     "Звезди",
@@ -1158,6 +1172,7 @@ const TRANSLATIONS = {
     "Отворени заявки за изтегляне: {n}",
     "GitHub вече не връща хранилището {repository} (изтрито или токенът е загубил достъп)",
     "Текстове за премахване от имената (например owner/)",
+    "Отворени проблеми: {n}",
   ],
   ru: [
     "Звёзды",
@@ -1225,6 +1240,7 @@ const TRANSLATIONS = {
     "Открытые пул-реквесты: {n}",
     "GitHub больше не возвращает репозиторий {repository} (удалён, или токен потерял доступ)",
     "Текст, удаляемый из названий (например owner/)",
+    "Открытые задачи: {n}",
   ],
   uk: [
     "Зірки",
@@ -1292,6 +1308,7 @@ const TRANSLATIONS = {
     "Відкриті пул-реквести: {n}",
     "GitHub більше не повертає репозиторій {repository} (видалено, або токен втратив доступ)",
     "Текст, що видаляється з назв (наприклад owner/)",
+    "Відкриті задачі: {n}",
   ],
   hu: [
     "Csillagok",
@@ -1359,6 +1376,7 @@ const TRANSLATIONS = {
     "Nyitott pull requestek: {n}",
     "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
     "A nevekből eltávolítandó szövegek (például owner/)",
+    "Nyitott issue-k: {n}",
   ],
   sk: [
     "Hviezdičky",
@@ -1426,6 +1444,7 @@ const TRANSLATIONS = {
     "Otvorené pull requesty: {n}",
     "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
     "Texty na odstránenie z názvov (napríklad owner/)",
+    "Otvorené issues: {n}",
   ],
   cs: [
     "Hvězdičky",
@@ -1493,6 +1512,7 @@ const TRANSLATIONS = {
     "Otevřené pull requesty: {n}",
     "GitHub už nevrací repozitář {repository} (smazán, nebo token ztratil přístup)",
     "Texty k odstranění z názvů (například owner/)",
+    "Otevřené issues: {n}",
   ],
   sl: [
     "Zvezdice",
@@ -1560,6 +1580,7 @@ const TRANSLATIONS = {
     "Odprte zahteve za združitev: {n}",
     "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
     "Besedila, odstranjena iz imen (na primer owner/)",
+    "Odprte zadeve: {n}",
   ],
   lv: [
     "Zvaigznes",
@@ -1627,6 +1648,7 @@ const TRANSLATIONS = {
     "Atvērtie pull pieprasījumi: {n}",
     "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
     "No nosaukumiem noņemamie teksti (piemēram, owner/)",
+    "Atvērtās problēmas: {n}",
   ],
   el: [
     "Αστέρια",
@@ -1694,6 +1716,7 @@ const TRANSLATIONS = {
     "Ανοιχτά pull requests: {n}",
     "Το GitHub δεν επιστρέφει πλέον το αποθετήριο {repository} (διαγράφηκε ή το token έχασε την πρόσβαση)",
     "Κείμενα προς αφαίρεση από τα ονόματα (για παράδειγμα owner/)",
+    "Ανοιχτά issues: {n}",
   ],
 };
 
@@ -3085,8 +3108,22 @@ class GitHubCard extends GitHubBase {
         .join(", ");
       lines.push(this._withLinks("attention_ci", { names: names || "?" }));
     }
+    if (reasons.includes("open_issues")) {
+      // Those needing attention (an ignored label leaves an issue out), else every open issue.
+      const n = s.attributes?.open_issues ?? this._num(r.s.issues_count);
+      lines.push(
+        this._withLinks("attention_issues", {
+          n: this._anchor(
+            n === null || n === undefined
+              ? "?"
+              : fmtFull(Number(n), this._loc()),
+            base ? `${base}/issues` : "",
+          ),
+        }),
+      );
+    }
     if (reasons.includes("open_pull_requests")) {
-      const n = this._num(r.s.pulls_count);
+      const n = s.attributes?.open_pull_requests ?? this._num(r.s.pulls_count);
       lines.push(
         this._withLinks("attention_prs", {
           n: this._anchor(

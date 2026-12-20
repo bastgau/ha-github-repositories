@@ -65,4 +65,5 @@ export default [
   "Otvoreni zahtevi za spajanje: {n}",
   "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
   "Tekstovi koji se uklanjaju iz imena (na primer owner/)",
+  "Otvoreni problemi: {n}",
 ];

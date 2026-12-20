@@ -68,6 +68,13 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
         totalCount
         nodes {{ title number url createdAt }}
       }}
+      # Labels of the open issues and pull requests (the 50 newest), to leave out those the user ignores.
+      openIssueLabels: issues(first: 50, states: OPEN, orderBy: {{ field: CREATED_AT, direction: DESC }}) {{
+        nodes {{ labels(first: 10) {{ nodes {{ name }} }} }}
+      }}
+      openPullRequestLabels: pullRequests(first: 50, states: OPEN, orderBy: {{ field: CREATED_AT, direction: DESC }}) {{
+        nodes {{ labels(first: 10) {{ nodes {{ name }} }} }}
+      }}
       # Latest activity: the most recently updated issue, pull request and discussion, open or closed. Their
       # updatedAt moves with a comment, a close or a merge.
       updatedIssue: issues(first: 1, orderBy: {{ field: UPDATED_AT, direction: DESC }}) {{ nodes {{ updatedAt url }} }}

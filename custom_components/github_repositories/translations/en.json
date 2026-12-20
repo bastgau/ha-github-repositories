@@ -91,6 +91,13 @@
           "hidden_workflows": "Hidden workflows"
         }
       },
+      "ignored_labels": {
+        "title": "Labels to ignore",
+        "description": "An open issue or pull request carrying one of these labels never makes its repository need attention (case ignored). Default: no-attention. Empty: every open issue and pull request counts.",
+        "data": {
+          "ignored_labels": "Labels"
+        }
+      },
       "init": {
         "title": "Options",
         "menu_options": {
@@ -99,7 +106,8 @@
           "branches": "Branches to watch",
           "branches_repository_choice": "Branches to watch for one repository",
           "save": "Save and close",
-          "hidden_workflows_everywhere": "Workflows to hide in every repository"
+          "hidden_workflows_everywhere": "Workflows to hide in every repository",
+          "ignored_labels": "Labels to ignore"
         },
         "description": "Change the options below, then choose \"Save and close\" to store them all at once."
       },
@@ -150,6 +158,12 @@
       "needs_attention": {
         "name": "Needs attention",
         "state_attributes": {
+          "open_issues": {
+            "name": "Open issues needing attention"
+          },
+          "open_pull_requests": {
+            "name": "Open pull requests needing attention"
+          },
           "reasons": {
             "name": "Reasons"
           }

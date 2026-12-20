@@ -24,6 +24,7 @@ from .const import (
     CONF_FOLLOW_NEW,
     CONF_HIDDEN_WORKFLOW_FILES,
     CONF_HIDDEN_WORKFLOWS,
+    CONF_IGNORED_LABELS,
     CONF_REPOSITORIES,
     CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
@@ -31,6 +32,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DAILY_INTERVAL,
     DAILY_MAX_AGE,
+    DEFAULT_IGNORED_LABELS,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     LOGGER,
@@ -108,6 +110,19 @@ def _ids(values: Iterable[Any]) -> set[int]:
 
     """
     return {int(value) for value in values if str(value).isdigit()}
+
+
+def ignored_labels(entry: ConfigEntry[Any]) -> tuple[str, ...]:
+    """Return the labels of the issues and pull requests that never make a repository need attention.
+
+    Args:
+        entry (ConfigEntry[Any]): The config entry.
+
+    Returns:
+        tuple[str, ...]: The labels; ``no-attention`` until the option is set.
+
+    """
+    return tuple(entry.options.get(CONF_IGNORED_LABELS, DEFAULT_IGNORED_LABELS))
 
 
 def hidden_workflows(entry: ConfigEntry[Any], node_id: str, workflows: Iterable[Workflow] = ()) -> set[int]:

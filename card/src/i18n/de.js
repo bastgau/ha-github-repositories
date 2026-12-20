@@ -65,4 +65,5 @@ export default [
   "Offene Pull Requests: {n}",
   "GitHub liefert das Repository {repository} nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
   "Aus den Namen zu entfernende Texte (zum Beispiel owner/)",
+  "Offene Issues: {n}",
 ];

@@ -233,16 +233,18 @@ When Issues or Discussions are turned off in the repository settings on GitHub, 
 #### - Needs attention
 
 **Name:** binary_sensor.<owner>\_<repository>\_needs_attention  
-**Description:** A problem sensor, **on** when the repository needs attention: the latest run of a followed workflow failed, a pull request is open, or GitHub no longer returns the repository. Unlike the other entities of the repository, it stays available when GitHub no longer returns it, to say so; it is unavailable only when the data itself is too old.  
+**Description:** A problem sensor, **on** when the repository needs attention: the latest run of a followed workflow failed, an issue or a pull request is open (unless it carries an ignored label, `no-attention` by default: **Labels to ignore** in the options), or GitHub no longer returns the repository. Unlike the other entities of the repository, it stays available when GitHub no longer returns it, to say so; it is unavailable only when the data itself is too old.  
 **Attributes:**
 
 ```json
 {
-  "reasons": ["ci_failure", "open_pull_requests"]
+  "reasons": ["ci_failure", "open_pull_requests"],
+  "open_issues": 0,
+  "open_pull_requests": 2
 }
 ```
 
-`reasons` lists `unreachable`, `ci_failure` and `open_pull_requests`.
+`reasons` lists `unreachable`, `ci_failure`, `open_issues` and `open_pull_requests`; `open_issues` and `open_pull_requests` count those without an ignored label.
 
 </details>
 

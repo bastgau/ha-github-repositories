@@ -65,4 +65,5 @@ export default [
   "Otvorené pull requesty: {n}",
   "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
   "Texty na odstránenie z názvov (napríklad owner/)",
+  "Otvorené issues: {n}",
 ];

@@ -15,6 +15,9 @@ CONF_HIDDEN_WORKFLOWS: Final = "hidden_workflows"
 # Workflows hidden in every repository, by file (".github/workflows/x.yml"), and per repository the ids shown again.
 CONF_HIDDEN_WORKFLOW_FILES: Final = "hidden_workflow_files"
 CONF_SHOWN_WORKFLOWS: Final = "shown_workflows"
+# Labels of the issues and pull requests that never make a repository need attention.
+CONF_IGNORED_LABELS: Final = "ignored_labels"
+DEFAULT_IGNORED_LABELS: Final = ("no-attention",)
 # Watched branches: a list of patterns for every repository, and per repository a list that replaces it.
 CONF_BRANCHES: Final = "branches"
 CONF_REPOSITORY_BRANCHES: Final = "repository_branches"

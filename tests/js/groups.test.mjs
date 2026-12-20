@@ -260,3 +260,23 @@ test("the logo opens the repository, without a link on the right; the header cou
   assert.match(html, /Issues: 2\.6K/);
   assert.match(html, /Pull requests: 643/);
 });
+
+test("open issues needing attention are listed and link to the issues", () => {
+  store.clear();
+  const h = withEntities({
+    "binary_sensor.octocat_ha_parcel_needs_attention": [
+      "dev_parcel",
+      "needs_attention",
+      "on",
+      { reasons: ["open_issues"], open_issues: 2, open_pull_requests: 0 },
+    ],
+  });
+  const { card } = render({}, h);
+  card._action("repo", "dev_parcel");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(
+    html,
+    /Open issues: <a class="inline" href="https:\/\/github\.com\/octocat\/ha-parcel\/issues"[^>]*>2<\/a>/,
+  );
+  assert.doesNotMatch(html, /Open pull requests:/);
+});

@@ -514,6 +514,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
         has_discussions_enabled (bool): Discussions are enabled in the repository settings.
         latest_activity (Activity | None): The most recent of the latest commit, release, tag, created and updated
         issue, pull request and discussion; ``None`` when none has a date.
+        open_issue_labels (tuple[tuple[str, ...], ...]): Labels of each of the 50 newest open issues.
+        open_pull_request_labels (tuple[tuple[str, ...], ...]): Labels of each of the 50 newest open pull requests.
 
     """
 
@@ -534,6 +536,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
     has_issues_enabled: bool = True
     has_discussions_enabled: bool = True
     latest_activity: Activity | None = None
+    open_issue_labels: tuple[tuple[str, ...], ...] = ()
+    open_pull_request_labels: tuple[tuple[str, ...], ...] = ()
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -566,6 +570,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
             has_issues_enabled=bool(data.get("has_issues_enabled", True)),
             has_discussions_enabled=bool(data.get("has_discussions_enabled", True)),
             latest_activity=_optional(data.get("latest_activity"), Activity.from_dict),
+            open_issue_labels=tuple(tuple(labels) for labels in data.get("open_issue_labels", ())),
+            open_pull_request_labels=tuple(tuple(labels) for labels in data.get("open_pull_request_labels", ())),
         )
 
 

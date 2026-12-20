@@ -12,7 +12,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass, Bina
 from homeassistant.core import HomeAssistant, callback
 
 from .actions import FAILURE_STATES, RUNNING_STATES, workflow_state
-from .coordinator import followed_repositories, hidden_workflows
+from .coordinator import followed_repositories, hidden_workflows, ignored_labels
 from .entity import RepositoryEntity
 
 if TYPE_CHECKING:
@@ -310,7 +310,7 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
 
 class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):
-    """On when a repository needs attention: a failed workflow, an open pull request, or the repository unreachable.
+    """On when a repository needs attention: a failed workflow, an open issue or pull request, or the repository unreachable.
 
     Unlike the other entities of a repository, it stays available while GitHub does not return the repository, so
     that it can say so; it is unavailable only when the data itself is too old.
@@ -355,9 +355,28 @@ class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):
                 if workflow.id not in hidden
             ):
                 reasons.append("ci_failure")
-        if state.repository is not None and state.repository.open_pull_requests > 0:
-            reasons.append("open_pull_requests")
+        repository = state.repository
+        if repository is not None:
+            if self._counted(repository.open_issues, repository.open_issue_labels):
+                reasons.append("open_issues")
+            if self._counted(repository.open_pull_requests, repository.open_pull_request_labels):
+                reasons.append("open_pull_requests")
         return reasons
+
+    def _counted(self, total: int, labels: tuple[tuple[str, ...], ...]) -> int:
+        """Count the open issues or pull requests that need attention: those without an ignored label.
+
+        Args:
+            total (int): How many are open.
+            labels (tuple[tuple[str, ...], ...]): The labels of the newest of them (at most 50); the others count.
+
+        Returns:
+            int: How many need attention.
+
+        """
+        ignored = {label.casefold() for label in ignored_labels(self.coordinator.config_entry)}
+        kept = sum(1 for item in labels if not ignored & {label.casefold() for label in item})
+        return kept + max(total - len(labels), 0)
 
     @property
     @override
@@ -390,7 +409,19 @@ class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):
             dict[str, Any]: The ``reasons`` list.
 
         """
-        return {"reasons": self._reasons()}
+        state = self.repository_state
+        repository = state.repository if state is not None else None
+        return {
+            "reasons": self._reasons(),
+            "open_issues": (
+                self._counted(repository.open_issues, repository.open_issue_labels) if repository else None
+            ),
+            "open_pull_requests": (
+                self._counted(repository.open_pull_requests, repository.open_pull_request_labels)
+                if repository
+                else None
+            ),
+        }
 
 
 async def async_setup_entry(
