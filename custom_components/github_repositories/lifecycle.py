@@ -77,14 +77,14 @@ def _is_justified(entry: GitHubRepositoriesConfigEntry, node_id: str, suffix: st
         bool: ``False`` when the entity must be removed.
 
     """
-    hidden_ids = hidden_workflows(entry, node_id)
+    main = entry.runtime_data.main.snapshot
+    state = main.repositories.get(node_id) if main is not None else None
+    actions = state.actions if state is not None else None
+    hidden_ids = hidden_workflows(entry, node_id, actions.workflows if actions is not None else ())
     if suffix.startswith("workflow_"):
         return suffix.removeprefix("workflow_") not in {str(workflow) for workflow in hidden_ids}
 
     if suffix == "actions_status":
-        main = entry.runtime_data.main.snapshot
-        state = main.repositories.get(node_id) if main is not None else None
-        actions = state.actions if state is not None else None
         if actions is None or not actions.workflows:
             return True
         return any(workflow.id not in hidden_ids for workflow in actions.workflows)

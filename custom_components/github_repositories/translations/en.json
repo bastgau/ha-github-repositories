@@ -77,9 +77,16 @@
           "repository": "Repository"
         }
       },
+      "hidden_workflows_everywhere": {
+        "title": "Workflows to hide in every repository",
+        "description": "Workflow files found in several repositories, with the number of repositories. A ticked file is hidden in every repository, including the repositories followed later. It can be shown again for one repository in \"Workflows to hide for one repository\".",
+        "data": {
+          "hidden_workflow_files": "Workflows"
+        }
+      },
       "hidden_workflows_repository": {
         "title": "Workflows to hide",
-        "description": "Ticked workflows of {repository} get no entity and do not count in its GitHub Actions status. New workflows are followed by default.",
+        "description": "Ticked workflows of {repository} get no entity and do not count in its GitHub Actions status. New workflows are followed by default. A workflow hidden in every repository is ticked: untick it to show it again for this repository only.",
         "data": {
           "hidden_workflows": "Hidden workflows"
         }
@@ -88,10 +95,11 @@
         "title": "Options",
         "menu_options": {
           "interval": "Update interval",
-          "hidden_workflows": "Workflows to hide",
+          "hidden_workflows": "Workflows to hide for one repository",
           "branches": "Branches to watch",
           "branches_repository_choice": "Branches to watch for one repository",
-          "save": "Save and close"
+          "save": "Save and close",
+          "hidden_workflows_everywhere": "Workflows to hide in every repository"
         },
         "description": "Change the options below, then choose \"Save and close\" to store them all at once."
       },
@@ -107,7 +115,8 @@
     },
     "abort": {
       "not_loaded": "The integration must be loaded to edit the workflows.",
-      "no_workflows": "No followed repository has GitHub Actions workflows yet."
+      "no_workflows": "No followed repository has GitHub Actions workflows yet.",
+      "no_common_workflows": "No workflow file is found in several followed repositories yet."
     }
   },
   "selector": {

@@ -77,7 +77,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         actions = self.actions
         if actions is None:
             return []
-        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
+        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id, actions.workflows)
         return [
             (workflow.name, workflow_state(actions.latest_runs.get(workflow.id)))
             for workflow in actions.workflows
@@ -145,7 +145,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         actions = self.actions
         if actions is None:
             return []
-        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
+        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id, actions.workflows)
         runs: list[dict[str, str]] = []
         for workflow in actions.workflows:
             run = actions.latest_runs.get(workflow.id)
@@ -348,7 +348,7 @@ class NeedsAttentionBinarySensor(RepositoryEntity, BinarySensorEntity):
             return ["unreachable"]
         reasons: list[str] = []
         if state.actions is not None:
-            hidden = hidden_workflows(self.coordinator.config_entry, self.node_id)
+            hidden = hidden_workflows(self.coordinator.config_entry, self.node_id, state.actions.workflows)
             if any(
                 workflow_state(state.actions.latest_runs.get(workflow.id)) in FAILURE_STATES
                 for workflow in state.actions.workflows
@@ -425,7 +425,7 @@ async def async_setup_entry(
             candidates.append(NeedsAttentionBinarySensor(main, node_id))
             if state.actions is None:
                 continue
-            hidden = hidden_workflows(entry, node_id)
+            hidden = hidden_workflows(entry, node_id, state.actions.workflows)
             workflows = [workflow for workflow in state.actions.workflows if workflow.id not in hidden]
             candidates.extend(WorkflowProblemBinarySensor(main, node_id, workflow) for workflow in workflows)
             if workflows:
