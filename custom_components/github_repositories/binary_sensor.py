@@ -136,7 +136,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
 
 class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
-    """On when the latest run of a workflow on the default branch failed (``failure``, ``timed_out``, ``startup_failure``).
+    """On when the latest run of a workflow on the watched branches failed (``failure``, ``timed_out``...).
 
     Named "Action <workflow>" (entity id ``binary_sensor.<owner>_<repository>_action_<workflow>``); the name follows a
     rename of the workflow on GitHub, the entity id stays.
@@ -191,7 +191,7 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
 
     @property
     def latest_run(self) -> WorkflowRun | None:
-        """The latest run of the workflow on the default branch.
+        """The latest run of the workflow on the watched branches.
 
         Returns:
             WorkflowRun | None: The run, or ``None``.
@@ -252,7 +252,7 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
     @property
     @override
     def is_on(self) -> bool:
-        """Whether the latest run on the default branch failed.
+        """Whether the latest run on the watched branches failed.
 
         Returns:
             bool: ``True`` for ``failure``, ``timed_out`` or ``startup_failure``.
@@ -273,6 +273,7 @@ class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         run = self.latest_run
         return {
             "status": workflow_state(run),
+            "branch": run.head_branch if run else None,
             "workflow_url": self._workflow_page(workflow),
             "workflow_path": workflow.path if workflow else None,
             "workflow_state": workflow.state if workflow else None,

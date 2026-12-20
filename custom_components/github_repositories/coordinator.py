@@ -20,9 +20,11 @@ from .const import (
     ACTIONS_ERROR_PERMISSION,
     ACTIONS_ERROR_RESPONSE,
     ANALYTICS_MAX_CACHE_AGE,
+    CONF_BRANCHES,
     CONF_FOLLOW_NEW,
     CONF_HIDDEN_WORKFLOWS,
     CONF_REPOSITORIES,
+    CONF_REPOSITORY_BRANCHES,
     CONF_SEEN_REPOSITORIES,
     CONF_UPDATE_INTERVAL,
     DAILY_INTERVAL,
@@ -104,6 +106,22 @@ def hidden_workflows(entry: ConfigEntry[Any], node_id: str) -> set[int]:
     """
     hidden: dict[str, list[str]] = entry.options.get(CONF_HIDDEN_WORKFLOWS, {})
     return {int(workflow_id) for workflow_id in hidden.get(node_id, []) if str(workflow_id).isdigit()}
+
+
+def watched_branches(entry: ConfigEntry[Any], node_id: str) -> tuple[str, ...]:
+    """Return the branch patterns watched for the GitHub Actions of a repository.
+
+    Args:
+        entry (ConfigEntry[Any]): The config entry.
+        node_id (str): The repository node id.
+
+    Returns:
+        tuple[str, ...]: The repository's own list when set, else the global one; empty for the default branch.
+
+    """
+    own: dict[str, list[str]] = entry.options.get(CONF_REPOSITORY_BRANCHES, {})
+    patterns = own.get(node_id) or entry.options.get(CONF_BRANCHES, [])
+    return tuple(dict.fromkeys(str(p).strip() for p in patterns if str(p).strip()))
 
 
 async def _translate_errors[T](call: Callable[[], Awaitable[T]]) -> T:
@@ -282,7 +300,11 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
                 repositories={key: value for key, value in snapshot.repositories.items() if key in followed},
             )
             age = now - snapshot.fetched_at
-            if timedelta(0) <= age < self.configured_interval and followed <= snapshot.repositories.keys():
+            if (
+                timedelta(0) <= age < self.configured_interval
+                and followed <= snapshot.repositories.keys()
+                and self._branches_unchanged(snapshot)
+            ):
                 # The first refresh happens at fetched_at + interval, not now + interval.
                 self.update_interval = self.configured_interval - age
                 self.async_set_updated_data(snapshot)
@@ -339,7 +361,12 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
                 )
                 if answer.default_branch:
                     tasks[node_id] = asyncio.create_task(
-                        self._async_fetch_actions(answer, answer.default_branch, prev.actions if prev else None)
+                        self._async_fetch_actions(
+                            answer,
+                            answer.default_branch,
+                            watched_branches(self.config_entry, node_id),
+                            prev.actions if prev else None,
+                        )
                     )
             else:
                 states[node_id] = RepositoryState(
@@ -405,26 +432,54 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
             )
         return ids, dict(extra.repositories)
 
+    def _branches_unchanged(self, snapshot: MainSnapshot) -> bool:
+        """Tell whether the cached GitHub Actions were read for the branches watched now.
+
+        Args:
+            snapshot (MainSnapshot): The cached snapshot.
+
+        Returns:
+            bool: ``False`` when the watched branches of a repository changed since (option edited): refresh at once.
+
+        """
+        return all(
+            state.actions is None or state.actions.branches == watched_branches(self.config_entry, node_id)
+            for node_id, state in snapshot.repositories.items()
+        )
+
     async def _async_fetch_actions(  # pylint: disable=too-many-locals
-        self, repository: Repository, branch: str, prev: ActionsState | None
+        self, repository: Repository, default_branch: str, branches: tuple[str, ...], prev: ActionsState | None
     ) -> ActionsState:
         """Fetch the GitHub Actions state of one repository with conditional requests.
 
         Args:
             repository (Repository): The repository, as answered by this refresh.
-            branch (str): Its default branch.
-            prev (ActionsState | None): The previous state, whose ETags are sent.
+            default_branch (str): Its default branch, watched when ``branches`` is empty.
+            branches (tuple[str, ...]): The watched branch patterns; empty for the default branch.
+            prev (ActionsState | None): The previous state, whose ETags are sent; dropped when it was read for other
+            branches.
 
         Returns:
             ActionsState: The new state.
 
         """
+        if prev is not None and prev.branches != branches:
+            prev = None
+        # One exact branch: filtered by GitHub. Patterns or several branches: every run, filtered by the client.
+        if not branches:
+            branch, patterns = default_branch, None
+        elif len(branches) == 1 and not any(c in branches[0] for c in "*?["):
+            branch, patterns = branches[0], None
+        else:
+            branch, patterns = None, branches
         full_name = repository.name_with_owner
         listed = await self.client.async_list_workflows(full_name, etag=prev.workflows_etag if prev else None)
         workflows = listed.value if listed.modified or prev is None else prev.workflows
         workflows = workflows or ()
 
-        runs = await self.client.async_get_branch_runs(full_name, branch, etag=prev.runs_etag if prev else None)
+        runs = await self.client.async_get_branch_runs(
+            full_name, branch, patterns=patterns, etag=prev.runs_etag if prev else None
+        )
         if runs.value is not None or prev is None:
             page = dict(runs.value.latest_by_workflow) if runs.value else {}
             truncated = runs.value.truncated if runs.value else False
@@ -441,7 +496,9 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
                 if workflow.id in hidden or workflow.id in page:
                     continue
                 old_etag = prev.workflow_run_etags.get(workflow.id) if prev else None
-                answer = await self.client.async_get_latest_workflow_run(full_name, workflow.id, branch, etag=old_etag)
+                answer = await self.client.async_get_latest_workflow_run(
+                    full_name, workflow.id, branch, patterns=patterns, etag=old_etag
+                )
                 run = answer.value if answer.modified else (prev.latest_runs.get(workflow.id) if prev else None)
                 if run is not None:
                     latest[workflow.id] = run
@@ -455,6 +512,7 @@ class MainCoordinator(_CachedCoordinator[MainSnapshot]):
             workflows_etag=listed.etag,
             runs_etag=runs.etag,
             workflow_run_etags=run_etags,
+            branches=branches,
         )
 
 

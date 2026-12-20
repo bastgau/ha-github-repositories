@@ -49,20 +49,25 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Options",
-        "menu_options": {
-          "interval": "Update interval",
-          "hidden_workflows": "Workflows to hide"
+      "branches": {
+        "title": "Branches to watch",
+        "description": "Every repository. Patterns of the branches and tags whose GitHub Actions runs are watched: an exact name (main), or a pattern (release/*, v* for version tags, * for everything). Each workflow shows its latest run among them. Empty: the default branch of each repository.",
+        "data": {
+          "branches": "Branches"
         }
       },
-      "interval": {
-        "title": "Update interval",
+      "branches_repository": {
+        "title": "Branches to watch",
+        "description": "{repository}. Patterns of the branches and tags whose GitHub Actions runs are watched: an exact name (main), or a pattern (release/*, v* for version tags, * for everything). Each workflow shows its latest run among them. Empty: the branches to watch of every repository.",
         "data": {
-          "update_interval": "Update interval"
-        },
-        "data_description": {
-          "update_interval": "Minutes between two refreshes of the repositories and GitHub Actions (15 to 1440)."
+          "branches": "Branches"
+        }
+      },
+      "branches_repository_choice": {
+        "title": "Branches to watch for one repository",
+        "description": "Choose the repository whose watched branches replace the ones of every repository.",
+        "data": {
+          "repository": "Repository"
         }
       },
       "hidden_workflows": {
@@ -77,6 +82,24 @@
         "description": "Ticked workflows of {repository} get no entity and do not count in its GitHub Actions status. New workflows are followed by default.",
         "data": {
           "hidden_workflows": "Hidden workflows"
+        }
+      },
+      "init": {
+        "title": "Options",
+        "menu_options": {
+          "interval": "Update interval",
+          "hidden_workflows": "Workflows to hide",
+          "branches": "Branches to watch",
+          "branches_repository_choice": "Branches to watch for one repository"
+        }
+      },
+      "interval": {
+        "title": "Update interval",
+        "data": {
+          "update_interval": "Update interval"
+        },
+        "data_description": {
+          "update_interval": "Minutes between two refreshes of the repositories and GitHub Actions (15 to 1440)."
         }
       }
     },
@@ -121,6 +144,9 @@
       "workflow": {
         "name": "Action {workflow}",
         "state_attributes": {
+          "branch": {
+            "name": "Branch"
+          },
           "event": {
             "name": "Event"
           },

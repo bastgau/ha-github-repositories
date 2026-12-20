@@ -496,3 +496,24 @@ async def test_overview_without_dates_has_no_activity(fake: FakeGitHub, client: 
     repository = (await client.async_get_overview(["R_1"])).repositories["R_1"]
     assert isinstance(repository, Repository)
     assert repository.latest_activity is None
+
+
+async def test_runs_of_watched_branch_patterns(fake: FakeGitHub, client: GitHubClient) -> None:
+    """With patterns, every run is read and filtered by branch or tag; the fallback reads a page and filters too."""
+    runs_page = [
+        {**run(3, 1, "2026-12-03T00:00:00Z"), "head_branch": "feature/x"},
+        {**run(2, 1, "2026-12-02T00:00:00Z"), "head_branch": "v1.2.0"},
+        {**run(1, 2, "2026-12-01T00:00:00Z", "failure"), "head_branch": "main"},
+    ]
+    fake.json("GET", "/repos/octocat/repo/actions/runs", {"total_count": 3, "workflow_runs": runs_page})
+    answer = await client.async_get_branch_runs("octocat/repo", None, patterns=("main", "v*"))
+    assert answer.value is not None
+    assert {k: r.head_branch for k, r in answer.value.latest_by_workflow.items()} == {1: "v1.2.0", 2: "main"}
+    request = fake.requests[-1][0]
+    assert "branch" not in request.query
+
+    fake.json("GET", "/repos/octocat/repo/actions/workflows/1/runs", {"total_count": 3, "workflow_runs": runs_page})
+    latest = await client.async_get_latest_workflow_run("octocat/repo", 1, None, patterns=("v*",))
+    assert latest.value is not None
+    assert latest.value.head_branch == "v1.2.0"
+    assert fake.requests[-1][0].query["per_page"] == "30"

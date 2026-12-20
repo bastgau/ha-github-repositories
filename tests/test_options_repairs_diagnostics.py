@@ -92,3 +92,37 @@ async def test_diagnostics_redacts_secrets(
     assert data["entry"]["data"]["access_token"] == REDACTED
     assert data["main"]["viewer"]["login"] == REDACTED
     assert REPO_ID in data["main"]["repositories"]
+
+
+async def test_options_watched_branches(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Global patterns, then a repository's own list: saved, and the Actions read again for them at once."""
+    await setup(hass, config_entry)
+    assert mock_client.async_get_branch_runs.call_args.args[1] == "main"
+
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "branches"})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"branches": ["main", " v* ", "main", ""]}
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert config_entry.options["branches"] == ["main", "v*"]
+    # Patterns: every run read (no branch), filtered by the client; the cache of the default branch is not reused.
+    call = mock_client.async_get_branch_runs.call_args
+    assert call.args[1] is None
+    assert call.kwargs["patterns"] == ("main", "v*")
+
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "branches_repository_choice"}
+    )
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"repository": REPO_ID})
+    assert result["step_id"] == "branches_repository"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"branches": ["develop"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert config_entry.options["repository_branches"] == {REPO_ID: ["develop"]}
+    # One exact branch: filtered by GitHub.
+    call = mock_client.async_get_branch_runs.call_args
+    assert call.args[1] == "develop"
+    assert call.kwargs["patterns"] is None

@@ -256,12 +256,13 @@ Workflows can be hidden per repository in the options of the integration (**Conf
 #### - One problem sensor per workflow
 
 **Name:** binary_sensor.<owner>\_<repository>\_action\_<workflow_name> (named "Action <workflow name>", after the workflow on GitHub)  
-**Description:** A problem sensor: **on** when the latest run of the workflow on the default branch ended with `failure`, `timed_out` or `startup_failure`; **off** otherwise, including while a run is in progress. The detailed state of the latest run is the `status` attribute (`success`, `in_progress`, `cancelled`…); it is empty when the workflow never ran on the default branch.  
+**Description:** A problem sensor: **on** when the latest run of the workflow on the watched branches ended with `failure`, `timed_out` or `startup_failure`; **off** otherwise, including while a run is in progress. The watched branches are the default branch of the repository unless the options say otherwise (**Branches to watch**, globally or per repository: exact names or patterns such as `release/*`, `v*`, `*`). The detailed state of the latest run is the `status` attribute (`success`, `in_progress`, `cancelled`…) and its branch or tag the `branch` attribute; both are empty when the workflow never ran on the watched branches (a release workflow that only runs on tags, for example: watch `v*`).  
 **Attributes:**
 
 ```json
 {
   "status": "success",
+  "branch": "main",
   "workflow_url": "https://github.com/octocat/hello-world/actions/workflows/test.yml",
   "workflow_path": ".github/workflows/test.yml",
   "workflow_state": "active",

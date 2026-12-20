@@ -677,6 +677,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
         created_at (datetime): Created at.
         updated_at (datetime): Updated at.
         run_started_at (datetime | None): Run started at.
+        head_branch (str | None): Branch or tag the run is for.
 
     """
 
@@ -691,6 +692,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
     created_at: datetime
     updated_at: datetime
     run_started_at: datetime | None
+    head_branch: str | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -715,6 +717,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
             created_at=parse_datetime(data["created_at"]),
             updated_at=parse_datetime(data["updated_at"]),
             run_started_at=_optional_datetime(data.get("run_started_at")),
+            head_branch=data.get("head_branch"),
         )
 
 
