@@ -34,7 +34,7 @@ tests {
 
   test("fields used by the client exist", function () {
     const names = res.body.data.__type.fields.map(function (f) { return f.name; });
-    ["isMirror", "isTemplate", "isArchived", "isFork", "isPrivate", "stargazerCount", "forkCount", "latestRelease", "discussions", "watchers", "refs", "defaultBranchRef", "object"].forEach(function (n) {
+    ["isMirror", "isTemplate", "isArchived", "isFork", "isPrivate", "stargazerCount", "forkCount", "latestRelease", "discussions", "watchers", "refs", "defaultBranchRef", "object", "hasIssuesEnabled", "hasDiscussionsEnabled"].forEach(function (n) {
       expect(names).to.include(n);
     });
   });

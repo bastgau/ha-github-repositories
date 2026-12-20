@@ -19,7 +19,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 
 - One device per followed repository, with the sensors of the native integration: latest commit, discussion, issue, pull request, release and tag, and counters (stars, forks, watchers, open issues, open and merged pull requests, discussions, latest release downloads).
 - Repository type (source, fork, template, mirror), archive status and visibility.
-- GitHub Actions: one sensor per workflow (status of its latest run on the default branch) and a global status per repository. Workflows can be hidden per repository.
+- GitHub Actions: one sensor per workflow (status of its latest run on the default branch) and a problem binary sensor per repository, on when a followed workflow failed. Workflows can be hidden per repository.
 - Installations of your Home Assistant custom integrations, read from the Home Assistant analytics (one sensor per integration domain found in the repository).
 - An account device: followers, following, public gists, public repositories.
 - A Lovelace card, `custom:github-repositories-card`, shipped with the integration (see [Dashboard card](#dashboard-card)).
@@ -97,7 +97,7 @@ Use **Reconfigure** from the menu (⋮) of the integration entry. Unticking a re
 Open **Configure** on the integration entry:
 
 - **Update interval**: minutes between two refreshes of the repositories and GitHub Actions, from 15 to 1440 (24 h). Default: 120.
-- **Workflows to hide**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions status.
+- **Workflows to hide**: choose a repository, then the workflows that get no entity and do not count in its GitHub Actions problem sensor.
 
 The installations are refreshed once a day, whatever the update interval.
 

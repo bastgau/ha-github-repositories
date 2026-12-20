@@ -1,5 +1,14 @@
 {
   "entity": {
+    "binary_sensor": {
+      "actions_status": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:check-circle",
+          "on": "mdi:alert-circle"
+        }
+      }
+    },
     "sensor": {
       "followers": {
         "default": "mdi:account-multiple"
@@ -92,14 +101,6 @@
           "neutral": "mdi:minus-circle",
           "stale": "mdi:clock-alert-outline",
           "startup_failure": "mdi:close-octagon"
-        }
-      },
-      "actions_status": {
-        "default": "mdi:play-circle-outline",
-        "state": {
-          "failure": "mdi:close-circle",
-          "in_progress": "mdi:progress-clock",
-          "success": "mdi:check-circle"
         }
       },
       "installations": {

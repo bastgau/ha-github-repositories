@@ -98,6 +98,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "actions_status": {
+        "name": "GitHub Actions",
+        "state_attributes": {
+          "failing_workflows": {
+            "name": "Failing workflows"
+          },
+          "running_workflows": {
+            "name": "Running workflows"
+          }
+        }
+      }
+    },
     "sensor": {
       "followers": {
         "name": "Followers"
@@ -263,22 +276,6 @@
           },
           "run_updated_at": {
             "name": "Run updated at"
-          }
-        }
-      },
-      "actions_status": {
-        "name": "GitHub Actions status",
-        "state": {
-          "failure": "Failure",
-          "in_progress": "In progress",
-          "success": "Success"
-        },
-        "state_attributes": {
-          "failing_workflows": {
-            "name": "Failing workflows"
-          },
-          "running_workflows": {
-            "name": "Running workflows"
           }
         }
       },

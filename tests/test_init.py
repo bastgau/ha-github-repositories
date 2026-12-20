@@ -23,9 +23,9 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er, 
 from .fixtures import REPO_ID, make_repository, make_workflow, overview
 
 
-def entity_id(hass: HomeAssistant, unique_id: str) -> str | None:
-    """Return the entity id of a sensor by unique id."""
-    return er.async_get(hass).async_get_entity_id("sensor", DOMAIN, unique_id)
+def entity_id(hass: HomeAssistant, unique_id: str, domain: str = "sensor") -> str | None:
+    """Return the entity id of an entity by unique id."""
+    return er.async_get(hass).async_get_entity_id(domain, DOMAIN, unique_id)
 
 
 async def setup(hass: HomeAssistant, config_entry: MockConfigEntry) -> None:
@@ -59,11 +59,15 @@ async def test_setup_creates_sensors(
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_repository_type")).state == "source"
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_archive_status")).state == "active"
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_visibility")).state == "private"
+    # No open issue, no release: known to be empty, shown as "-".
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_latest_issue")).state == "-"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_latest_release")).state == "-"
 
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
     assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
-    status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status"))
-    assert status.state == "failure"
+    status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
+    assert status.state == "on"
+    assert status.attributes["device_class"] == "problem"
     assert status.attributes["failing_workflows"] == ["Release"]
 
     installations = hass.states.get(entity_id(hass, f"{REPO_ID}_installations_alpha"))
@@ -111,7 +115,7 @@ async def test_removal_guard(
     # Every workflow deleted on GitHub: the global status is kept, unavailable.
     mock_client.async_list_workflows.return_value = Conditional(value=(), etag='"w3"', modified=True)
     await refresh(hass, freezer, timedelta(minutes=121))
-    status = entity_id(hass, f"{REPO_ID}_actions_status")
+    status = entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor")
     assert status is not None
     assert hass.states.get(status).state == STATE_UNAVAILABLE
 
@@ -227,3 +231,17 @@ async def test_daily_analytics_not_modified(
 
     mock_analytics.async_get_installations.assert_called_with(etag='W/"a"')
     assert hass.states.get(installations).state == "12"
+
+
+async def test_disabled_features_have_no_sensor(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Issues or Discussions turned off in the repository settings: their sensors are not created."""
+    mock_client.async_get_overview.return_value = overview(
+        make_repository(has_issues_enabled=False, has_discussions_enabled=False)
+    )
+    await setup(hass, config_entry)
+
+    for key in ("latest_issue", "open_issues", "latest_discussion", "discussions"):
+        assert entity_id(hass, f"{REPO_ID}_{key}") is None
+    assert entity_id(hass, f"{REPO_ID}_latest_pull_request") is not None

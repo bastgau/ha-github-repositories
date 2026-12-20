@@ -211,6 +211,8 @@ def _parse_repository(node: Mapping[str, Any]) -> Repository:
         open_pull_requests=_total(open_pull_requests),
         merged_pull_requests=_total(node.get("mergedPullRequests")),
         discussions=_total(node.get("discussionsCount")),
+        has_issues_enabled=node.get("hasIssuesEnabled") is not False,
+        has_discussions_enabled=node.get("hasDiscussionsEnabled") is not False,
         latest_commit=latest_commit,
         latest_issue=_first_item(open_issues),
         latest_pull_request=_first_item(open_pull_requests),

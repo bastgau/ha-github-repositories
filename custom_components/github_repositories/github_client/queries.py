@@ -51,6 +51,8 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
         name
         target {{ ... on Commit {{ messageHeadline oid url }} }}
       }}
+      hasIssuesEnabled
+      hasDiscussionsEnabled
       stargazerCount
       forkCount
       watchers {{ totalCount }}
