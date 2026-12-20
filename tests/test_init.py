@@ -1,0 +1,175 @@
+"""Tests of the setup, the coordinators, the removal guard and the sensors."""
+
+from datetime import timedelta
+from unittest.mock import MagicMock
+
+from custom_components.github_repositories.const import DOMAIN
+from custom_components.github_repositories.github_client import (
+    BranchRuns,
+    Conditional,
+    GitHubConnectionError,
+    GitHubRateLimitError,
+    Unreachable,
+    UnreachableReason,
+)
+from freezegun.api import FrozenDateTimeFactory
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
+
+from .conftest import REPO_ID, make_repository, make_workflow, overview
+
+
+def entity_id(hass: HomeAssistant, unique_id: str) -> str | None:
+    """Return the entity id of a sensor by unique id."""
+    return er.async_get(hass).async_get_entity_id("sensor", DOMAIN, unique_id)
+
+
+async def setup(hass: HomeAssistant, config_entry: MockConfigEntry) -> None:
+    """Add and set up the entry."""
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def refresh(hass: HomeAssistant, freezer: FrozenDateTimeFactory, delta: timedelta) -> None:
+    """Move the clock and let the timers fire."""
+    freezer.tick(delta)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_setup_creates_sensors(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Setup creates the account, repository, Actions and installations sensors."""
+    await setup(hass, config_entry)
+    assert config_entry.state is ConfigEntryState.LOADED
+
+    followers = entity_id(hass, "U_1_followers")
+    assert followers is not None
+    assert hass.states.get(followers).state == "3"
+
+    commit = hass.states.get(entity_id(hass, f"{REPO_ID}_latest_commit"))
+    assert commit.state == "Fix things"
+    assert commit.attributes["sha"] == "abc"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_repository_type")).state == "source"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_archive_status")).state == "active"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_visibility")).state == "private"
+
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
+    status = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status"))
+    assert status.state == "failure"
+    assert status.attributes["failing_workflows"] == ["Release"]
+
+    installations = hass.states.get(entity_id(hass, f"{REPO_ID}_installations_alpha"))
+    assert installations.state == "12"
+    assert list(installations.attributes["versions"]) == ["1.1.0", "1.0.0"]
+
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, REPO_ID), config_entry.entry_id)
+    assert device is not None
+    assert device.name == "octocat/alpha"
+
+
+async def test_removal_guard(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A workflow is removed only after a successful list without it; an error never removes anything."""
+    await setup(hass, config_entry)
+    release = f"{REPO_ID}_workflow_2"
+    assert entity_id(hass, release) is not None
+
+    # A failed list keeps the entity (and its cached state).
+    mock_client.async_list_workflows.side_effect = GitHubConnectionError("down")
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert entity_id(hass, release) is not None
+    assert hass.states.get(entity_id(hass, release)).state == "failure"
+
+    # A rate limit fails the whole refresh and keeps everything.
+    mock_client.async_list_workflows.side_effect = GitHubRateLimitError("limit", 60)
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert entity_id(hass, release) is not None
+
+    # A successful list without the workflow removes it.
+    mock_client.async_list_workflows.side_effect = None
+    mock_client.async_list_workflows.return_value = Conditional(
+        value=(make_workflow(1, "CI"),), etag='"w2"', modified=True
+    )
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert entity_id(hass, release) is None
+    assert entity_id(hass, f"{REPO_ID}_workflow_1") is not None
+
+
+async def test_unreachable_repository(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """An unreachable repository makes its entities unavailable and raises a repair issue, removing nothing."""
+    await setup(hass, config_entry)
+    mock_client.async_get_overview.return_value = overview(
+        (REPO_ID, Unreachable(reason=UnreachableReason.NOT_FOUND, message="gone"))
+    )
+    await refresh(hass, freezer, timedelta(minutes=121))
+    commit = entity_id(hass, f"{REPO_ID}_latest_commit")
+    assert commit is not None
+    assert hass.states.get(commit).state == STATE_UNAVAILABLE
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"repository_unreachable_{config_entry.entry_id}_{REPO_ID}")
+
+    mock_client.async_get_overview.return_value = overview(make_repository())
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert hass.states.get(commit).state == "Fix things"
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, f"repository_unreachable_{config_entry.entry_id}_{REPO_ID}")
+
+
+async def test_restart_uses_fresh_cache(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A reload with a fresh cache makes no GitHub call."""
+    await setup(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    mock_client.async_get_overview.reset_mock()
+    mock_client.async_get_integration_domains.reset_mock()
+    mock_analytics.async_get_installations.reset_mock()
+
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    mock_client.async_get_overview.assert_not_called()
+    mock_client.async_get_integration_domains.assert_not_called()
+    mock_analytics.async_get_installations.assert_not_called()
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_1")).state == "success"
+
+
+async def test_actions_not_modified_keeps_state(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A 304 keeps the previous Actions state and sends the stored ETags."""
+    await setup(hass, config_entry)
+    mock_client.async_list_workflows.return_value = Conditional(value=None, etag='"w"', modified=False)
+    mock_client.async_get_branch_runs.return_value = Conditional[BranchRuns](value=None, etag='"r"', modified=False)
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert mock_client.async_list_workflows.call_args.kwargs["etag"] == '"w"'
+    assert hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2")).state == "failure"
+
+
+async def test_setup_without_cache_fails(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Without cache, a failing first refresh makes setup retry."""
+    mock_client.async_get_overview.side_effect = GitHubConnectionError("down")
+    await setup(hass, config_entry)
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
