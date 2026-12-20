@@ -51,4 +51,5 @@ export default [
   "Automatisch (folgt dem Design)",
   "Tag",
   "Nacht",
+  "Installationen",
 ];

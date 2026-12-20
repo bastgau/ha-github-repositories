@@ -47,7 +47,16 @@ test("every sensor of the integration that the card shows is mapped, the others 
   assert.equal(keyOf({ translation_key: "visibility" }), null);
   assert.equal(keyOf({ translation_key: "workflow" }), null);
   assert.equal(keyOf({ entity_id: "sensor.x_stars" }), null);
-  assert.equal(Object.keys(ENTITY_KEYS).length, 18);
+  assert.equal(Object.keys(ENTITY_KEYS).length, 19);
+});
+
+test("the installations sensors of a repository are listed, one per integration domain", () => {
+  const { repos } = discover({ states, entities, devices });
+  assert.deepEqual(repos.find((r) => r.id === "dev_parcel").installs.sort(), [
+    "sensor.octocat_ha_parcel_installations_parcel",
+    "sensor.octocat_ha_parcel_installations_parcel_extra",
+  ]);
+  assert.deepEqual(repos.find((r) => r.id === "dev_weather").installs, []);
 });
 
 test("other platforms, hidden entities and other domains are left out", () => {

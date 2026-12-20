@@ -51,4 +51,5 @@ export default [
   "Automaticky (podle motivu)",
   "Den",
   "Noc",
+  "Instalace",
 ];

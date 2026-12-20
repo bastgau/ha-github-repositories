@@ -114,6 +114,27 @@ const REPOS = {
   },
 };
 
+// Installations of the integrations found in a repository: one sensor per domain, named after it.
+const INSTALLS = {
+  dev_parcel: {
+    parcel: [
+      849,
+      {
+        domain: "parcel",
+        versions: {
+          "1.4.0": 700,
+          "1.3.0": 90,
+          "1.2.1": 37,
+          "1.2.0": 12,
+          "1.1.0": 6,
+          "1.0.0": 4,
+        },
+      },
+    ],
+    parcel_extra: [12, { domain: "parcel_extra", versions: { "0.1.0": 12 } }],
+  },
+};
+
 const USER = {
   id: "dev_user",
   name: "octocat",
@@ -152,6 +173,18 @@ for (const [deviceId, r] of Object.entries(REPOS)) {
     add(deviceId, r.name, key, v, { state_class: "measurement" });
   for (const [key, [state, attributes]] of Object.entries(r.latest))
     add(deviceId, r.name, key, state, attributes);
+}
+for (const [deviceId, list] of Object.entries(INSTALLS)) {
+  for (const [domain, [total, attributes]] of Object.entries(list)) {
+    const id = `sensor.${slug(REPOS[deviceId].name)}_installations_${domain}`;
+    states[id] = { entity_id: id, state: String(total), attributes };
+    entities[id] = {
+      entity_id: id,
+      platform: "github_repositories",
+      device_id: deviceId,
+      translation_key: "installations",
+    };
+  }
 }
 devices[USER.id] = {
   id: USER.id,

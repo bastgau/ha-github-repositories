@@ -67,6 +67,8 @@ def test_card_reads_the_sensors_of_the_integration() -> None:
     mapped = set(re.findall(r"^\s+(\w+):", block.group(1), re.MULTILINE))
 
     keys = {description.translation_key for description in (*ACCOUNT_SENSORS, *REPOSITORY_SENSORS)}
+    # The installations sensors have no description: one class, one translation key.
+    keys.add("installations")
     assert mapped <= keys
     # Counters, latest items and account sensors: the card shows them all.
     assert keys - mapped == {"repository_type", "archive_status", "visibility"}

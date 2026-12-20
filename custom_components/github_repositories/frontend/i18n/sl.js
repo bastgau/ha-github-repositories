@@ -51,4 +51,5 @@ export default [
   "Samodejno (sledi temi)",
   "Dan",
   "Noč",
+  "Namestitve",
 ];

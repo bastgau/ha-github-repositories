@@ -51,4 +51,5 @@ export default [
   "Automaticky (podľa témy)",
   "Deň",
   "Noc",
+  "Inštalácie",
 ];

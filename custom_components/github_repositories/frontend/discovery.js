@@ -56,6 +56,7 @@ export const ENTITY_KEYS = {
   following: "following",
   public_repositories: "public_repos",
   public_gists: "public_gists",
+  installations: "installations",
 };
 
 export const PLATFORM = "github_repositories";
@@ -100,9 +101,11 @@ export const discover = (hass) => {
           safeUrl(dev?.configuration_url) ||
           (name ? `https://github.com/${name}` : ""),
         s: {},
+        installs: [],
       });
     }
-    map.get(id).s[key] = e.entity_id;
+    if (key === "installations") map.get(id).installs.push(e.entity_id);
+    else map.get(id).s[key] = e.entity_id;
   }
   const result = {
     repos: [...groups.repos.values()],
@@ -113,7 +116,10 @@ export const discover = (hass) => {
 };
 
 export const trackedIds = (gh) =>
-  [...gh.repos, ...gh.users].flatMap((g) => Object.values(g.s));
+  [...gh.repos, ...gh.users].flatMap((g) => [
+    ...Object.values(g.s),
+    ...(g.installs || []),
+  ]);
 
 /** What a render depends on: the registries, the language, and the states of the GitHub sensors. */
 export const renderSignature = (hass, config = {}) => {

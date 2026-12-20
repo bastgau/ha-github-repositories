@@ -51,4 +51,5 @@ export default [
   "Automatycznie (według motywu)",
   "Dzień",
   "Noc",
+  "Instalacje",
 ];

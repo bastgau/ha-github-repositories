@@ -51,4 +51,5 @@ export default [
   "Automatiskt (följer temat)",
   "Dag",
   "Natt",
+  "Installationer",
 ];

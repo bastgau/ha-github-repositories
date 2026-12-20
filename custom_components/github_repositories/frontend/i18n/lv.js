@@ -51,4 +51,5 @@ export default [
   "Automātiski (pēc tēmas)",
   "Diena",
   "Nakts",
+  "Instalācijas",
 ];

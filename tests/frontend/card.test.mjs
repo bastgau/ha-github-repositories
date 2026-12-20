@@ -179,3 +179,47 @@ test("a card limited to some repositories does not redraw when another repositor
   };
   assert.equal(draws, 1);
 });
+
+test("installations: one line per integration with its total, and its most installed versions", () => {
+  const { card } = render({}, hass());
+  card._action("repo", "dev_parcel");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Installations<\/span>/);
+  assert.match(
+    html,
+    /<span class="k">parcel<\/span><span class="v">849<\/span>/,
+  );
+  assert.match(
+    html,
+    /<span class="k">parcel_extra<\/span><span class="v">12<\/span>/,
+  );
+  assert.match(
+    html,
+    /data-entity="sensor\.octocat_ha_parcel_installations_parcel"/,
+  );
+  // Five versions, then the number of the others.
+  assert.match(html, /<b>1\.4\.0<\/b>700/);
+  assert.match(html, /<b>1\.1\.0<\/b>6/);
+  assert.doesNotMatch(html, /<b>1\.0\.0<\/b>/);
+  assert.match(html, /<span class="ver">\+1<\/span>/);
+});
+
+test("installations: nothing for a repository without them, and an unavailable sensor is left out", () => {
+  const { card } = render({}, hass());
+  card._action("repo", "dev_weather");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /Installations/);
+  const off = sensor(
+    "sensor.octocat_ha_parcel_installations_parcel",
+    "unavailable",
+  );
+  const { card: other } = render({}, hass(off));
+  other._action("repo", "dev_parcel");
+  assert.doesNotMatch(
+    other.shadowRoot.innerHTML,
+    /<span class="k">parcel<\/span>/,
+  );
+  assert.match(
+    other.shadowRoot.innerHTML,
+    /<span class="k">parcel_extra<\/span>/,
+  );
+});

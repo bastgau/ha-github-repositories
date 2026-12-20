@@ -117,4 +117,6 @@ export const KEYS = [
   "theme_auto",
   "theme_day",
   "theme_night",
+  // Installations
+  "installations",
 ];

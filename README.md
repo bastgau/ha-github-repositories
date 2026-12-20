@@ -120,7 +120,7 @@ show_latest: true
 show_account: true
 ```
 
-For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
+For each repository the card shows the stars, forks, watchers, open issues, open and merged pull requests, discussions and release downloads, and the latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. It also shows the installations of your integrations (total and most installed versions, from the Home Assistant analytics) and the counters of the account. The header illustration follows the open issues and pull requests, and a pull request merged in the last minutes. A click on a counter or a line opens the more-info dialog of its sensor.
 
 The options are `title`, `repositories`, `sort`, `show_title`, `show_subtitle`, `show_latest`, `show_account`, `illustration` (`false` for a classic header), `illustration_theme` (`auto`, `day` or `night`) and `language`; the visual editor offers them all.
 

@@ -102,6 +102,12 @@ export const FULL_STYLE = `
   .row .icon { color: var(--secondary-text-color); }
   .row .k { color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .installs { display: flex; flex-direction: column; gap: 2px; }
+  .install .row .v { font-weight: 500; }
+  .vers { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px 26px; }
+  .ver { display: inline-flex; gap: 4px; align-items: baseline; font-size: 11px; padding: 1px 8px; border-radius: 10px;
+         background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--secondary-text-color); }
+  .ver b { font-weight: 500; color: var(--primary-text-color); }
   .row .v small { color: var(--secondary-text-color); font-size: 11px; margin-left: 4px; }
   /* Narrow card: the label goes under the icon line, the value keeps its width. */
   @container gh-content (max-width: 300px) {

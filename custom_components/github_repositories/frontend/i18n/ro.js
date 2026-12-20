@@ -51,4 +51,5 @@ export default [
   "Automat (urmează tema)",
   "Zi",
   "Noapte",
+  "Instalări",
 ];

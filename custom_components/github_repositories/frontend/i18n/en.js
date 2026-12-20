@@ -51,4 +51,5 @@ export default [
   "Automatic (follows the theme)",
   "Day",
   "Night",
+  "Installations",
 ];

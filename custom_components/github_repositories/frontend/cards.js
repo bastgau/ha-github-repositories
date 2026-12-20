@@ -39,6 +39,9 @@ import { rcMorph } from "./in-place-redraw.js";
 
 export let ghUid = 0;
 
+// Versions listed under the installations of an integration (the most installed first).
+const MAX_VERSIONS = 5;
+
 export class GitHubBase extends HTMLElement {
   constructor() {
     super();
@@ -513,7 +516,7 @@ export class GitHubCard extends GitHubBase {
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
-    return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}</div></div>`;
+    return `<div class="repo">${head}<div class="repo-body">${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
   }
 
   /** Latest release, tag, commit, pull request, issue and discussion, each opening its page on GitHub. */
@@ -535,6 +538,41 @@ export class GitHubCard extends GitHubBase {
         </div>`;
     });
     return rows.length ? `<div class="latest">${rows.join("")}</div>` : "";
+  }
+
+  /**
+   * Installations of the integrations found in the repository (Home Assistant analytics): one line per integration
+   * domain with its total, and under it the most installed versions.
+   */
+  _installs(r) {
+    const loc = this._loc();
+    const rows = r.installs
+      .filter((id) => !isUnknown(this._s(id)))
+      .map((id) => {
+        const a = this._s(id).attributes || {};
+        const name = a.domain || id;
+        const versions = Object.entries(a.versions || {});
+        const shown = versions
+          .slice(0, MAX_VERSIONS)
+          .map(
+            ([v, n]) =>
+              `<span class="ver"><b>${esc(v)}</b>${fmtCount(Number(n), loc)}</span>`,
+          );
+        if (versions.length > MAX_VERSIONS)
+          shown.push(
+            `<span class="ver">+${versions.length - MAX_VERSIONS}</span>`,
+          );
+        const title = `${name}: ${fmtFull(this._num(id), loc)}`;
+        return `<div class="install clickable" data-entity="${esc(id)}" role="button" tabindex="0" title="${esc(title)}">
+          <div class="row">${svgIcon(ICONS.group)}<span class="k">${esc(name)}</span><span class="v">${fmtCount(this._num(id), loc)}</span></div>
+          ${shown.length ? `<div class="vers">${shown.join("")}</div>` : ""}
+        </div>`;
+      });
+    if (!rows.length) return "";
+    return `<div class="installs">
+        <div class="section-title">${svgIcon(ICONS.group)}<span class="label">${esc(this._t("installations"))}</span></div>
+        ${rows.join("")}
+      </div>`;
   }
 
   _accountSection(u) {

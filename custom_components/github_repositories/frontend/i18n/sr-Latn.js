@@ -51,4 +51,5 @@ export default [
   "Automatski (prati temu)",
   "Dan",
   "Noć",
+  "Instalacije",
 ];
