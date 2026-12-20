@@ -501,24 +501,25 @@ Checked by the user with a real fine-grained token and the Bruno collection (Dec
 
 Full run of the collection by the user with a real fine-grained token (December 2026), every test green:
 
-| Assumption                                                                         | Result                                             |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Token accepted, `databaseId` a number                                              | confirmed (Viewer)                                 |
-| `isMirror`, `isTemplate` and the other Repository fields exist                     | confirmed (Repositories, Repository schema fields) |
-| Node ids in the new format with `X-Github-Next-Global-ID: 1` (no legacy `MDEw...`) | confirmed                                          |
-| Repository list pagination                                                         | confirmed (page 2 answers)                         |
-| Connections queried with `totalCount` only, without `first`                        | confirmed (Overview)                               |
-| `@include(if: false)` skips the viewer in later chunks                             | confirmed                                          |
-| A chunk of the account's repositories answers one node per id                      | confirmed                                          |
-| `nodes(ids:)` accepts 100 ids (the client sends 50)                                | confirmed                                          |
-| `HEAD:` in `object(expression:)` is the default branch                             | confirmed                                          |
-| `custom_components/` tree and `manifest.json` blobs read with paths as variables   | confirmed (Manifest dirs, Manifests)               |
-| Unknown node id: HTTP 200, null node, `NOT_FOUND` on `["nodes", i]`                | confirmed                                          |
-| Invalid token: HTTP 401                                                            | confirmed                                          |
-| Actions: ETag on workflows and runs, `304` to `If-None-Match`                      | confirmed (also with the session token)            |
-| Unknown repository on the Actions endpoints: 404                                   | confirmed                                          |
-| Analytics file: shape, ETag and `304`                                              | confirmed                                          |
-| `GET /users/{login}` answers a fine-grained token with an integer `public_gists`   | confirmed (Public gists, REST profile)             |
+| Assumption                                                                                                                            | Result                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Token accepted, `databaseId` a number                                                                                                 | confirmed (Viewer)                                 |
+| `isMirror`, `isTemplate` and the other Repository fields exist                                                                        | confirmed (Repositories, Repository schema fields) |
+| Node ids in the new format with `X-Github-Next-Global-ID: 1` (no legacy `MDEw...`)                                                    | confirmed                                          |
+| Repository list pagination                                                                                                            | confirmed (page 2 answers)                         |
+| Connections queried with `totalCount` only, without `first`                                                                           | confirmed (Overview)                               |
+| `@include(if: false)` skips the viewer in later chunks                                                                                | confirmed                                          |
+| A chunk of the account's repositories answers one node per id                                                                         | confirmed                                          |
+| `nodes(ids:)` accepts 100 ids (the client sends 50)                                                                                   | confirmed                                          |
+| `HEAD:` in `object(expression:)` is the default branch                                                                                | confirmed                                          |
+| `custom_components/` tree and `manifest.json` blobs read with paths as variables                                                      | confirmed (Manifest dirs, Manifests)               |
+| Unknown node id: HTTP 200, null node, `NOT_FOUND` on `["nodes", i]`                                                                   | confirmed                                          |
+| Invalid token: HTTP 401                                                                                                               | confirmed                                          |
+| Actions: ETag on workflows and runs, `304` to `If-None-Match`                                                                         | confirmed (also with the session token)            |
+| Unknown repository on the Actions endpoints: 404                                                                                      | confirmed                                          |
+| Analytics file: shape, ETag and `304`                                                                                                 | confirmed                                          |
+| `GET /users/{login}` answers a fine-grained token with an integer `public_gists`                                                      | confirmed (Public gists, REST profile)             |
+| Overview date fields (`committedDate`, `publishedAt`, `createdAt`) and `UPDATED_AT` ordering of issues, pull requests and discussions | confirmed (Overview with viewer, no GraphQL error) |
 
 Still open after this run:
 
