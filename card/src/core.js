@@ -146,4 +146,5 @@ export const KEYS = [
   "attention_none",
   "attention_issue_other",
   "attention_pr_other",
+  "private_repos",
 ];

@@ -140,6 +140,12 @@ ACCOUNT_SENSORS: tuple[AccountSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda viewer: viewer.public_repositories,
     ),
+    AccountSensorDescription(
+        key="private_repositories",
+        translation_key="private_repositories",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda viewer: viewer.private_repositories,
+    ),
 )
 
 

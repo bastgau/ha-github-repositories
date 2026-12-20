@@ -72,4 +72,5 @@ export default [
   "Tout va bien",
   "{n} issues",
   "{n} pull requests",
+  "Dépôts privés",
 ];

@@ -83,6 +83,9 @@
       "open_pull_requests": {
         "default": "mdi:source-pull"
       },
+      "private_repositories": {
+        "default": "mdi:lock-outline"
+      },
       "public_gists": {
         "default": "mdi:code-json"
       },

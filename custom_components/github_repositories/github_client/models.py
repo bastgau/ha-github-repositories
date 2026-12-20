@@ -208,6 +208,7 @@ class Viewer(ViewerIdentity):
         following (int): Following.
         public_gists (int | None): Public gists; ``None`` when GitHub does not return it.
         public_repositories (int): Public repositories.
+        private_repositories (int | None): Private repositories the token can see; ``None`` in an older cache.
 
     """
 
@@ -215,6 +216,7 @@ class Viewer(ViewerIdentity):
     following: int
     public_gists: int | None
     public_repositories: int
+    private_repositories: int | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -236,6 +238,7 @@ class Viewer(ViewerIdentity):
             following=data["following"],
             public_gists=data["public_gists"],
             public_repositories=data["public_repositories"],
+            private_repositories=data.get("private_repositories"),
         )
 
 

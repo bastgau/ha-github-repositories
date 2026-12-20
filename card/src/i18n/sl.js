@@ -72,4 +72,5 @@ export default [
   "Vse je v redu",
   "{n}",
   "{n}",
+  "Zasebni repozitoriji",
 ];

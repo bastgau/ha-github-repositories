@@ -43,6 +43,11 @@ Entities marked **Diagnostic** are shown in the "Diagnostic" section of the devi
 **Name:** sensor.<login>\_public_repositories  
 **Description:** Number of public repositories of the account.
 
+#### - Private repositories
+
+**Name:** sensor.<login>\_private_repositories  
+**Description:** Number of private repositories of the account that the token can see (with a fine-grained token limited to some repositories, only those).
+
 #### - Refresh now (button)
 
 **Name:** button.<login>\_refresh_now  

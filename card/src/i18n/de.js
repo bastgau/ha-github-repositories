@@ -72,4 +72,5 @@ export default [
   "Alles in Ordnung",
   "{n} Issues",
   "{n} Pull Requests",
+  "Private Repositorys",
 ];

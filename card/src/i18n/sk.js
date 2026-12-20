@@ -72,4 +72,5 @@ export default [
   "Všetko v poriadku",
   "{n}",
   "{n}",
+  "Súkromné repozitáre",
 ];

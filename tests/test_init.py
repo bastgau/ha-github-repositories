@@ -53,6 +53,7 @@ async def test_setup_creates_sensors(
     followers = entity_id(hass, "U_1_followers")
     assert followers is not None
     assert hass.states.get(followers).state == "3"
+    assert hass.states.get(entity_id(hass, "U_1_private_repositories")).state == "2"
 
     commit = hass.states.get(entity_id(hass, f"{REPO_ID}_latest_commit"))
     assert commit.state == "Fix things"

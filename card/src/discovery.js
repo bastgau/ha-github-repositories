@@ -31,6 +31,7 @@ export const USER_STATS = [
   ["followers", "followers", ICONS.group, "user"],
   ["following", "following", ICONS.account, "user"],
   ["public_repos", "public_repos", ICONS.code, "user"],
+  ["private_repos", "private_repos", ICONS.lock, "user"],
   ["public_gists", "public_gists", ICONS.code, "user"],
 ];
 
@@ -55,6 +56,7 @@ export const ENTITY_KEYS = {
   followers: "followers",
   following: "following",
   public_repositories: "public_repos",
+  private_repositories: "private_repos",
   public_gists: "public_gists",
   installations: "installations",
   visibility: "visibility",
