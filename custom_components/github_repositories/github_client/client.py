@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 import json
 import re
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote
 
 from ._http import GitHubHttp, HttpResponse, rate_limit_exhausted, retry_after_from_headers
-from .exceptions import GitHubRateLimitError, GitHubResponseError
+from .exceptions import GitHubNotFoundError, GitHubPermissionError, GitHubRateLimitError, GitHubResponseError
 from .models import (
     BranchRuns,
     Commit,
@@ -30,7 +31,13 @@ from .models import (
     WorkflowRun,
     parse_datetime,
 )
-from .queries import MANIFEST_DIRS_QUERY, OVERVIEW_QUERY, REPOSITORIES_QUERY, VIEWER_QUERY, build_manifests_query
+from .queries import (
+    MANIFEST_DIRS_QUERY,
+    OVERVIEW_QUERY,
+    REPOSITORIES_QUERY,
+    VIEWER_QUERY,
+    build_manifests_query,
+)
 
 if TYPE_CHECKING:
     import aiohttp
@@ -230,7 +237,7 @@ def _parse_viewer(node: Mapping[str, Any]) -> Viewer:
         url=node["url"],
         followers=_total(node.get("followers")),
         following=_total(node.get("following")),
-        public_gists=_total(node.get("gists")),
+        public_gists=None,  # read from the public REST profile, see _async_get_public_gists
         public_repositories=_total(node.get("repositories")),
     )
 
@@ -474,7 +481,28 @@ class GitHubClient:
         if viewer is None:  # pragma: no cover - the first chunk always sets it or raises
             msg = "Overview answer without viewer"
             raise GitHubResponseError(msg)
+        viewer = replace(viewer, public_gists=await self._async_get_public_gists(viewer.login))
         return Overview(viewer=viewer, repositories=repositories, graphql_cost=cost)
+
+    async def _async_get_public_gists(self, login: str) -> int | None:
+        """Return the number of public gists of the account, from its public REST profile.
+
+        GraphQL denies ``viewer.gists`` to a fine-grained token (FORBIDDEN, seen with a real token), and those tokens
+        offer no permission for it; ``GET /users/{login}`` is the public profile, readable by any token.
+
+        Args:
+            login (str): The login of the account.
+
+        Returns:
+            int | None: The count, or ``None`` when GitHub refuses the profile or does not return the field.
+
+        """
+        try:
+            response = await self._http.request("GET", f"/users/{quote(login, safe='')}")
+        except (GitHubPermissionError, GitHubNotFoundError):
+            return None
+        value = _obj(response.body).get("public_gists")
+        return value if isinstance(value, int) and not isinstance(value, bool) else None
 
     async def async_get_integration_domains(  # pylint: disable=too-many-locals
         self, repository_ids: Sequence[str]

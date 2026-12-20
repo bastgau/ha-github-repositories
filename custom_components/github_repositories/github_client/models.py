@@ -206,14 +206,14 @@ class Viewer(ViewerIdentity):
     Attributes:
         followers (int): Followers.
         following (int): Following.
-        public_gists (int): Public gists.
+        public_gists (int | None): Public gists; ``None`` when GitHub does not return it.
         public_repositories (int): Public repositories.
 
     """
 
     followers: int
     following: int
-    public_gists: int
+    public_gists: int | None
     public_repositories: int
 
     @classmethod

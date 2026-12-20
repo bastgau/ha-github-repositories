@@ -41,7 +41,6 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
     url
     followers {{ totalCount }}
     following {{ totalCount }}
-    gists(privacy: PUBLIC) {{ totalCount }}
     repositories(privacy: PUBLIC, ownerAffiliations: [OWNER]) {{ totalCount }}
   }}
   nodes(ids: $ids) {{
@@ -88,6 +87,9 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
 }}
 """
 
+# No public gists count here: GraphQL answers FORBIDDEN on viewer.gists to a fine-grained token, and since viewer
+# is non-null the error nulled the whole overview answer (seen with a real token, December 2026). The client reads
+# the count from the public REST profile instead.
 MANIFEST_DIRS_QUERY = """
 query ManifestDirs($ids: [ID!]!) {
   nodes(ids: $ids) {

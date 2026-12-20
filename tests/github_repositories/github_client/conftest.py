@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 import contextlib
+import re
 from typing import Any
 
 from aiohttp import ClientSession, web
@@ -70,7 +71,11 @@ class FakeGitHub:
         """
         body = await request.json() if request.can_read_body else None
         self.requests.append((request, body))
-        handler = self.routes.get((request.method, request.path))
+        handler = None
+        if isinstance(body, dict) and (operation := re.match(r"\s*query\s+(\w+)", str(body.get("query", "")))):
+            # A GraphQL operation can have its own route: "/graphql#<OperationName>".
+            handler = self.routes.get((request.method, f"{request.path}#{operation.group(1)}"))
+        handler = handler or self.routes.get((request.method, request.path))
         if handler is None:
             return web.json_response({"message": "Not Found"}, status=404)
         return await handler(request)
@@ -90,13 +95,15 @@ def allow_local_sockets(request: pytest.FixtureRequest) -> None:
 
 @pytest.fixture(name="fake")
 def fake_fixture() -> FakeGitHub:
-    """Return an empty fake GitHub.
+    """Return a fake GitHub answering the public profile of ``octocat`` (5 public gists) and nothing else.
 
     Returns:
         FakeGitHub: The fake.
 
     """
-    return FakeGitHub()
+    fake = FakeGitHub()
+    fake.json("GET", "/users/octocat", {"login": "octocat", "public_gists": 5})
+    return fake
 
 
 @pytest.fixture(name="server")
