@@ -73,4 +73,6 @@ export default [
   "{n} issues",
   "{n} pull requests",
   "Ιδιωτικά αποθετήρια",
+  "Actions",
+  "({n} αγνοούνται)",
 ];

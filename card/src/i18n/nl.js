@@ -73,4 +73,6 @@ export default [
   "{n} issues",
   "{n} pull requests",
   "Privé repositories",
+  "Actions",
+  "({n} genegeerd)",
 ];

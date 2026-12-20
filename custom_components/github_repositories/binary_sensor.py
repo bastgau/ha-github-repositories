@@ -133,6 +133,25 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
             "failing_workflows": [name for name, state in states if state in FAILURE_STATES],
             "running_workflows": [name for name, state in states if state in RUNNING_STATES],
             "failing_runs": self._failing_runs(),
+            **self._counts(),
+        }
+
+    def _counts(self) -> dict[str, int]:
+        """Count the workflows: followed, succeeded among them, and ignored (hidden).
+
+        Returns:
+            dict[str, int]: ``workflows_followed``, ``workflows_succeeded`` (latest run ``success``) and
+            ``workflows_ignored``.
+
+        """
+        actions = self.actions
+        if actions is None:
+            return {"workflows_followed": 0, "workflows_succeeded": 0, "workflows_ignored": 0}
+        states = self._states()
+        return {
+            "workflows_followed": len(states),
+            "workflows_succeeded": sum(1 for _, state in states if state == "success"),
+            "workflows_ignored": len(actions.workflows) - len(states),
         }
 
     def _failing_runs(self) -> list[dict[str, str]]:

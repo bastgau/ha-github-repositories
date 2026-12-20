@@ -133,6 +133,7 @@ const ICONS = {
   trend:
     "M16,6L18.29,8.29L13.41,13.17L9.41,9.17L2,16.59L3.41,18L9.41,12L13.41,16L19.71,9.71L22,12V6H16Z",
   chevron: "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",
+  play: "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z",
   earth:
     "M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
   lock: "M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z",
@@ -227,6 +228,9 @@ const KEYS = [
   "attention_issue_other",
   "attention_pr_other",
   "private_repos",
+  // Repository tile: GitHub Actions succeeded / followed, and the hidden ones
+  "actions",
+  "ignored_n",
 ];
 
 const TRANSLATIONS = {
@@ -304,6 +308,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Private repositories",
+    "Actions",
+    "({n} ignored)",
   ],
   fr: [
     "Étoiles",
@@ -379,6 +385,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Dépôts privés",
+    "Actions",
+    "({n} ignorées)",
   ],
   de: [
     "Sterne",
@@ -454,6 +462,8 @@ const TRANSLATIONS = {
     "{n} Issues",
     "{n} Pull Requests",
     "Private Repositorys",
+    "Actions",
+    "({n} ignoriert)",
   ],
   es: [
     "Estrellas",
@@ -529,6 +539,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Repositorios privados",
+    "Actions",
+    "({n} ignoradas)",
   ],
   sr: [
     "Звездице",
@@ -604,6 +616,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Приватни репозиторијуми",
+    "Actions",
+    "(игнорисано: {n})",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -679,6 +693,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Privatni repozitorijumi",
+    "Actions",
+    "(ignorisano: {n})",
   ],
   it: [
     "Stelle",
@@ -754,6 +770,8 @@ const TRANSLATIONS = {
     "{n} issue",
     "{n} pull request",
     "Repository privati",
+    "Actions",
+    "({n} ignorate)",
   ],
   nl: [
     "Sterren",
@@ -829,6 +847,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Privé repositories",
+    "Actions",
+    "({n} genegeerd)",
   ],
   pt: [
     "Estrelas",
@@ -904,6 +924,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Repositórios privados",
+    "Actions",
+    "({n} ignoradas)",
   ],
   pl: [
     "Gwiazdki",
@@ -979,6 +1001,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Prywatne repozytoria",
+    "Actions",
+    "(ignorowane: {n})",
   ],
   ro: [
     "Stele",
@@ -1054,6 +1078,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Depozite private",
+    "Actions",
+    "({n} ignorate)",
   ],
   da: [
     "Stjerner",
@@ -1129,6 +1155,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Private repositories",
+    "Actions",
+    "({n} ignoreret)",
   ],
   sv: [
     "Stjärnor",
@@ -1204,6 +1232,8 @@ const TRANSLATIONS = {
     "{n} ärenden",
     "{n} pull requests",
     "Privata repon",
+    "Actions",
+    "({n} ignorerade)",
   ],
   bg: [
     "Звезди",
@@ -1279,6 +1309,8 @@ const TRANSLATIONS = {
     "{n} проблема",
     "{n} заявки",
     "Частни хранилища",
+    "Actions",
+    "(пропуснати: {n})",
   ],
   ru: [
     "Звёзды",
@@ -1354,6 +1386,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Приватные репозитории",
+    "Actions",
+    "(игнорируются: {n})",
   ],
   uk: [
     "Зірки",
@@ -1429,6 +1463,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Приватні репозиторії",
+    "Actions",
+    "(ігноруються: {n})",
   ],
   hu: [
     "Csillagok",
@@ -1504,6 +1540,8 @@ const TRANSLATIONS = {
     "{n} issue",
     "{n} pull request",
     "Privát tárolók",
+    "Actions",
+    "({n} figyelmen kívül)",
   ],
   sk: [
     "Hviezdičky",
@@ -1579,6 +1617,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Súkromné repozitáre",
+    "Actions",
+    "(ignorované: {n})",
   ],
   cs: [
     "Hvězdičky",
@@ -1654,6 +1694,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Soukromé repozitáře",
+    "Actions",
+    "(ignorované: {n})",
   ],
   sl: [
     "Zvezdice",
@@ -1729,6 +1771,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Zasebni repozitoriji",
+    "Actions",
+    "(prezrto: {n})",
   ],
   lv: [
     "Zvaigznes",
@@ -1804,6 +1848,8 @@ const TRANSLATIONS = {
     "{n}",
     "{n}",
     "Privātās krātuves",
+    "Actions",
+    "(ignorētas: {n})",
   ],
   el: [
     "Αστέρια",
@@ -1879,6 +1925,8 @@ const TRANSLATIONS = {
     "{n} issues",
     "{n} pull requests",
     "Ιδιωτικά αποθετήρια",
+    "Actions",
+    "({n} αγνοούνται)",
   ],
 };
 
@@ -2392,6 +2440,8 @@ const BASE_STYLE = `
   .tile > div { min-width: 0; }
   .tile .k { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .v { font-size: 14px; font-weight: 500; }
+  .tile .v .ignored { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); }
+  .actions-ok { --c: var(--gh-green); } .actions-bad { --c: var(--gh-crit); }
   /* Links to GitHub: an icon button, never a filled one. */
   .link { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--secondary-text-color); }
   .link .icon { width: 14px; height: 14px; }
@@ -3119,6 +3169,38 @@ class GitHubBase extends HTMLElement {
         <div class="k">${esc(label)}</div><div class="v">${fmtCount(v, this._loc())}</div></div></div>`;
   }
 
+  /** The counters of a repository, then its GitHub Actions tile. */
+  _repoTiles(r) {
+    const tiles = this._tiles(REPO_STATS, r);
+    const actions = this._actionsTile(r);
+    if (!actions) return tiles;
+    return tiles
+      ? tiles.replace(/<\/div>$/, `${actions}</div>`)
+      : `<div class="tiles">${actions}</div>`;
+  }
+
+  /**
+   * "Actions 4/5 (1 ignored)": the followed workflows whose latest run succeeded, out of the followed ones, and the
+   * hidden ones in a lighter weight; from the GitHub Actions problem sensor.
+   */
+  _actionsTile(r) {
+    const id = r.s.actions_problem;
+    const st = this._s(id);
+    const a = st?.attributes || {};
+    if (!st || isUnknown(st) || a.workflows_followed === undefined) return "";
+    const ok = Number(a.workflows_succeeded) || 0;
+    const total = Number(a.workflows_followed) || 0;
+    const ignored = Number(a.workflows_ignored) || 0;
+    const label = this._t("actions");
+    const extra = ignored
+      ? ` <span class="ignored">${esc(this._t("ignored_n").replace("{n}", fmtFull(ignored, this._loc())))}</span>`
+      : "";
+    const title = `${label}: ${ok}/${total}${ignored ? ` ${this._t("ignored_n").replace("{n}", ignored)}` : ""}`;
+    const cls = st.state === "on" ? "actions-bad" : "actions-ok";
+    return `<div class="tile clickable ${cls}" data-entity="${esc(id)}" role="button" tabindex="0" title="${esc(title)}" aria-label="${esc(title)}">${svgIcon(ICONS.play)}<div>
+        <div class="k">${esc(label)}</div><div class="v">${ok}/${total}${extra}</div></div></div>`;
+  }
+
   _tiles(stats, group) {
     const tiles = stats
       .filter(([k]) => group.s[k])
@@ -3190,7 +3272,7 @@ class GitHubCard extends GitHubBase {
       const shown = this._wanted().length ? this._sorted(repos, "config") : [];
       const body = shown.map(
         (r) =>
-          `${this._tiles(REPO_STATS, r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
+          `${this._repoTiles(r)}${this._config.show_latest === false ? "" : this._latest(r)}`,
       );
       body.push(...this._users().map((u) => this._accountSection(u)));
       return body.some(Boolean)
@@ -3249,7 +3331,7 @@ class GitHubCard extends GitHubBase {
       </div>`;
     if (!open) return `<div class="repo">${head}</div>`;
     const latest = this._config.show_latest === false ? "" : this._latest(r);
-    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._tiles(REPO_STATS, r)}${latest}${this._installs(r)}</div></div>`;
+    return `<div class="repo">${head}<div class="repo-body">${this._attentionNote(r)}${this._repoTiles(r)}${latest}${this._installs(r)}</div></div>`;
   }
 
   /**

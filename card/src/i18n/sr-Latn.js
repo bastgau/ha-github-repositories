@@ -73,4 +73,6 @@ export default [
   "{n}",
   "{n}",
   "Privatni repozitorijumi",
+  "Actions",
+  "(ignorisano: {n})",
 ];

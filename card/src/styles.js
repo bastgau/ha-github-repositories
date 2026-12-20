@@ -47,6 +47,8 @@ export const BASE_STYLE = `
   .tile > div { min-width: 0; }
   .tile .k { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .v { font-size: 14px; font-weight: 500; }
+  .tile .v .ignored { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); }
+  .actions-ok { --c: var(--gh-green); } .actions-bad { --c: var(--gh-crit); }
   /* Links to GitHub: an icon button, never a filled one. */
   .link { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--secondary-text-color); }
   .link .icon { width: 14px; height: 14px; }

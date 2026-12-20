@@ -73,4 +73,6 @@ export default [
   "{n}",
   "{n}",
   "Prywatne repozytoria",
+  "Actions",
+  "(ignorowane: {n})",
 ];

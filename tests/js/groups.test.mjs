@@ -303,3 +303,41 @@ test("the header pill counts the repositories needing attention", () => {
   });
   assert.match(render({}, h).html, /class="chip good"[^>]*>.*All good/s);
 });
+
+test("an Actions tile shows the succeeded workflows out of the followed ones, and the ignored ones", () => {
+  store.clear();
+  const h = withEntities({
+    "binary_sensor.octocat_ha_parcel_github_actions": [
+      "dev_parcel",
+      "actions_status",
+      "on",
+      { workflows_followed: 5, workflows_succeeded: 4, workflows_ignored: 1 },
+    ],
+  });
+  const { card } = render({}, h);
+  card._action("repo", "dev_parcel");
+  const html = card.shadowRoot.innerHTML;
+  assert.match(
+    html,
+    /class="tile clickable actions-bad" data-entity="binary_sensor\.octocat_ha_parcel_github_actions"/,
+  );
+  assert.match(
+    html,
+    /<div class="k">Actions<\/div><div class="v">4\/5 <span class="ignored">\(1 ignored\)<\/span><\/div>/,
+  );
+
+  const none = withEntities({
+    "binary_sensor.octocat_ha_parcel_github_actions": [
+      "dev_parcel",
+      "actions_status",
+      "off",
+      { workflows_followed: 6, workflows_succeeded: 6, workflows_ignored: 0 },
+    ],
+  });
+  const { card: other } = render({}, none);
+  other._action("repo", "dev_parcel");
+  assert.match(
+    other.shadowRoot.innerHTML,
+    /actions-ok[^>]*>.*<div class="v">6\/6<\/div>/s,
+  );
+});
