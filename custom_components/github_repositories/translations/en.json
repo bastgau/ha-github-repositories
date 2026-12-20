@@ -163,6 +163,9 @@
           },
           "workflow_state": {
             "name": "Workflow state"
+          },
+          "workflow_url": {
+            "name": "Workflow URL"
           }
         }
       }

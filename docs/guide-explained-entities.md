@@ -262,6 +262,7 @@ Workflows can be hidden per repository in the options of the integration (**Conf
 ```json
 {
   "status": "success",
+  "workflow_url": "https://github.com/octocat/hello-world/actions/workflows/test.yml",
   "workflow_path": ".github/workflows/test.yml",
   "workflow_state": "active",
   "run_number": 128,
