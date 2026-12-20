@@ -65,7 +65,7 @@ Written once the integration works: token creation with the permissions above, c
 
 ## Brand
 
-Not designed yet.
+Design "Pulse" (orange to raspberry tile, stacked repository cards with a pulse line), chosen in December 2026. Colours, sources and how to change it: `docs/brand/README.md`; SVG sources in `docs/brand/source/`, PNGs in `custom_components/github_repositories/brand/`.
 
 ## Review points
 
