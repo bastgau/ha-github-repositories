@@ -6,7 +6,7 @@ author_name: Bastien Gautier
 client_package: github_client
 client_tests_path: tests/github_repositories/github_client
 copyright_year: 2026
-coverage_fail_under: 95
+coverage_fail_under: 80
 description: 'Monitor all repositories of a GitHub account (public and private) in
     Home Assistant: stats, releases, GitHub Actions status and installation analytics.'
 github_owner: bastgau

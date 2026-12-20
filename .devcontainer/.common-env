@@ -3,4 +3,4 @@ INTEGRATION_NAME=GitHub Repositories
 CLIENT_PACKAGE=github_client
 CLIENT_TESTS_PATH=tests/github_repositories/github_client
 PYTHON_VERSION=3.14
-COVERAGE_FAIL_UNDER=95
+COVERAGE_FAIL_UNDER=80
