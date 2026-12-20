@@ -63,5 +63,5 @@ export default [
   "domen: {name}",
   "Neuspešan radni tok: {names}",
   "Otvoreni zahtevi za spajanje: {n}",
-  "GitHub više ne vraća ovaj repozitorijum (obrisan, ili je token izgubio pristup)",
+  "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
 ];

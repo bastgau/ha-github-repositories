@@ -63,5 +63,5 @@ export default [
   "domínio: {name}",
   "Workflow com falha: {names}",
   "Pull requests abertos: {n}",
-  "O GitHub já não devolve este repositório (eliminado, ou o token perdeu o acesso)",
+  "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
 ];

@@ -63,5 +63,5 @@ export default [
   "domain: {name}",
   "Sikertelen munkafolyamat: {names}",
   "Nyitott pull requestek: {n}",
-  "A GitHub már nem adja vissza ezt a tárolót (törölve, vagy a token elvesztette a hozzáférést)",
+  "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
 ];

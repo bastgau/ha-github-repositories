@@ -63,5 +63,5 @@ export default [
   "domēns: {name}",
   "Neizdevusies darbplūsma: {names}",
   "Atvērtie pull pieprasījumi: {n}",
-  "GitHub vairs neatgriež šo krātuvi (dzēsta, vai marķieris zaudējis piekļuvi)",
+  "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
 ];

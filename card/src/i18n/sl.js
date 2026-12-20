@@ -63,5 +63,5 @@ export default [
   "domena: {name}",
   "Neuspešen potek dela: {names}",
   "Odprte zahteve za združitev: {n}",
-  "GitHub tega repozitorija ne vrača več (izbrisan ali je žeton izgubil dostop)",
+  "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
 ];

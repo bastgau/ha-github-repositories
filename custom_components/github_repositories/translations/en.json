@@ -125,6 +125,9 @@
       "actions_status": {
         "name": "GitHub Actions",
         "state_attributes": {
+          "failing_runs": {
+            "name": "Failing runs"
+          },
           "failing_workflows": {
             "name": "Failing workflows"
           },

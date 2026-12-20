@@ -63,5 +63,5 @@ export default [
   "domaine : {name}",
   "Workflow en échec : {names}",
   "Pull requests ouvertes : {n}",
-  "GitHub ne renvoie plus ce dépôt (supprimé, ou le token n'y a plus accès)",
+  "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
 ];

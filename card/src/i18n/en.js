@@ -63,5 +63,5 @@ export default [
   "domain: {name}",
   "Failed workflow: {names}",
   "Open pull requests: {n}",
-  "GitHub no longer returns this repository (deleted, or the token lost access to it)",
+  "GitHub no longer returns the repository {repository} (deleted, or the token lost access to it)",
 ];

@@ -283,7 +283,7 @@ const TRANSLATIONS = {
     "domain: {name}",
     "Failed workflow: {names}",
     "Open pull requests: {n}",
-    "GitHub no longer returns this repository (deleted, or the token lost access to it)",
+    "GitHub no longer returns the repository {repository} (deleted, or the token lost access to it)",
   ],
   fr: [
     "Étoiles",
@@ -349,7 +349,7 @@ const TRANSLATIONS = {
     "domaine : {name}",
     "Workflow en échec : {names}",
     "Pull requests ouvertes : {n}",
-    "GitHub ne renvoie plus ce dépôt (supprimé, ou le token n'y a plus accès)",
+    "GitHub ne renvoie plus le dépôt {repository} (supprimé, ou le token n'y a plus accès)",
   ],
   de: [
     "Sterne",
@@ -415,7 +415,7 @@ const TRANSLATIONS = {
     "Domain: {name}",
     "Fehlgeschlagener Workflow: {names}",
     "Offene Pull Requests: {n}",
-    "GitHub liefert dieses Repository nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
+    "GitHub liefert das Repository {repository} nicht mehr (gelöscht, oder das Token hat keinen Zugriff mehr)",
   ],
   es: [
     "Estrellas",
@@ -481,7 +481,7 @@ const TRANSLATIONS = {
     "dominio: {name}",
     "Workflow fallido: {names}",
     "Pull requests abiertas: {n}",
-    "GitHub ya no devuelve este repositorio (eliminado, o el token perdió el acceso)",
+    "GitHub ya no devuelve el repositorio {repository} (eliminado, o el token perdió el acceso)",
   ],
   sr: [
     "Звездице",
@@ -547,7 +547,7 @@ const TRANSLATIONS = {
     "домен: {name}",
     "Неуспешан радни ток: {names}",
     "Отворени захтеви за спајање: {n}",
-    "GitHub више не враћа овај репозиторијум (обрисан, или је токен изгубио приступ)",
+    "GitHub више не враћа репозиторијум {repository} (обрисан, или је токен изгубио приступ)",
   ],
   "sr-Latn": [
     "Zvezdice",
@@ -613,7 +613,7 @@ const TRANSLATIONS = {
     "domen: {name}",
     "Neuspešan radni tok: {names}",
     "Otvoreni zahtevi za spajanje: {n}",
-    "GitHub više ne vraća ovaj repozitorijum (obrisan, ili je token izgubio pristup)",
+    "GitHub više ne vraća repozitorijum {repository} (obrisan, ili je token izgubio pristup)",
   ],
   it: [
     "Stelle",
@@ -679,7 +679,7 @@ const TRANSLATIONS = {
     "dominio: {name}",
     "Workflow non riuscito: {names}",
     "Pull request aperte: {n}",
-    "GitHub non restituisce più questo repository (eliminato, o il token non vi ha più accesso)",
+    "GitHub non restituisce più il repository {repository} (eliminato, o il token non vi ha più accesso)",
   ],
   nl: [
     "Sterren",
@@ -745,7 +745,7 @@ const TRANSLATIONS = {
     "domein: {name}",
     "Mislukte workflow: {names}",
     "Open pull requests: {n}",
-    "GitHub geeft deze repository niet meer terug (verwijderd, of het token heeft geen toegang meer)",
+    "GitHub geeft de repository {repository} niet meer terug (verwijderd, of het token heeft geen toegang meer)",
   ],
   pt: [
     "Estrelas",
@@ -811,7 +811,7 @@ const TRANSLATIONS = {
     "domínio: {name}",
     "Workflow com falha: {names}",
     "Pull requests abertos: {n}",
-    "O GitHub já não devolve este repositório (eliminado, ou o token perdeu o acesso)",
+    "O GitHub já não devolve o repositório {repository} (eliminado, ou o token perdeu o acesso)",
   ],
   pl: [
     "Gwiazdki",
@@ -877,7 +877,7 @@ const TRANSLATIONS = {
     "domena: {name}",
     "Nieudany workflow: {names}",
     "Otwarte pull requesty: {n}",
-    "GitHub nie zwraca już tego repozytorium (usunięte lub token stracił dostęp)",
+    "GitHub nie zwraca już repozytorium {repository} (usunięte lub token stracił dostęp)",
   ],
   ro: [
     "Stele",
@@ -943,7 +943,7 @@ const TRANSLATIONS = {
     "domeniu: {name}",
     "Workflow eșuat: {names}",
     "Pull requests deschise: {n}",
-    "GitHub nu mai returnează acest depozit (șters, sau tokenul nu mai are acces)",
+    "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
   ],
   da: [
     "Stjerner",
@@ -1009,7 +1009,7 @@ const TRANSLATIONS = {
     "domæne: {name}",
     "Mislykket workflow: {names}",
     "Åbne pull requests: {n}",
-    "GitHub returnerer ikke længere dette repository (slettet, eller tokenet har mistet adgangen)",
+    "GitHub returnerer ikke længere repositoriet {repository} (slettet, eller tokenet har mistet adgangen)",
   ],
   sv: [
     "Stjärnor",
@@ -1075,7 +1075,7 @@ const TRANSLATIONS = {
     "domän: {name}",
     "Misslyckat arbetsflöde: {names}",
     "Öppna pull requests: {n}",
-    "GitHub returnerar inte längre detta repo (borttaget, eller så har token förlorat åtkomsten)",
+    "GitHub returnerar inte längre repot {repository} (borttaget, eller så har token förlorat åtkomsten)",
   ],
   bg: [
     "Звезди",
@@ -1141,7 +1141,7 @@ const TRANSLATIONS = {
     "домейн: {name}",
     "Неуспешен работен поток: {names}",
     "Отворени заявки за изтегляне: {n}",
-    "GitHub вече не връща това хранилище (изтрито или токенът е загубил достъп)",
+    "GitHub вече не връща хранилището {repository} (изтрито или токенът е загубил достъп)",
   ],
   ru: [
     "Звёзды",
@@ -1207,7 +1207,7 @@ const TRANSLATIONS = {
     "домен: {name}",
     "Неудачный рабочий процесс: {names}",
     "Открытые пул-реквесты: {n}",
-    "GitHub больше не возвращает этот репозиторий (удалён, или токен потерял доступ)",
+    "GitHub больше не возвращает репозиторий {repository} (удалён, или токен потерял доступ)",
   ],
   uk: [
     "Зірки",
@@ -1273,7 +1273,7 @@ const TRANSLATIONS = {
     "домен: {name}",
     "Невдалий робочий процес: {names}",
     "Відкриті пул-реквести: {n}",
-    "GitHub більше не повертає цей репозиторій (видалено, або токен втратив доступ)",
+    "GitHub більше не повертає репозиторій {repository} (видалено, або токен втратив доступ)",
   ],
   hu: [
     "Csillagok",
@@ -1339,7 +1339,7 @@ const TRANSLATIONS = {
     "domain: {name}",
     "Sikertelen munkafolyamat: {names}",
     "Nyitott pull requestek: {n}",
-    "A GitHub már nem adja vissza ezt a tárolót (törölve, vagy a token elvesztette a hozzáférést)",
+    "A GitHub már nem adja vissza a(z) {repository} tárolót (törölve, vagy a token elvesztette a hozzáférést)",
   ],
   sk: [
     "Hviezdičky",
@@ -1405,7 +1405,7 @@ const TRANSLATIONS = {
     "doména: {name}",
     "Neúspešný workflow: {names}",
     "Otvorené pull requesty: {n}",
-    "GitHub už nevracia tento repozitár (odstránený, alebo token stratil prístup)",
+    "GitHub už nevracia repozitár {repository} (odstránený, alebo token stratil prístup)",
   ],
   cs: [
     "Hvězdičky",
@@ -1471,7 +1471,7 @@ const TRANSLATIONS = {
     "doména: {name}",
     "Neúspěšný workflow: {names}",
     "Otevřené pull requesty: {n}",
-    "GitHub už tento repozitář nevrací (smazán, nebo token ztratil přístup)",
+    "GitHub už nevrací repozitář {repository} (smazán, nebo token ztratil přístup)",
   ],
   sl: [
     "Zvezdice",
@@ -1537,7 +1537,7 @@ const TRANSLATIONS = {
     "domena: {name}",
     "Neuspešen potek dela: {names}",
     "Odprte zahteve za združitev: {n}",
-    "GitHub tega repozitorija ne vrača več (izbrisan ali je žeton izgubil dostop)",
+    "GitHub ne vrača več repozitorija {repository} (izbrisan ali je žeton izgubil dostop)",
   ],
   lv: [
     "Zvaigznes",
@@ -1603,7 +1603,7 @@ const TRANSLATIONS = {
     "domēns: {name}",
     "Neizdevusies darbplūsma: {names}",
     "Atvērtie pull pieprasījumi: {n}",
-    "GitHub vairs neatgriež šo krātuvi (dzēsta, vai marķieris zaudējis piekļuvi)",
+    "GitHub vairs neatgriež krātuvi {repository} (dzēsta, vai marķieris zaudējis piekļuvi)",
   ],
   el: [
     "Αστέρια",
@@ -1669,7 +1669,7 @@ const TRANSLATIONS = {
     "τομέας: {name}",
     "Αποτυχημένη ροή εργασιών: {names}",
     "Ανοιχτά pull requests: {n}",
-    "Το GitHub δεν επιστρέφει πλέον αυτό το αποθετήριο (διαγράφηκε ή το token έχασε την πρόσβαση)",
+    "Το GitHub δεν επιστρέφει πλέον το αποθετήριο {repository} (διαγράφηκε ή το token έχασε την πρόσβαση)",
   ],
 };
 
@@ -2231,6 +2231,7 @@ const FULL_STYLE = `
   .attention-note .row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .attention-note .row > .icon { width: 16px; height: 16px; flex: none; color: var(--error-color, #db4437); }
   .attention-note .t { flex: 1 1 0; min-width: 0; }
+  .attention-note a.inline { color: var(--primary-color); text-decoration: underline; }
   .repo-head .visibility.private .icon { color: var(--warning-color, #ffa600); }
   .repo { border-radius: 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.2)); overflow: hidden; }
   .repo-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; min-height: 24px; }
@@ -3029,32 +3030,63 @@ class GitHubCard extends GitHubBase {
     const base = safeUrl(r.url);
     const lines = [];
     if (reasons.includes("unreachable"))
-      lines.push([this._t("attention_unreachable"), base]);
+      lines.push(
+        this._withLinks("attention_unreachable", {
+          repository: this._anchor(r.label, base),
+        }),
+      );
     if (reasons.includes("ci_failure")) {
-      const failing =
-        this._s(r.s.actions_problem)?.attributes?.failing_workflows || [];
-      lines.push([
-        this._t("attention_ci").replace("{names}", failing.join(", ") || "?"),
-        base ? `${base}/actions` : "",
-      ]);
+      const attrs = this._s(r.s.actions_problem)?.attributes || {};
+      const runs = attrs.failing_runs?.length
+        ? attrs.failing_runs
+        : (attrs.failing_workflows || []).map((name) => ({ name, url: "" }));
+      const names = runs
+        .map((run) =>
+          this._anchor(
+            run.name,
+            safeUrl(run.url) || (base ? `${base}/actions` : ""),
+          ),
+        )
+        .join(", ");
+      lines.push(this._withLinks("attention_ci", { names: names || "?" }));
     }
     if (reasons.includes("open_pull_requests")) {
       const n = this._num(r.s.pulls_count);
-      lines.push([
-        this._t("attention_prs").replace(
-          "{n}",
-          n === null ? "?" : fmtFull(n, this._loc()),
-        ),
-        base ? `${base}/pulls` : "",
-      ]);
+      lines.push(
+        this._withLinks("attention_prs", {
+          n: this._anchor(
+            n === null ? "?" : fmtFull(n, this._loc()),
+            base ? `${base}/pulls` : "",
+          ),
+        }),
+      );
     }
     if (!lines.length) return "";
     return `<div class="attention-note" role="note">${lines
       .map(
-        ([text, url]) =>
-          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${esc(text)}</span>${url ? this._link(url) : ""}</div>`,
+        (html) =>
+          `<div class="row">${svgIcon(ICONS.alert)}<span class="t">${html}</span></div>`,
       )
       .join("")}</div>`;
+  }
+
+  /** A link to GitHub (new tab) around an escaped text; the text alone without a safe URL. */
+  _anchor(text, url) {
+    const u = safeUrl(url);
+    return u
+      ? `<a class="inline" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+      : esc(text);
+  }
+
+  /** A translated sentence, escaped, with its `{placeholders}` replaced by markup (links). */
+  _withLinks(key, parts) {
+    return this._t(key)
+      .split(/(\{\w+\})/)
+      .map((piece) => {
+        const name = piece.match(/^\{(\w+)\}$/)?.[1];
+        return name && name in parts ? parts[name] : esc(piece);
+      })
+      .join("");
   }
 
   /** A globe for a public repository, a padlock for a private one, the code icon while the visibility is unknown. */

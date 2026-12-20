@@ -63,5 +63,5 @@ export default [
   "domeniu: {name}",
   "Workflow eșuat: {names}",
   "Pull requests deschise: {n}",
-  "GitHub nu mai returnează acest depozit (șters, sau tokenul nu mai are acces)",
+  "GitHub nu mai returnează depozitul {repository} (șters, sau tokenul nu mai are acces)",
 ];
