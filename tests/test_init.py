@@ -350,6 +350,9 @@ async def test_workflow_without_run_is_unknown(
     release = hass.states.get(entity_id(hass, f"{REPO_ID}_workflow_2", "binary_sensor"))
     assert release.state == "unknown"
     assert release.attributes["status"] is None
+    # In the Actions counts, a workflow without run counts as OK: 2 OK out of 2.
+    actions = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
+    assert (actions.attributes["workflows_succeeded"], actions.attributes["workflows_followed"]) == (2, 2)
 
 
 async def test_ignored_labels(
