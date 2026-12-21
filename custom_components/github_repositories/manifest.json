@@ -2,6 +2,7 @@
   "domain": "github_repositories",
   "name": "GitHub Repositories",
   "after_dependencies": ["frontend", "http"],
+  "categories": ["computers_network.cloud_developer_tools"],
   "codeowners": ["@bastgau"],
   "config_flow": true,
   "documentation": "https://github.com/bastgau/ha-github-repositories",
