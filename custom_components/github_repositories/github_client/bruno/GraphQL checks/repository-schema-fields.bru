@@ -1,0 +1,46 @@
+meta {
+  name: Repository schema fields
+  type: graphql
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query Schema {
+    __type(name: "Repository") { fields { name } }
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("fields used by the client exist", function () {
+    const names = res.body.data.__type.fields.map(function (f) { return f.name; });
+    ["isMirror", "isTemplate", "isArchived", "isFork", "isPrivate", "stargazerCount", "forkCount", "latestRelease", "discussions", "watchers", "refs", "defaultBranchRef", "object", "hasIssuesEnabled", "hasDiscussionsEnabled"].forEach(function (n) {
+      expect(names).to.include(n);
+    });
+  });
+}
+
+docs {
+  Assumption: the Repository fields of the client exist (`isMirror` and `isTemplate` were
+  not verified in the design). Introspection, costs 1 point.
+}

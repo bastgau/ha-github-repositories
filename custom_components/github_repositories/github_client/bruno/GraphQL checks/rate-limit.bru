@@ -1,0 +1,40 @@
+meta {
+  name: Rate limit (GraphQL)
+  type: graphql
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query RateLimit {
+    rateLimit { limit cost remaining used resetAt }
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+}
+
+docs {
+  GraphQL budget of the token (points per hour). The client reads `rateLimit` in the
+  overview; a rate-limited answer is HTTP 200 or 403 with an error of type RATE_LIMITED
+  (assumption, cannot be triggered safely: do not loop to reach the limit).
+}

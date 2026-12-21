@@ -1,0 +1,448 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a GitHub account",
+        "description": "Create a fine-grained personal access token on GitHub (Settings > Developer settings > Personal access tokens > Fine-grained tokens) with access to all repositories and these read-only repository permissions: Metadata, Contents, Issues, Pull requests, Discussions and Actions.",
+        "data": {
+          "access_token": "Personal access token"
+        },
+        "data_description": {
+          "access_token": "The token of the account whose repositories are monitored."
+        }
+      },
+      "repositories": {
+        "title": "Repositories to follow",
+        "description": "Tick the repositories to monitor. Each followed repository becomes a device.",
+        "data": {
+          "repositories": "Repositories",
+          "follow_new_repositories": "Follow new repositories automatically"
+        },
+        "data_description": {
+          "follow_new_repositories": "Repositories created later are followed automatically. A repository you untick never comes back on its own."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate the GitHub account",
+        "description": "GitHub rejected the token. Enter a new personal access token of the same account.",
+        "data": {
+          "access_token": "Personal access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "GitHub rejected the token.",
+      "cannot_connect": "Failed to connect to GitHub.",
+      "rate_limited": "The GitHub rate limit was hit. Try again later.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This GitHub account is already configured.",
+      "wrong_account": "The token belongs to another GitHub account.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "reauth_required": "GitHub rejected the token. Reauthenticate the account first.",
+      "cannot_connect": "Failed to connect to GitHub.",
+      "rate_limited": "The GitHub rate limit was hit. Try again later.",
+      "unknown": "Unexpected error."
+    }
+  },
+  "options": {
+    "step": {
+      "branches": {
+        "title": "Branches to watch",
+        "description": "Every repository. Patterns of the branches and tags whose GitHub Actions runs are watched: an exact name (main), or a pattern (release/*, v* for version tags, * for everything). Each workflow shows its latest run among them. Empty: the default branch of each repository.",
+        "data": {
+          "branches": "Branches"
+        }
+      },
+      "branches_repository": {
+        "title": "Branches to watch",
+        "description": "{repository}. Patterns of the branches and tags whose GitHub Actions runs are watched: an exact name (main), or a pattern (release/*, v* for version tags, * for everything). Each workflow shows its latest run among them. Empty: the branches to watch of every repository.",
+        "data": {
+          "branches": "Branches"
+        }
+      },
+      "branches_repository_choice": {
+        "title": "Branches to watch for one repository",
+        "description": "Choose the repository whose watched branches replace the ones of every repository.",
+        "data": {
+          "repository": "Repository"
+        }
+      },
+      "hidden_workflows": {
+        "title": "Workflows to hide",
+        "description": "Choose the repository whose workflows to hide.",
+        "data": {
+          "repository": "Repository"
+        }
+      },
+      "hidden_workflows_everywhere": {
+        "title": "Workflows to hide in every repository",
+        "description": "Workflow files found in several repositories, with the number of repositories. A ticked file is hidden in every repository, including the repositories followed later. It can be shown again for one repository in \"Workflows to hide for one repository\".",
+        "data": {
+          "hidden_workflow_files": "Workflows"
+        }
+      },
+      "hidden_workflows_repository": {
+        "title": "Workflows to hide",
+        "description": "Ticked workflows of {repository} get no entity and do not count in its GitHub Actions status. New workflows are followed by default. A workflow hidden in every repository is ticked: untick it to show it again for this repository only.",
+        "data": {
+          "hidden_workflows": "Hidden workflows"
+        }
+      },
+      "ignored_labels": {
+        "title": "Labels to ignore",
+        "description": "An open issue or pull request carrying one of these labels never makes its repository need attention (case ignored). Default: no-attention. Empty: every open issue and pull request counts.",
+        "data": {
+          "ignored_labels": "Labels"
+        }
+      },
+      "init": {
+        "title": "Options",
+        "menu_options": {
+          "interval": "Update interval",
+          "hidden_workflows": "Workflows to hide for one repository",
+          "branches": "Branches to watch",
+          "branches_repository_choice": "Branches to watch for one repository",
+          "save": "Save and close",
+          "hidden_workflows_everywhere": "Workflows to hide in every repository",
+          "ignored_labels": "Labels to ignore"
+        },
+        "description": "Change the options below, then choose \"Save and close\" to store them all at once."
+      },
+      "interval": {
+        "title": "Update interval",
+        "data": {
+          "update_interval": "Update interval"
+        },
+        "data_description": {
+          "update_interval": "Minutes between two refreshes of the repositories and GitHub Actions (15 to 1440)."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "The integration must be loaded to edit the workflows.",
+      "no_workflows": "No followed repository has GitHub Actions workflows yet.",
+      "no_common_workflows": "No workflow file is found in several followed repositories yet."
+    }
+  },
+  "selector": {
+    "repository_label": {
+      "options": {
+        "private": "private",
+        "archived": "archived",
+        "fork": "fork",
+        "template": "template",
+        "mirror": "mirror",
+        "unreachable": "unreachable"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "actions_status": {
+        "name": "GitHub Actions",
+        "state_attributes": {
+          "failing_runs": {
+            "name": "Failing runs"
+          },
+          "failing_workflows": {
+            "name": "Failing workflows"
+          },
+          "running_workflows": {
+            "name": "Running workflows"
+          },
+          "workflows_followed": {
+            "name": "Followed workflows"
+          },
+          "workflows_ignored": {
+            "name": "Ignored workflows"
+          },
+          "workflows_succeeded": {
+            "name": "Succeeded workflows"
+          }
+        }
+      },
+      "needs_attention": {
+        "name": "Needs attention",
+        "state_attributes": {
+          "open_issues": {
+            "name": "Open issues needing attention"
+          },
+          "open_pull_requests": {
+            "name": "Open pull requests needing attention"
+          },
+          "reasons": {
+            "name": "Reasons"
+          }
+        }
+      },
+      "workflow": {
+        "name": "Action {workflow}",
+        "state_attributes": {
+          "branch": {
+            "name": "Branch"
+          },
+          "event": {
+            "name": "Event"
+          },
+          "head_sha": {
+            "name": "Head SHA"
+          },
+          "run_number": {
+            "name": "Run number"
+          },
+          "run_started_at": {
+            "name": "Run started at"
+          },
+          "run_updated_at": {
+            "name": "Run updated at"
+          },
+          "run_url": {
+            "name": "Run URL"
+          },
+          "status": {
+            "name": "Status",
+            "state": {
+              "queued": "Queued",
+              "in_progress": "In progress",
+              "waiting": "Waiting",
+              "requested": "Requested",
+              "pending": "Pending",
+              "success": "Success",
+              "failure": "Failure",
+              "cancelled": "Cancelled",
+              "skipped": "Skipped",
+              "timed_out": "Timed out",
+              "action_required": "Action required",
+              "neutral": "Neutral",
+              "stale": "Stale",
+              "startup_failure": "Startup failure"
+            }
+          },
+          "workflow_path": {
+            "name": "Workflow path"
+          },
+          "workflow_state": {
+            "name": "Workflow state"
+          },
+          "workflow_url": {
+            "name": "Workflow URL"
+          }
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    },
+    "sensor": {
+      "archive_status": {
+        "name": "Archive status",
+        "state": {
+          "active": "Active",
+          "archived": "Archived"
+        }
+      },
+      "discussions": {
+        "name": "Discussions"
+      },
+      "followers": {
+        "name": "Followers"
+      },
+      "following": {
+        "name": "Following"
+      },
+      "forks": {
+        "name": "Forks"
+      },
+      "installations": {
+        "name": "Installations {domain}",
+        "state_attributes": {
+          "domain": {
+            "name": "Domain"
+          },
+          "versions": {
+            "name": "Versions"
+          }
+        }
+      },
+      "latest_activity": {
+        "name": "Latest activity",
+        "state_attributes": {
+          "source": {
+            "name": "Source",
+            "state": {
+              "commit": "Commit",
+              "issue": "Issue",
+              "pull_request": "Pull request",
+              "discussion": "Discussion",
+              "release": "Release",
+              "tag": "Tag"
+            }
+          },
+          "url": {
+            "name": "URL"
+          }
+        }
+      },
+      "latest_commit": {
+        "name": "Latest commit",
+        "state_attributes": {
+          "sha": {
+            "name": "SHA"
+          },
+          "url": {
+            "name": "URL"
+          },
+          "committed_at": {
+            "name": "Committed at"
+          }
+        }
+      },
+      "latest_discussion": {
+        "name": "Latest discussion",
+        "state_attributes": {
+          "number": {
+            "name": "Number"
+          },
+          "url": {
+            "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
+          }
+        }
+      },
+      "latest_issue": {
+        "name": "Latest issue",
+        "state_attributes": {
+          "number": {
+            "name": "Number"
+          },
+          "url": {
+            "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
+          }
+        }
+      },
+      "latest_pull_request": {
+        "name": "Latest pull request",
+        "state_attributes": {
+          "number": {
+            "name": "Number"
+          },
+          "url": {
+            "name": "URL"
+          },
+          "created_at": {
+            "name": "Created at"
+          }
+        }
+      },
+      "latest_release": {
+        "name": "Latest release",
+        "state_attributes": {
+          "tag": {
+            "name": "Tag"
+          },
+          "url": {
+            "name": "URL"
+          },
+          "published_at": {
+            "name": "Published at"
+          }
+        }
+      },
+      "latest_release_downloads": {
+        "name": "Latest release downloads"
+      },
+      "latest_tag": {
+        "name": "Latest tag",
+        "state_attributes": {
+          "url": {
+            "name": "URL"
+          },
+          "committed_at": {
+            "name": "Committed at"
+          }
+        }
+      },
+      "merged_pull_requests": {
+        "name": "Merged pull requests"
+      },
+      "open_issues": {
+        "name": "Open issues"
+      },
+      "open_pull_requests": {
+        "name": "Open pull requests"
+      },
+      "private_repositories": {
+        "name": "Private repositories"
+      },
+      "public_gists": {
+        "name": "Public gists"
+      },
+      "public_repositories": {
+        "name": "Public repositories"
+      },
+      "repository_type": {
+        "name": "Repository type",
+        "state": {
+          "source": "Source",
+          "fork": "Fork",
+          "template": "Template",
+          "mirror": "Mirror"
+        }
+      },
+      "stars": {
+        "name": "Stars"
+      },
+      "visibility": {
+        "name": "Visibility",
+        "state": {
+          "public": "Public",
+          "private": "Private"
+        }
+      },
+      "watchers": {
+        "name": "Watchers"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "GitHub rejected the token."
+    },
+    "rate_limited": {
+      "message": "The GitHub rate limit was hit."
+    },
+    "cannot_connect": {
+      "message": "Failed to connect to GitHub."
+    },
+    "unexpected_response": {
+      "message": "GitHub returned an unexpected response."
+    }
+  },
+  "issues": {
+    "repository_unreachable": {
+      "title": "Repository {repository} is unreachable",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Repository {repository} is unreachable",
+            "description": "GitHub no longer returns the repository {repository}: it was deleted, or the token lost access to it. Its entities are unavailable.\n\nSubmit to stop following it. If the token lost access, grant it access to the repository instead and ignore this issue."
+          }
+        }
+      }
+    },
+    "missing_permission": {
+      "title": "The GitHub token lacks a permission",
+      "description": "GitHub denied the token the {permission} permission for: {repositories}. Edit the fine-grained token on GitHub to grant read-only access to these permissions and repositories."
+    }
+  }
+}

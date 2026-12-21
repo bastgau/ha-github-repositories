@@ -1,0 +1,50 @@
+meta {
+  name: HEAD: resolves to the default branch
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query Head($id: ID!) { node(id: $id) { ... on Repository { defaultBranchRef { name target { oid } } head: object(expression: \"HEAD\") { oid } } } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  req.setBody({ query: req.getBody().query, variables: { id: bru.getEnvVar("repoNodeId") } });
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("HEAD oid equals the default branch tip", function () {
+    const r = res.body.data.node;
+    expect(r.head.oid).to.equal(r.defaultBranchRef.target.oid);
+  });
+}
+
+docs {
+  Assumption: `object(expression: "HEAD:...")` reads the default branch (used for
+  custom_components/ and the manifests). Compares the HEAD commit with the tip of
+  `defaultBranchRef`.
+}

@@ -1,0 +1,52 @@
+meta {
+  name: Manifests (pass 2)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query Manifests($id0: ID!, $p0_0: String!) { r0: node(id: $id0) { ... on Repository { id m0: object(expression: $p0_0) { ... on Blob { text isTruncated } } } } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  req.setBody({ query: req.getBody().query, variables: { id0: bru.getEnvVar("integrationRepoNodeId"), p0_0: "HEAD:custom_components/" + bru.getEnvVar("customComponentsDir") + "/manifest.json" } });
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("manifest blob with a domain", function () {
+    const blob = res.body.data.r0.m0;
+    expect(blob.isTruncated).to.equal(false);
+    const manifest = JSON.parse(blob.text);
+    expect(manifest.domain).to.be.a("string");
+    console.log("domain:", manifest.domain);
+  });
+}
+
+docs {
+  Client: `async_get_integration_domains`, pass 2: the `manifest.json` blobs, paths sent as
+  variables. Needs "07 Manifest dirs" first (a repository with custom_components/).
+}

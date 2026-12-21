@@ -1,0 +1,22 @@
+meta {
+  name: GraphQL
+  seq: 1
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  Requests sent by the bundled client `github_client`, and requests checking the assumptions of
+  docs/architecture.md and docs/design/github-client.md.
+
+  Select the environment "local" and set its secret `token`: a fine-grained personal access token,
+  read-only, with Metadata, Contents, Issues, Pull requests, Discussions and Actions. Bruno keeps
+  secret values outside the .bru files: never commit a token.
+
+  Run the folders in order (GraphQL, GraphQL checks, Actions, Analytics): the GraphQL requests
+  store the variables the next ones use (owner, node ids, default branch, workflow id,
+  custom_components folder). Set `repo`, `repoNodeId` and `defaultBranch` by hand to a repository
+  with GitHub Actions workflows before running the Actions folder if the first repository has none.
+}

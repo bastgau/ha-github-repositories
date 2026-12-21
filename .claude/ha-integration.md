@@ -12,7 +12,7 @@ This file is kept in step with the `ha-dev-environment` Copier template by `copi
 
 ## Commands
 
-- `scripts/lint [scope]` and `scripts/test [scope]` run the same checks as CI: green locally predicts green in CI. Each test scope has its own coverage floor (`coverage_fail_under` in `.copier-answers.yml`, currently 95 %).
+- `scripts/lint [scope]` and `scripts/test [scope]` run the same checks as CI: green locally predicts green in CI. Each test scope has its own coverage floor (`coverage_fail_under` in `.copier-answers.yml`, currently 80 %).
 - `scripts/develop` starts Home Assistant against the gitignored `./config`.
 - Always `uv run --no-sync …`, never `uv sync`: a sync uninstalls the packages a local Home Assistant needs.
 - A new dependency: exact `==` pin in the `requirements` of `manifest.json`, added to `pyproject.toml` so the tests can import it, then `uv lock`.

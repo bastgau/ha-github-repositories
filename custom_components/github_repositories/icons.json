@@ -1,0 +1,117 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "actions_status": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:check-circle",
+          "on": "mdi:alert-circle"
+        }
+      },
+      "needs_attention": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "off": "mdi:bell-check-outline",
+          "on": "mdi:bell-alert"
+        }
+      },
+      "workflow": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:check-circle",
+          "on": "mdi:alert-circle"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
+    "sensor": {
+      "archive_status": {
+        "default": "mdi:archive-off-outline",
+        "state": {
+          "archived": "mdi:archive"
+        }
+      },
+      "discussions": {
+        "default": "mdi:forum"
+      },
+      "followers": {
+        "default": "mdi:account-multiple"
+      },
+      "following": {
+        "default": "mdi:account-arrow-right"
+      },
+      "forks": {
+        "default": "mdi:source-fork"
+      },
+      "installations": {
+        "default": "mdi:home-import-outline"
+      },
+      "latest_activity": {
+        "default": "mdi:pulse"
+      },
+      "latest_commit": {
+        "default": "mdi:source-commit"
+      },
+      "latest_discussion": {
+        "default": "mdi:forum"
+      },
+      "latest_issue": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "latest_pull_request": {
+        "default": "mdi:source-pull"
+      },
+      "latest_release": {
+        "default": "mdi:package-variant-closed"
+      },
+      "latest_release_downloads": {
+        "default": "mdi:download"
+      },
+      "latest_tag": {
+        "default": "mdi:tag"
+      },
+      "merged_pull_requests": {
+        "default": "mdi:source-merge"
+      },
+      "open_issues": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "open_pull_requests": {
+        "default": "mdi:source-pull"
+      },
+      "private_repositories": {
+        "default": "mdi:lock-outline"
+      },
+      "public_gists": {
+        "default": "mdi:code-json"
+      },
+      "public_repositories": {
+        "default": "mdi:source-repository-multiple"
+      },
+      "repository_type": {
+        "default": "mdi:source-repository",
+        "state": {
+          "fork": "mdi:source-fork",
+          "template": "mdi:file-document-multiple-outline",
+          "mirror": "mdi:mirror"
+        }
+      },
+      "stars": {
+        "default": "mdi:star"
+      },
+      "visibility": {
+        "default": "mdi:earth",
+        "state": {
+          "private": "mdi:lock"
+        }
+      },
+      "watchers": {
+        "default": "mdi:glasses"
+      }
+    }
+  }
+}

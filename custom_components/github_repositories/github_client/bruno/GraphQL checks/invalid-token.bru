@@ -1,0 +1,35 @@
+meta {
+  name: Invalid token (401)
+  type: graphql
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: graphql
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{invalidToken}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:graphql {
+  query Viewer {
+    viewer { id databaseId login url }
+  }
+}
+
+tests {
+  test("HTTP 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}
+
+docs {
+  Client: a 401 raises `GitHubAuthenticationError`, which starts the reauth flow.
+  Sends `invalidToken` instead of the secret token.
+}
