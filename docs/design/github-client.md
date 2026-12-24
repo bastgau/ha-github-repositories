@@ -432,7 +432,7 @@ class Workflow:
 
 @dataclass(...)
 class WorkflowRun:
-    id: int; workflow_id: int; run_number: int
+    id: int; workflow_id: int; run_number: int; run_attempt: int
     status: str; conclusion: str | None; event: str; head_sha: str; url: str
     created_at: datetime; updated_at: datetime; run_started_at: datetime | None
 

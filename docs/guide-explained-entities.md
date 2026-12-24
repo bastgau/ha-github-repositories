@@ -48,6 +48,28 @@ Entities marked **Diagnostic** are shown in the "Diagnostic" section of the devi
 **Name:** sensor.<login>\_private_repositories  
 **Description:** Number of private repositories of the account that the token can see (with a fine-grained token limited to some repositories, only those).
 
+#### - GitHub Actions (problem, every repository)
+
+**Name:** binary_sensor.<login>\_github_actions  
+**Description:** A problem sensor for the whole account: **on** when the latest run of at least one followed workflow failed in any followed repository, **off** otherwise, **unknown** while the GitHub Actions data of no repository could be read. Hidden workflows do not count. A repository that GitHub no longer returns keeps its last known runs until it is no longer followed.  
+**Attributes** (not stored in the history):
+
+```json
+{
+  "failing_repositories": ["octocat/hello-world"],
+  "failing_runs": [
+    {
+      "repository": "octocat/hello-world",
+      "name": "Test",
+      "url": "https://github.com/octocat/hello-world/actions/runs/1234567890",
+      "attempt": 1
+    }
+  ]
+}
+```
+
+To be notified of every new failure, trigger an automation on the `failing_runs` attribute and compare it with its previous value: the state stays `on` when a second workflow fails. Running a failed run again keeps its `url` and raises its `attempt`.
+
 #### - Refresh now (button)
 
 **Name:** button.<login>\_refresh_now  
@@ -302,11 +324,12 @@ Workflows can be hidden per repository in the options of the integration (**Conf
     {
       "name": "Test",
       "url": "https://github.com/octocat/hello-world/actions/runs/1234567890",
-      "workflows_followed": 5,
-      "workflows_succeeded": 4,
-      "workflows_ignored": 1
+      "attempt": 1
     }
-  ]
+  ],
+  "workflows_followed": 5,
+  "workflows_succeeded": 4,
+  "workflows_ignored": 1
 }
 ```
 

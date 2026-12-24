@@ -141,6 +141,17 @@
   },
   "entity": {
     "binary_sensor": {
+      "account_actions_status": {
+        "name": "GitHub Actions",
+        "state_attributes": {
+          "failing_repositories": {
+            "name": "Failing repositories"
+          },
+          "failing_runs": {
+            "name": "Failing runs"
+          }
+        }
+      },
       "actions_status": {
         "name": "GitHub Actions",
         "state_attributes": {
