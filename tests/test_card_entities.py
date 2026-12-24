@@ -23,4 +23,4 @@ def test_card_reads_the_sensors_of_the_integration() -> None:
     keys.update(BINARY_SENSOR_KEYS)
     assert mapped <= keys
     # What the card does not show yet.
-    assert keys - mapped == {"repository_type", "archive_status"}
+    assert keys - mapped == {"repository_type", "archive_status", "downloads_total"}
