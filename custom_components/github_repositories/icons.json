@@ -1,6 +1,13 @@
 {
   "entity": {
     "binary_sensor": {
+      "account_actions_status": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:check-circle",
+          "on": "mdi:alert-circle"
+        }
+      },
       "actions_status": {
         "default": "mdi:play-circle-outline",
         "state": {

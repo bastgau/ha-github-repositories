@@ -13,9 +13,11 @@ from homeassistant.core import HomeAssistant, callback
 
 from .actions import FAILURE_STATES, RUNNING_STATES, workflow_state
 from .coordinator import followed_repositories, hidden_workflows, ignored_labels
-from .entity import RepositoryEntity
+from .entity import AccountEntity, RepositoryEntity
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from .coordinator import GitHubRepositoriesConfigEntry, MainCoordinator
@@ -29,6 +31,28 @@ ACTIONS_PROBLEM_KEY = "actions_status"
 WORKFLOW_KEY = "workflow"
 NEEDS_ATTENTION_KEY = "needs_attention"
 BINARY_SENSOR_KEYS = (ACTIONS_PROBLEM_KEY, NEEDS_ATTENTION_KEY)
+# Problem of the whole account, for the automations: the card does not read it.
+ACCOUNT_ACTIONS_PROBLEM_KEY = "account_actions_status"
+
+
+def _failing_runs(actions: ActionsState, hidden: Collection[int]) -> list[dict[str, str | int]]:
+    """Return the failed latest runs of the workflows that are not hidden, with the page of each run.
+
+    Args:
+        actions (ActionsState): The Actions state of a repository.
+        hidden (Collection[int]): The ids of its hidden workflows.
+
+    Returns:
+        list[dict[str, str | int]]: ``{"name": <workflow>, "url": <run page>, "attempt": <run attempt>}`` per failed
+        workflow; a re-run keeps the URL, only its attempt changes.
+
+    """
+    runs: list[dict[str, str | int]] = []
+    for workflow in actions.workflows:
+        run = actions.latest_runs.get(workflow.id)
+        if workflow.id not in hidden and run is not None and workflow_state(run) in FAILURE_STATES:
+            runs.append({"name": workflow.name, "url": run.url, "attempt": run.run_attempt})
+    return runs
 
 
 class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
@@ -132,7 +156,7 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
         return {
             "failing_workflows": [name for name, state in states if state in FAILURE_STATES],
             "running_workflows": [name for name, state in states if state in RUNNING_STATES],
-            "failing_runs": self._failing_runs(),
+            "failing_runs": self._runs(),
             **self._counts(),
         }
 
@@ -156,23 +180,95 @@ class ActionsProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
             "workflows_ignored": len(actions.workflows) - len(states),
         }
 
-    def _failing_runs(self) -> list[dict[str, str]]:
-        """Return the failed latest runs of the followed workflows, with the page of each run.
+    def _runs(self) -> list[dict[str, str | int]]:
+        """Return the failed latest runs of the followed workflows.
 
         Returns:
-            list[dict[str, str]]: ``{"name": <workflow>, "url": <run page>}`` per failed workflow.
+            list[dict[str, str | int]]: See ``_failing_runs``.
 
         """
         actions = self.actions
         if actions is None:
             return []
-        hidden = hidden_workflows(self.coordinator.config_entry, self.node_id, actions.workflows)
-        runs: list[dict[str, str]] = []
-        for workflow in actions.workflows:
-            run = actions.latest_runs.get(workflow.id)
-            if workflow.id not in hidden and run is not None and workflow_state(run) in FAILURE_STATES:
-                runs.append({"name": workflow.name, "url": run.url})
-        return runs
+        return _failing_runs(actions, hidden_workflows(self.coordinator.config_entry, self.node_id, actions.workflows))
+
+
+class AccountActionsProblemBinarySensor(AccountEntity, BinarySensorEntity):
+    """On when the latest run of a followed workflow failed in any followed repository.
+
+    A repository that GitHub does not return for a while keeps its last known runs, so that a failure does not leave the
+    list and come back: an automation comparing the list before and after would notify it twice.
+
+    Attributes:
+        _attr_translation_key (str): The translation key.
+        _attr_device_class (BinarySensorDeviceClass): The problem device class.
+        _unrecorded_attributes (frozenset[str]): The lists are not recorded, only the state is.
+
+    """
+
+    _attr_translation_key = ACCOUNT_ACTIONS_PROBLEM_KEY
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _unrecorded_attributes = frozenset({"failing_repositories", "failing_runs"})
+
+    def __init__(self, coordinator: MainCoordinator) -> None:
+        """Create the binary sensor.
+
+        Args:
+            coordinator (MainCoordinator): The main coordinator.
+
+        """
+        super().__init__(coordinator, ACCOUNT_ACTIONS_PROBLEM_KEY)
+
+    def _repositories(self) -> list[tuple[str, list[dict[str, str | int]]]]:
+        """Return the failed runs of each followed repository whose Actions data is known.
+
+        Returns:
+            list[tuple[str, list[dict[str, str | int]]]]: ``owner/name`` and failed runs, in the order of the
+            repositories followed.
+
+        """
+        entry = self.coordinator.config_entry
+        snapshot = self.coordinator.snapshot
+        if snapshot is None:
+            return []
+        result: list[tuple[str, list[dict[str, str | int]]]] = []
+        for node_id in followed_repositories(entry):
+            state = snapshot.repositories.get(node_id)
+            if state is None or state.repository is None or state.actions is None:
+                continue
+            hidden = hidden_workflows(entry, node_id, state.actions.workflows)
+            result.append((state.repository.name_with_owner, _failing_runs(state.actions, hidden)))
+        return result
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        """Whether a followed workflow failed in a followed repository.
+
+        Returns:
+            bool | None: ``True`` on a failure; ``None`` (unknown) while the Actions data of no repository is known, so
+            that a token without the Actions permission does not look like a success.
+
+        """
+        repositories = self._repositories()
+        if not repositories:
+            return None
+        return any(runs for _, runs in repositories)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The failing repositories and runs.
+
+        Returns:
+            dict[str, Any]: ``failing_repositories`` and ``failing_runs``, each run with its repository.
+
+        """
+        failing = [(repository, runs) for repository, runs in self._repositories() if runs]
+        return {
+            "failing_repositories": [repository for repository, _ in failing],
+            "failing_runs": [{"repository": repository, **run} for repository, runs in failing for run in runs],
+        }
 
 
 class WorkflowProblemBinarySensor(RepositoryEntity, BinarySensorEntity):
@@ -465,11 +561,11 @@ async def async_setup_entry(
 
     @callback
     def _add_entities() -> None:
-        """Add the needs-attention sensor of each followed repository, and its workflow and Actions problems."""
+        """Add the Actions problem of the account, then the problem sensors of each followed repository."""
         snapshot = main.snapshot
         if snapshot is None:
             return
-        candidates: list[BinarySensorEntity] = []
+        candidates: list[BinarySensorEntity] = [AccountActionsProblemBinarySensor(main)]
         for node_id in followed_repositories(entry):
             state = snapshot.repositories.get(node_id)
             if state is None or state.repository is None:

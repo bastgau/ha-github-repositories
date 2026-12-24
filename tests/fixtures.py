@@ -101,12 +101,13 @@ def make_workflow(workflow_id: int, name: str) -> Workflow:
     )
 
 
-def make_run(workflow_id: int, conclusion: str | None = "success") -> WorkflowRun:
+def make_run(workflow_id: int, conclusion: str | None = "success", attempt: int = 1) -> WorkflowRun:
     """Build a workflow run model."""
     return WorkflowRun(
         id=100 + workflow_id,
         workflow_id=workflow_id,
         run_number=1,
+        run_attempt=attempt,
         status="completed" if conclusion else "in_progress",
         conclusion=conclusion,
         event="push",

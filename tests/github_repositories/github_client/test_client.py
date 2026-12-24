@@ -595,3 +595,20 @@ async def test_downloads_total_failure_keeps_the_overview(fake: FakeGitHub, clie
     fake.json("POST", "/graphql#Releases", {"data": None, "errors": [{"type": "RATE_LIMITED", "message": "x"}]})
     with pytest.raises(GitHubRateLimitError):
         await client.async_get_overview(["R_1"])
+
+
+async def test_run_attempt(fake: FakeGitHub, client: GitHubClient) -> None:
+    """The attempt of a run is read and kept through the cache; it is 1 in a cache written before it existed."""
+    fake.json(
+        "GET",
+        "/repos/octocat/alpha/actions/runs",
+        {"total_count": 1, "workflow_runs": [{**run(5, 1, "2026-12-01T12:00:00Z", "failure"), "run_attempt": 3}]},
+    )
+    answer = await client.async_get_branch_runs("octocat/alpha", "main")
+    assert answer.value is not None
+    latest = answer.value.latest_by_workflow[1]
+    assert latest.run_attempt == 3
+    data = latest.to_dict()
+    assert WorkflowRun.from_dict(data) == latest
+    del data["run_attempt"]
+    assert WorkflowRun.from_dict(data).run_attempt == 1

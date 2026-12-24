@@ -691,6 +691,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
         updated_at (datetime): Updated at.
         run_started_at (datetime | None): Run started at.
         head_branch (str | None): Branch or tag the run is for.
+        run_attempt (int): Attempt of the run: a re-run keeps the id and the URL, and raises it.
 
     """
 
@@ -706,6 +707,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
     updated_at: datetime
     run_started_at: datetime | None
     head_branch: str | None = None
+    run_attempt: int = 1
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -731,6 +733,7 @@ class WorkflowRun(_Model):  # pylint: disable=too-many-instance-attributes
             updated_at=parse_datetime(data["updated_at"]),
             run_started_at=_optional_datetime(data.get("run_started_at")),
             head_branch=data.get("head_branch"),
+            run_attempt=data.get("run_attempt", 1),
         )
 
 
