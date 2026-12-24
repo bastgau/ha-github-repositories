@@ -476,6 +476,7 @@ def _parse_run(data: Mapping[str, Any]) -> WorkflowRun:
         id=int(data["id"]),
         workflow_id=int(data["workflow_id"]),
         run_number=int(data["run_number"]),
+        run_attempt=int(data.get("run_attempt") or 1),
         status=data["status"],
         conclusion=data.get("conclusion"),
         event=data["event"],

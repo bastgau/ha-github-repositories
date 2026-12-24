@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
-from custom_components.github_repositories.const import DOMAIN
+from custom_components.github_repositories.const import CONF_HIDDEN_WORKFLOWS, CONF_REPOSITORIES, DOMAIN
 from custom_components.github_repositories.github_client import (
     Activity,
     BranchRuns,
@@ -21,7 +21,7 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
-from .fixtures import REPO_ID, make_repository, make_run, make_workflow, overview
+from .fixtures import OTHER_ID, REPO_ID, make_repository, make_run, make_workflow, overview
 
 
 def entity_id(hass: HomeAssistant, unique_id: str, domain: str = "sensor") -> str | None:
@@ -79,7 +79,7 @@ async def test_setup_creates_sensors(
     assert attention.attributes["reasons"] == ["ci_failure"]
     assert status.attributes["device_class"] == "problem"
     assert status.attributes["failing_workflows"] == ["Release"]
-    assert status.attributes["failing_runs"] == [{"name": "Release", "url": "https://github.com/r"}]
+    assert status.attributes["failing_runs"] == [{"name": "Release", "url": "https://github.com/r", "attempt": 1}]
     assert (status.attributes["workflows_succeeded"], status.attributes["workflows_followed"]) == (1, 2)
     assert status.attributes["workflows_ignored"] == 0
 
@@ -415,3 +415,87 @@ async def test_downloads_total_sensor(
     assert state.entity_id.endswith("_downloads_total")
     assert state.state == "42"
     assert state.attributes["state_class"] == "total"
+
+
+ACCOUNT_ACTIONS = "U_1_account_actions_status"
+
+
+def branch_runs(release: str = "failure", attempt: int = 1) -> Conditional[BranchRuns]:
+    """Return the runs of a repository: CI succeeded, Release as given."""
+    return Conditional(
+        value=BranchRuns(latest_by_workflow={1: make_run(1), 2: make_run(2, release, attempt)}, truncated=False),
+        etag=None,
+        modified=True,
+    )
+
+
+async def test_account_actions_problem(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_analytics: MagicMock,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The account sensor gathers the failed runs of every followed repository, and follows re-runs and fixes."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry, data={**config_entry.data, CONF_REPOSITORIES: [REPO_ID, OTHER_ID]}
+    )
+    both = overview(make_repository(), make_repository(OTHER_ID, "beta"))
+    mock_client.async_get_overview.return_value = both
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    account = entity_id(hass, ACCOUNT_ACTIONS, "binary_sensor")
+    state = hass.states.get(account)
+    assert state.entity_id == "binary_sensor.octocat_github_actions"
+    assert state.state == "on"
+    assert state.attributes["device_class"] == "problem"
+    assert state.attributes["failing_repositories"] == ["octocat/alpha", "octocat/beta"]
+    failure = {"name": "Release", "url": "https://github.com/r", "attempt": 1}
+    assert state.attributes["failing_runs"] == [
+        {"repository": "octocat/alpha", **failure},
+        {"repository": "octocat/beta", **failure},
+    ]
+
+    # A repository GitHub does not return keeps its last known runs: its failure must not leave the list and come back.
+    mock_client.async_get_overview.return_value = overview(
+        make_repository(), (OTHER_ID, Unreachable(reason=UnreachableReason.ERROR, message=None))
+    )
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert hass.states.get(account).attributes["failing_runs"] == state.attributes["failing_runs"]
+
+    # The same run, run again and failed again: same URL, next attempt.
+    mock_client.async_get_overview.return_value = both
+    mock_client.async_get_branch_runs.return_value = branch_runs(attempt=2)
+    await refresh(hass, freezer, timedelta(minutes=121))
+    assert [run["attempt"] for run in hass.states.get(account).attributes["failing_runs"]] == [2, 2]
+
+    mock_client.async_get_branch_runs.return_value = branch_runs("success")
+    await refresh(hass, freezer, timedelta(minutes=121))
+    state = hass.states.get(account)
+    assert state.state == "off"
+    assert state.attributes["failing_repositories"] == []
+    assert state.attributes["failing_runs"] == []
+
+
+async def test_account_actions_problem_ignores_hidden_workflows(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A hidden workflow does not count in the account sensor."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry, options={**config_entry.options, CONF_HIDDEN_WORKFLOWS: {REPO_ID: [2]}}
+    )
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(entity_id(hass, ACCOUNT_ACTIONS, "binary_sensor")).state == "off"
+
+
+async def test_account_actions_problem_unknown_without_data(
+    hass: HomeAssistant, mock_client: MagicMock, mock_analytics: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The account sensor is unknown, not off, while the Actions of no repository could be read."""
+    mock_client.async_list_workflows.side_effect = GitHubConnectionError("down")
+    await setup(hass, config_entry)
+    assert hass.states.get(entity_id(hass, ACCOUNT_ACTIONS, "binary_sensor")).state == "unknown"
