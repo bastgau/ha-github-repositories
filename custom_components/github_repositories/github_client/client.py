@@ -11,7 +11,13 @@ from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote
 
 from ._http import GitHubHttp, HttpResponse, rate_limit_exhausted, retry_after_from_headers
-from .exceptions import GitHubNotFoundError, GitHubPermissionError, GitHubRateLimitError, GitHubResponseError
+from .exceptions import (
+    GitHubConnectionError,
+    GitHubNotFoundError,
+    GitHubPermissionError,
+    GitHubRateLimitError,
+    GitHubResponseError,
+)
 from .models import (
     Activity,
     BranchRuns,
@@ -36,6 +42,7 @@ from .models import (
 from .queries import (
     MANIFEST_DIRS_QUERY,
     OVERVIEW_QUERY,
+    RELEASES_QUERY,
     REPOSITORIES_QUERY,
     VIEWER_QUERY,
     build_manifests_query,
@@ -48,6 +55,8 @@ if TYPE_CHECKING:
 
 DEFAULT_API_URL = "https://api.github.com"
 MAIN_CHUNK_SIZE = 50
+# 10 repositories x 100 releases x 100 files stays far below the 500,000 nodes GitHub allows per query.
+RELEASES_CHUNK_SIZE = 10
 # Runs read by the fallback call of one workflow when the watched branches are patterns.
 WATCHED_RUNS_PAGE = 30
 DOMAIN_PATTERN = re.compile(r"^[a-z0-9_]+$")
@@ -225,6 +234,23 @@ def _updated(connection: Any, source: str) -> tuple[datetime | None, str, str | 
     nodes = _list(_obj(connection).get("nodes"))
     node = _obj(nodes[0]) if nodes and nodes[0] else {}
     return _optional_datetime(node.get("updatedAt")), source, node.get("url")
+
+
+def _downloads(releases: Mapping[str, Any]) -> int:
+    """Sum the downloads of the files of a page of releases.
+
+    Args:
+        releases (Mapping[str, Any]): The connection of releases.
+
+    Returns:
+        int: The downloads.
+
+    """
+    return sum(
+        int(_obj(asset).get("downloadCount") or 0)
+        for release in _list(releases.get("nodes"))
+        for asset in _list(_obj(_obj(release).get("releaseAssets")).get("nodes"))
+    )
 
 
 def _summary_fields(node: Mapping[str, Any]) -> dict[str, Any]:
@@ -656,7 +682,53 @@ class GitHubClient:
             msg = "Overview answer without viewer"
             raise GitHubResponseError(msg)
         viewer = replace(viewer, public_gists=await self._async_get_public_gists(viewer.login))
-        return Overview(viewer=viewer, repositories=repositories, graphql_cost=cost)
+        reachable = [node_id for node_id, answer in repositories.items() if isinstance(answer, Repository)]
+        totals, releases_cost = await self._async_get_downloads_totals(reachable)
+        for node_id, total in totals.items():
+            repositories[node_id] = replace(cast("Repository", repositories[node_id]), downloads_total=total)
+        return Overview(viewer=viewer, repositories=repositories, graphql_cost=cost + releases_cost)
+
+    async def _async_get_downloads_totals(  # pylint: disable=too-many-locals
+        self, repository_ids: Sequence[str]
+    ) -> tuple[dict[str, int], int]:
+        """Sum the downloads of every release of each repository, in chunks of 10 ids.
+
+        A total that could not be read completely is left out, never returned short: the other values of the
+        overview do not depend on it.
+
+        Args:
+            repository_ids (Sequence[str]): Node ids of the repositories.
+
+        Returns:
+            tuple[dict[str, int], int]: The total per repository whose releases were all read, and the GraphQL cost.
+
+        """
+        totals: dict[str, int] = {}
+        cost = 0
+        # Pages left to read: the ids, the cursor and the downloads of the pages before. The next pages are read one
+        # repository at a time.
+        pending: list[tuple[list[str], str | None, int]] = [
+            (chunk, None, 0) for chunk in _chunks(repository_ids, RELEASES_CHUNK_SIZE)
+        ]
+        while pending:
+            ids, after, before = pending.pop()
+            try:
+                data, errors = await self._graphql(RELEASES_QUERY, {"ids": ids, "after": after})
+                failed = self._node_errors(errors, "nodes")
+            except (GitHubConnectionError, GitHubNotFoundError, GitHubPermissionError, GitHubResponseError):
+                continue
+            cost += int(_obj(_obj(data).get("rateLimit")).get("cost") or 0)
+            for position, node in enumerate(_list(_obj(data).get("nodes"))[: len(ids)]):
+                page = _obj(_obj(node).get("releases"))
+                if position in failed or not page:
+                    continue
+                total = before + _downloads(page)
+                page_info = _obj(page.get("pageInfo"))
+                if page_info.get("hasNextPage"):
+                    pending.append(([ids[position]], page_info.get("endCursor"), total))
+                else:
+                    totals[ids[position]] = total
+        return totals, cost
 
     async def _async_get_public_gists(self, login: str) -> int | None:
         """Return the number of public gists of the account, from its public REST profile.

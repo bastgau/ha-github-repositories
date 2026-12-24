@@ -151,7 +151,7 @@ ACCOUNT_SENSORS: tuple[AccountSensorDescription, ...] = (
 
 def _counter(
     key: str,
-    value_fn: Callable[[Repository], int],
+    value_fn: Callable[[Repository], int | None],
     state_class: SensorStateClass,
     exists_fn: Callable[[Repository], bool] = lambda _: True,
 ) -> RepositorySensorDescription:
@@ -159,7 +159,7 @@ def _counter(
 
     Args:
         key (str): The key and translation key.
-        value_fn (Callable[[Repository], int]): Reads the counter.
+        value_fn (Callable[[Repository], int | None]): Reads the counter.
         state_class (SensorStateClass): The state class.
         exists_fn (Callable[[Repository], bool]): Whether the repository settings enable the feature.
 
@@ -296,6 +296,8 @@ REPOSITORY_SENSORS: tuple[RepositorySensorDescription, ...] = (
         lambda repo: repo.latest_release.downloads if repo.latest_release else 0,
         SensorStateClass.TOTAL_INCREASING,
     ),
+    # Not "total_increasing": deleting a release lowers the total, which is not a reset of the counter.
+    _counter("downloads_total", lambda repo: repo.downloads_total, SensorStateClass.TOTAL),
     RepositorySensorDescription(
         key="repository_type",
         translation_key="repository_type",

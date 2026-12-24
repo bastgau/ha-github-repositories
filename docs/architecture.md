@@ -355,6 +355,7 @@ unique*id `f"{repo_node_id}*{key}"`. Text states truncated to 255 characters. Wh
 | `merged_pull_requests`     | int                    | —               | total            | diagnostic |
 | `discussions`              | int                    | —               | measurement      | diagnostic |
 | `latest_release_downloads` | int (first 100 assets) | —               | total_increasing | diagnostic |
+| `downloads_total`          | int (every release)    | —               | total            | diagnostic |
 
 All enabled by default, as in the core integration.
 
@@ -582,3 +583,4 @@ Small fixes made by ha-developer against the design above, each the smallest cha
 26. **Options menu (user decision)**: every step of the options flow returns to the menu with its changes kept in the flow; "Save and close" stores them all at once, so the entry reloads once.
 27. **Workflows hidden everywhere (user decision)**: option `hidden_workflow_files` (workflow files, matched by path, so a rename keeps them hidden), applied to every repository including those followed later; `shown_workflows` holds, per repository, the ids shown again. `hidden_workflows(entry, node_id, workflows)` returns the repository's own hidden ids plus the ids of its workflows whose file is hidden everywhere and not shown again.
 28. **Ignored labels (user decision)**: option `ignored_labels`, default `no-attention`. The overview reads the labels of the 50 newest open issues and pull requests (`labels(first: 10)`); one carrying an ignored label (case ignored) does not count, older ones beyond the 50 always count. "Needs attention" gains the reason `open_issues`, and the attributes `open_issues` / `open_pull_requests` give the counts that need attention. Not verified with a real token yet (Bruno overview requests updated).
+29. **Downloads total (user decision)**: `downloads_total` sums the files of every release, read by a query of its own (`Releases`, 10 repositories per call, next pages one repository at a time): about 1 GraphQL point per repository and per refresh, so about 400 points per hour for 100 repositories at the 15 min minimum. A total that could not be read completely is unknown, never short, and does not fail the other values of the refresh; a rate limit or a refused token still does. State class `total`: deleting a release lowers the sum without being a counter reset.

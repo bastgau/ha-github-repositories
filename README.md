@@ -17,7 +17,7 @@ The native GitHub integration of Home Assistant monitors public repositories onl
 
 ## Features
 
-- One device per followed repository, with the sensors of the native integration: latest commit, discussion, issue, pull request, release and tag, and counters (stars, forks, watchers, open issues, open and merged pull requests, discussions, latest release downloads).
+- One device per followed repository, with the sensors of the native integration: latest commit, discussion, issue, pull request, release and tag, and counters (stars, forks, watchers, open issues, open and merged pull requests, discussions, downloads of the latest release and of every release).
 - Repository type (source, fork, template, mirror), archive status and visibility.
 - GitHub Actions: one problem binary sensor per workflow, "Action <workflow>", on when its latest run on the default branch failed (the detailed status is an attribute), and one per repository, on when a followed workflow failed. Workflows can be hidden per repository.
 - Latest activity: a timestamp sensor per repository, the most recent of the latest commit, release, tag, and created or updated (commented, closed, merged) issue, pull request and discussion.

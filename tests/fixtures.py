@@ -78,6 +78,7 @@ def make_repository(node_id: str = REPO_ID, name: str = "alpha", **overrides: An
         "latest_discussion": None,
         "latest_release": None,
         "latest_tag": None,
+        "downloads_total": 42,
     }
     fields.update(overrides)
     return Repository(**fields)
