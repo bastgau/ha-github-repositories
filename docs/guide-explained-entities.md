@@ -188,6 +188,11 @@ When Issues or Discussions are turned off in the repository settings on GitHub, 
 **Name:** sensor.<owner>\_<repository>\_latest_release_downloads  
 **Description:** Total downloads of the files attached to the latest release (first 100 files).
 
+#### - Downloads total
+
+**Name:** sensor.<owner>\_<repository>\_downloads_total  
+**Description:** Total downloads of the files attached to every release (first 100 files of each release). Deleting a release on GitHub lowers it.
+
 </details>
 
 ### Repository: type, archive status and visibility (Diagnostic)

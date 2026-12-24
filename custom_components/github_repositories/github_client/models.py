@@ -519,6 +519,8 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
         issue, pull request and discussion; ``None`` when none has a date.
         open_issue_labels (tuple[tuple[str, ...], ...]): Labels of each of the 50 newest open issues.
         open_pull_request_labels (tuple[tuple[str, ...], ...]): Labels of each of the 50 newest open pull requests.
+        downloads_total (int | None): Downloads of the files of every release (first 100 files of each); ``None``
+        when GitHub did not return them.
 
     """
 
@@ -541,6 +543,7 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
     latest_activity: Activity | None = None
     open_issue_labels: tuple[tuple[str, ...], ...] = ()
     open_pull_request_labels: tuple[tuple[str, ...], ...] = ()
+    downloads_total: int | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
@@ -575,6 +578,7 @@ class Repository(RepositorySummary):  # pylint: disable=too-many-instance-attrib
             latest_activity=_optional(data.get("latest_activity"), Activity.from_dict),
             open_issue_labels=tuple(tuple(labels) for labels in data.get("open_issue_labels", ())),
             open_pull_request_labels=tuple(tuple(labels) for labels in data.get("open_pull_request_labels", ())),
+            downloads_total=data.get("downloads_total"),
         )
 
 

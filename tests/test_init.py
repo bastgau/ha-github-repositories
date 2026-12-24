@@ -404,3 +404,14 @@ async def test_actions_counts_ok_unless_failed(
     await setup(hass, config_entry)
     actions = hass.states.get(entity_id(hass, f"{REPO_ID}_actions_status", "binary_sensor"))
     assert (actions.attributes["workflows_succeeded"], actions.attributes["workflows_followed"]) == (3, 4)
+
+
+async def test_downloads_total_sensor(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """The downloads total is a "total" sensor: deleting a release lowers it without resetting its statistics."""
+    await setup(hass, config_entry)
+    state = hass.states.get(entity_id(hass, f"{REPO_ID}_downloads_total"))
+    assert state.entity_id.endswith("_downloads_total")
+    assert state.state == "42"
+    assert state.attributes["state_class"] == "total"

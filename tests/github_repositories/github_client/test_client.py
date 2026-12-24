@@ -519,3 +519,79 @@ async def test_runs_of_watched_branch_patterns(fake: FakeGitHub, client: GitHubC
     assert latest.value is not None
     assert latest.value.head_branch == "v1.2.0"
     assert fake.requests[-1][0].query["per_page"] == "30"
+
+
+def releases_node(*downloads: list[int], cursor: str | None = None) -> dict[str, Any]:
+    """Return a node of the releases query: one list of file downloads per release."""
+    return {
+        "releases": {
+            "pageInfo": {"hasNextPage": cursor is not None, "endCursor": cursor},
+            "nodes": [
+                {"releaseAssets": {"nodes": [{"downloadCount": count} for count in release]}} for release in downloads
+            ],
+        }
+    }
+
+
+async def test_downloads_total_of_every_release(fake: FakeGitHub, client: GitHubClient) -> None:
+    """The total adds every release and page; a repository whose releases are refused has no total."""
+    ids = [f"R_{index}" for index in range(12)]
+    fake.json(
+        "POST",
+        "/graphql#Overview",
+        {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [repository_node(node_id) for node_id in ids]}},
+    )
+
+    async def releases(request: web.Request) -> web.StreamResponse:
+        variables = (await request.json())["variables"]
+        errors: list[dict[str, Any]] = []
+        nodes: list[dict[str, Any] | None] = []
+        for position, node_id in enumerate(variables["ids"]):
+            if node_id == "R_0":
+                nodes.append(
+                    releases_node([1, 2], [], cursor="c1") if variables["after"] is None else releases_node([4])
+                )
+            elif node_id == "R_1":
+                nodes.append(None)
+                errors.append({"type": "FORBIDDEN", "path": ["nodes", position, "releases"], "message": "no"})
+            else:
+                nodes.append(releases_node())
+        return web.json_response({"data": {"rateLimit": {"cost": 10}, "nodes": nodes}, "errors": errors})
+
+    fake.add("POST", "/graphql#Releases", releases)
+    overview = await client.async_get_overview(ids)
+
+    totals = {
+        node_id: repository.downloads_total
+        for node_id, repository in overview.repositories.items()
+        if isinstance(repository, Repository)
+    }
+    assert totals == {"R_0": 7, "R_1": None, **dict.fromkeys(ids[2:], 0)}
+    calls = [body["variables"] for _, body in fake.requests if body and "query Releases" in body["query"]]
+    assert sorted(len(call["ids"]) for call in calls) == [1, 2, 10]
+    assert {"ids": ["R_0"], "after": "c1"} in calls
+    assert overview.graphql_cost == 31
+    assert Overview.from_dict(overview.to_dict()) == overview
+
+
+async def test_downloads_total_failure_keeps_the_overview(fake: FakeGitHub, client: GitHubClient) -> None:
+    """A failed next page gives no total rather than a short one; a rate limit still fails the overview."""
+    fake.json(
+        "POST",
+        "/graphql#Overview",
+        {"data": {"rateLimit": {"cost": 1}, "viewer": VIEWER, "nodes": [repository_node("R_1")]}},
+    )
+    fake.json(
+        "POST",
+        "/graphql#Releases",
+        {"data": {"rateLimit": {"cost": 1}, "nodes": [releases_node([5], cursor="c1")]}},
+        {"errors": [{"message": "Something went wrong"}]},
+    )
+    repository = (await client.async_get_overview(["R_1"])).repositories["R_1"]
+    assert isinstance(repository, Repository)
+    assert repository.stars == 7
+    assert repository.downloads_total is None
+
+    fake.json("POST", "/graphql#Releases", {"data": None, "errors": [{"type": "RATE_LIMITED", "message": "x"}]})
+    with pytest.raises(GitHubRateLimitError):
+        await client.async_get_overview(["R_1"])

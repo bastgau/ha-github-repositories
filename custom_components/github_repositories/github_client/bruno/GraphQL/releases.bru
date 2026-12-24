@@ -1,0 +1,49 @@
+meta {
+  name: Releases (downloads total)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.github+json
+  X-GitHub-Api-Version: 2026-03-10
+  Authorization: Bearer {{token}}
+  X-Github-Next-Global-ID: 1
+}
+
+body:json {
+  {
+    "query": "query Releases($ids: [ID!]!, $after: String) { rateLimit { cost remaining resetAt } nodes(ids: $ids) { ... on Repository { id releases(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { releaseAssets(first: 100) { nodes { downloadCount } } } } } } }",
+    "variables": {}
+  }
+}
+
+script:pre-request {
+  const all = JSON.parse(bru.getEnvVar("allRepoIds") || "[]");
+  const ids = [bru.getEnvVar("repoNodeId") || all[0]];
+  req.setBody({ query: req.getBody().query, variables: { ids: ids, after: null } });
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("no GraphQL error", function () {
+    expect(res.body.errors).to.be.undefined;
+  });
+
+  test("releases returned", function () {
+    expect(res.body.data.nodes[0].releases.nodes).to.be.an("array");
+  });
+}
+
+docs {
+  Client: `async_get_overview`, downloads of every release, 10 repositories per call.
+}

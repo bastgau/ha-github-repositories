@@ -110,6 +110,22 @@ query Overview($ids: [ID!]!, $withViewer: Boolean!) {{
 # No public gists count here: GraphQL answers FORBIDDEN on viewer.gists to a fine-grained token, and since viewer
 # is non-null the error nulled the whole overview answer (seen with a real token, December 2026). The client reads
 # the count from the public REST profile instead.
+# Apart from the overview: every release with its files is far more nodes, and has pages of its own.
+RELEASES_QUERY = """
+query Releases($ids: [ID!]!, $after: String) {
+  rateLimit { cost remaining resetAt }
+  nodes(ids: $ids) {
+    ... on Repository {
+      id
+      releases(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { releaseAssets(first: 100) { nodes { downloadCount } } }
+      }
+    }
+  }
+}
+"""
+
 MANIFEST_DIRS_QUERY = """
 query ManifestDirs($ids: [ID!]!) {
   nodes(ids: $ids) {

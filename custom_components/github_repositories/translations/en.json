@@ -249,6 +249,9 @@
       "discussions": {
         "name": "Discussions"
       },
+      "downloads_total": {
+        "name": "Downloads total"
+      },
       "followers": {
         "name": "Followers"
       },

@@ -38,6 +38,9 @@
       "discussions": {
         "default": "mdi:forum"
       },
+      "downloads_total": {
+        "default": "mdi:download-multiple"
+      },
       "followers": {
         "default": "mdi:account-multiple"
       },
